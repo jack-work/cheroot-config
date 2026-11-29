@@ -26,6 +26,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    ebac = {
+      url = "git+ssh://git@spain/jack/ebac.git?ref=master&rev=94f671c5a9b698786c44480fadcc5792824e66d3";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     merlin-figaro = {
       url = "github:jack-work/figaro/v0.72.1";
       inputs.nixpkgs.follows = "nixpkgs";

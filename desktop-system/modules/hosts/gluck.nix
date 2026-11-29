@@ -9,6 +9,7 @@
       "audio"
       "zig"
       "school-tools"
+      "ebac"
       "helium"
       "greeter"
       "splash"

@@ -113,6 +113,28 @@
         "type": "github"
       }
     },
+    "ebac": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795993192,
+        "narHash": "sha256-iJkvjSAPDE5ukCV/T6b6guTDChlgRlIA/3/QB77hpXI=",
+        "ref": "master",
+        "rev": "94f671c5a9b698786c44480fadcc5792824e66d3",
+        "revCount": 370,
+        "type": "git",
+        "url": "ssh://git@spain/jack/ebac.git"
+      },
+      "original": {
+        "ref": "master",
+        "rev": "94f671c5a9b698786c44480fadcc5792824e66d3",
+        "type": "git",
+        "url": "ssh://git@spain/jack/ebac.git"
+      }
+    },
     "figaro": {
       "inputs": {
         "nixpkgs": [
@@ -360,6 +382,7 @@
         "captains-log": "captains-log",
         "cerrojo": "cerrojo",
         "charter": "charter",
+        "ebac": "ebac",
         "figaro": "figaro",
         "flake-parts": "flake-parts",
         "home-manager": "home-manager",
