@@ -19,6 +19,7 @@
       "aria2"
       "figaro-forms-bridge"
       "rou2"
+      "rou2-cli"
       "remote-builder-host"
       "roster"
       "keel-tasks"
