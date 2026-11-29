@@ -9,6 +9,7 @@
       "helium"
       "greeter"
       "school-tools"
+      "rou2"
     ];
 
     settings = {
