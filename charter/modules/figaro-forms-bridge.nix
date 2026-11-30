@@ -41,8 +41,6 @@
         };
         driftCommand = lib.mkOption {
           type = lib.types.str;
-          default = lib.getExe (pkgs.callPackage ../tools/figaro-apply { });
-          defaultText = lib.literalExpression "figaro-apply from the charter";
           description = "What GET /drift runs with --check -j, as this user, outside any figaro.";
         };
       };
