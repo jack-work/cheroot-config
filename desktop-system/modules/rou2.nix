@@ -17,7 +17,7 @@
       base_url = "https://rou2.kelliher.info/v1";
       messages_path = "/messages";
       send_figaro_id = true;
-      max_request_bytes = 8323072;
+      max_request_bytes = 67043328;
 
       oauth = {
         issuer = "https://auth.kelliher.info";
