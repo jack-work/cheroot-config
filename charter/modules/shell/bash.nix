@@ -1,31 +1,38 @@
 { config, ... }:
 {
   flake.modules.homeManager.bash =
-    { lib, ... }:
+    { lib, pkgs, ... }:
+    let
+      carapaceInit = pkgs.runCommand "carapace-init.bash" { } ''
+        HOME=$TMPDIR ${lib.getExe pkgs.carapace} _carapace bash | grep -v '^export PATH=' > $out
+      '';
+    in
     {
       home.file =
         config.flake.lib.linkDir ../../config/bash/env.d ".bashrc.d/env"
         // config.flake.lib.linkDir ../../config/bash/bashrc.d ".bashrc.d";
 
-      programs.bash = {
-        initExtra = lib.mkOrder 1600 ''
-          for rc in "$HOME"/.bashrc.d/*.sh; do
-            [ -r "$rc" ] && . "$rc"
-          done
-          unset rc
-        '';
+      home.packages = [ pkgs.carapace ];
 
+      programs.bash = {
         bashrcExtra = ''
           for rc in "$HOME"/.bashrc.d/env/*.sh; do
             [ -r "$rc" ] && . "$rc"
           done
           unset rc
-
-          bind '"\e[A": history-search-backward' 2>/dev/null
-          bind '"\e[B": history-search-forward'  2>/dev/null
-          bind 'set completion-ignore-case on'   2>/dev/null
-          bind 'set show-all-if-ambiguous on'    2>/dev/null
         '';
+
+        initExtra = lib.mkMerge [
+          (lib.mkOrder 150 ''
+            . ${carapaceInit}
+          '')
+          (lib.mkOrder 1600 ''
+            for rc in "$HOME"/.bashrc.d/*.sh; do
+              [ -r "$rc" ] && . "$rc"
+            done
+            unset rc
+          '')
+        ];
       };
 
       programs.fzf.enableBashIntegration = true;
