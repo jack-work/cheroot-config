@@ -6,8 +6,10 @@ machine, copy a Figaro store or enroll Spain's fleet.
 
 ## What the flake owns
 
-- `nixosModules.merlin`: account, NVIDIA/Niri, greetd, NetworkManager with iwd,
-  firewall, PipeWire, and integrated Home Manager for JACK.
+- `nixosModules.merlin`: hostname, NVIDIA, NetworkManager with iwd and the two
+  screens, on top of `modules.nixos.workstation` (account, integrated Home
+  Manager for JACK, charter's `system-desktop`: greetd, niri, PipeWire, fonts,
+  tailscaled, browsers, 1Password).
 - No named `nixosConfigurations.merlin` is exported before actual hardware and
   boot configuration exist. The module is reusable without a failing install
   target appearing in whole-flake consumers.
@@ -15,8 +17,9 @@ machine, copy a Figaro store or enroll Spain's fleet.
   evaluation. Use integrated Home Manager on the installed NixOS host, not a
   second standalone activation that competes for the same files.
 - `modules/commander.nix`: reusable user-scoped commander support.
-- `modules/hosts/merlin.nix`: this machine's composition, including the known
-  two-display layout. Shared feature definitions remain in aspects.
+- `modules/hosts/merlin.nix`: what only this machine has (hostname, GPU,
+  network, the two-display layout, its commander identity). Anything another
+  NixOS workstation would share lives in `modules/workstation.nix` or charter.
 
 The commander is not a second Nix registry. Nix installs a package, configuration
 and one user service; Figaro owns the role form, its binding and conversations.

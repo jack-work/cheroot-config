@@ -5,6 +5,8 @@
 
     guiAspects = inputs.charter.lib.guiAspects ++ [ "idle-lock" ];
 
+    nixosDesktopAspects = inputs.charter.lib.nixosDesktopAspects ++ [ "idle-lock" ];
+
     defaultAspects = config.flake.lib.coreAspects ++ config.flake.lib.guiAspects;
 
     mkHost =

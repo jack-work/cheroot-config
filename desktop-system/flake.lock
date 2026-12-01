@@ -98,18 +98,18 @@
       },
       "locked": {
         "dir": "charter",
-        "lastModified": 1796157852,
-        "narHash": "sha256-Q4RSL1LEAN0afb5MbI+5YDx0xpYliITztOUL56PuOkg=",
+        "lastModified": 1796158706,
+        "narHash": "sha256-zVrQsvCl0wdLzrPuuDnhYnaUyya1bi7r4MzqB0uYr20=",
         "owner": "jack-work",
         "repo": "cheroot-config",
-        "rev": "c4d4c0ad4eec0e0600fd7e5635d9c57250d4550d",
+        "rev": "f9fb8ac3b0ffee62f9c2fc061faface1ab74731d",
         "type": "github"
       },
       "original": {
         "dir": "charter",
         "owner": "jack-work",
         "repo": "cheroot-config",
-        "rev": "c4d4c0ad4eec0e0600fd7e5635d9c57250d4550d",
+        "rev": "f9fb8ac3b0ffee62f9c2fc061faface1ab74731d",
         "type": "github"
       }
     },
