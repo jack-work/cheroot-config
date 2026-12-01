@@ -5,8 +5,8 @@
     let
       inherit (pkgs) lib;
 
-      desktopHome =
-        os: aspects:
+      desktopHomeWith =
+        extra: os: aspects:
         (inputs.home-manager.lib.homeManagerConfiguration {
           inherit pkgs;
           modules =
@@ -24,11 +24,28 @@
                 home.homeDirectory = "/home/operator";
                 my.platform.os = os;
               }
+              extra
             ];
         }).config;
+      desktopHome = desktopHomeWith { };
 
       nixHome = desktopHome "nixos" config.flake.lib.nixosDesktopAspects;
       archHome = desktopHome "arch" (config.flake.lib.guiAspects ++ [ "helium" ]);
+      archLocatedHome = desktopHomeWith {
+        my.waybar.location = {
+          latitude = 33.75;
+          longitude = -84.39;
+        };
+      } "arch" (config.flake.lib.guiAspects ++ [ "helium" ]);
+      weatherExec =
+        home:
+        builtins.head (
+          builtins.match " *\"exec\": \"(.*weather\\.sh)\"" (
+            lib.findFirst (lib.hasInfix "weather.sh") "" (
+              lib.splitString "\n" home.xdg.configFile."waybar/config-niri".text
+            )
+          )
+        );
       onepasswordHost =
         home:
         (builtins.fromJSON
@@ -112,6 +129,20 @@
       greeter = desktopNixos.services.greetd.settings.default_session.command;
     in
     {
+      checks.waybar-weather =
+        pkgs.runCommand "charter-waybar-weather"
+          {
+            nativeBuildInputs = [
+              pkgs.bash
+              pkgs.coreutils
+              pkgs.jq
+            ];
+          }
+          ''
+            bash ${../../tests/waybar-weather.sh} ${../../config/waybar/modules/weather.sh}
+            touch $out
+          '';
+
       checks.charter-nixos-desktop =
         assert lib.assertMsg (
           archLeaks nixHome == [ ]
@@ -145,6 +176,12 @@
         assert onepasswordHost nixHome == "/run/wrappers/bin/1Password-BrowserSupport";
         assert onepasswordHost archHome == "/opt/1Password/1Password-BrowserSupport";
         assert nixHome.systemd.user.services ? polkit-agent;
+        assert lib.hasPrefix "PATH=/nix/store/" (weatherExec nixHome);
+        assert lib.hasSuffix " ~/.config/waybar/modules/weather.sh" (weatherExec nixHome);
+        assert weatherExec archHome == "~/.config/waybar/modules/weather.sh";
+        assert
+          weatherExec archLocatedHome
+          == "WEATHER_LATITUDE=33.750000 WEATHER_LONGITUDE=-84.390000 ~/.config/waybar/modules/weather.sh";
         pkgs.runCommand "charter-nixos-desktop" { } ''
           grep -qx '. /etc/profile' ${lib.last (lib.splitString " " greeter)}
           test -f ${nixCursors}/share/icons/vimix-kanagawa-cursors-lotus/cursors/left_ptr

@@ -7,10 +7,31 @@
       ...
     }:
     let
+      inherit (config.my.waybar) location;
+
+      weatherEnv = lib.concatStrings (
+        lib.optional (config.my.platform.os == "nixos")
+          "PATH=${
+            lib.makeBinPath [
+              pkgs.bash
+              pkgs.coreutils
+              pkgs.curl
+              pkgs.jq
+            ]
+          }:$PATH "
+        ++ lib.optionals (location != null) [
+          "WEATHER_LATITUDE=${toString location.latitude} "
+          "WEATHER_LONGITUDE=${toString location.longitude} "
+        ]
+      );
+
       configNiri =
         builtins.replaceStrings
-          [ "@MODULES_RIGHT@" ]
-          [ (lib.concatMapStringsSep ", " (m: "\"${m}\"") config.my.waybar.modulesRight) ]
+          [ "@MODULES_RIGHT@" "@WEATHER_ENV@" ]
+          [
+            (lib.concatMapStringsSep ", " (m: "\"${m}\"") config.my.waybar.modulesRight)
+            weatherEnv
+          ]
           (builtins.readFile ../../config/waybar/config-niri);
     in
     {
@@ -26,6 +47,18 @@
         ];
       };
 
+      options.my.waybar.location = lib.mkOption {
+        type = lib.types.nullOr (
+          lib.types.submodule {
+            options = {
+              latitude = lib.mkOption { type = lib.types.number; };
+              longitude = lib.mkOption { type = lib.types.number; };
+            };
+          }
+        );
+        default = null;
+      };
+
       options.my.waybar.extraStyle = lib.mkOption {
         type = lib.types.lines;
         default = "";
@@ -38,6 +71,7 @@
           "btop"
           "curl"
           "iwctl"
+          "jq"
           "wiremix"
           "wpctl"
         ];

@@ -129,8 +129,7 @@
         "format-alt": "{alt}: {}",
         "format-alt-click": "click-right",
         "interval": 3600,
-        "exec": "curl -s 'https://wttr.in/?format=1&u'",
-        "exec-if": "ping wttr.in -c1"
+        "exec": "@WEATHER_ENV@~/.config/waybar/modules/weather.sh"
     },
     "custom/wifi": {
         "format": "{}",
