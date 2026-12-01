@@ -24,6 +24,7 @@ alias ..='cd ..'
 alias ...='cd ../..'
 alias ....='cd ../../..'
 alias .....='cd ../../../..'
+alias ......='cd ../../../../..'
 
 alias psmem='ps auxf | sort -nr -k 4'
 alias psmem10='ps auxf | sort -nr -k 4 | head -10'
@@ -31,6 +32,19 @@ alias jctl="journalctl -p 3 -xb"
 alias tarnow='tar -acf '
 alias untar='tar -zxvf '
 alias wget='wget -c '
+alias tb='nc termbin.com 9999'
+
+backup() {
+    cp -- "$1" "$1.bak"
+}
+
+copy() {
+    if [ $# -eq 2 ] && [ -d "$1" ]; then
+        command cp -r -- "${1%/}" "$2"
+    else
+        command cp "$@"
+    fi
+}
 
 # Arch/pacman helpers. `update` differs per distro: CachyOS rates mirrors first.
 if command -v pacman >/dev/null 2>&1; then
@@ -39,6 +53,7 @@ if command -v pacman >/dev/null 2>&1; then
     alias cleanup='sudo pacman -Rns $(pacman -Qtdq)'
     alias apt='man pacman'
     alias apt-get='man pacman'
+    alias gitpkg='pacman -Q | grep -i "\-git" | wc -l'
     if command -v cachyos-rate-mirrors >/dev/null 2>&1; then
         alias update='sudo cachyos-rate-mirrors && sudo pacman -Syu'
         alias mirror="sudo cachyos-rate-mirrors"
