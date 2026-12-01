@@ -6,6 +6,9 @@
       pkgs,
       ...
     }:
+    let
+      fromNix = config.my.platform.desktopFromNix;
+    in
     {
       options.my.preflight = {
         binaries = lib.mkOption {
@@ -31,7 +34,9 @@
 
       config.home.activation.preflight = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         preflight_missing=""
-        preflight_path="${config.home.profileDirectory}/bin:$HOME/.nix-profile/bin${lib.optionalString config.my.platform.desktopFromNix ":/run/current-system/sw/bin"}:/usr/local/bin:/usr/bin:/bin"
+        preflight_path="${config.home.profileDirectory}/bin:$HOME/.nix-profile/bin${
+          if fromNix then ":/run/current-system/sw/bin" else ":/usr/local/bin:/usr/bin:/bin"
+        }"
 
         preflight_have() {
           case "$1" in
@@ -50,11 +55,12 @@
         done
 
         preflight_unowned=""
-        if [ -x /usr/bin/pacman ]; then
-          for pkg in ${lib.escapeShellArgs config.my.preflight.pacman}; do
-            /usr/bin/pacman -Qq "$pkg" >/dev/null 2>&1 || preflight_unowned="$preflight_unowned $pkg"
-          done
-        fi
+        ${lib.optionalString (!fromNix) ''
+          if [ -x /usr/bin/pacman ]; then
+            for pkg in ${lib.escapeShellArgs config.my.preflight.pacman}; do
+              /usr/bin/pacman -Qq "$pkg" >/dev/null 2>&1 || preflight_unowned="$preflight_unowned $pkg"
+            done
+          fi''}
 
         preflight_etc=""
         ${lib.concatStrings (
