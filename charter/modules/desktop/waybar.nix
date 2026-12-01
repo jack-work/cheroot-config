@@ -6,6 +6,13 @@
       pkgs,
       ...
     }:
+    let
+      configNiri =
+        builtins.replaceStrings
+          [ "@MODULES_RIGHT@" ]
+          [ (lib.concatMapStringsSep ", " (m: "\"${m}\"") config.my.waybar.modulesRight) ]
+          (builtins.readFile ../../config/waybar/config-niri);
+    in
     {
       options.my.waybar.modulesRight = lib.mkOption {
         type = lib.types.listOf lib.types.str;
@@ -48,9 +55,9 @@
           Service = {
             Type = "simple";
             ExecStart =
-              (if config.my.platform.desktopFromNix then "${pkgs.waybar}/bin/waybar" else "/usr/bin/waybar")
+              (if config.my.platform.desktopFromNix then "${pkgs.waybar}/bin/waybar" else "waybar")
               + " -c %h/.config/waybar/config-niri -s %h/.config/waybar/style.css";
-            ExecReload = "/bin/kill -SIGUSR2 $MAINPID";
+            ExecReload = "${pkgs.coreutils}/bin/kill -SIGUSR2 $MAINPID";
             Restart = "always";
             RestartSec = 1;
             StartLimitIntervalSec = 0;
@@ -64,11 +71,10 @@
 
           "waybar/modules".source = ../../config/waybar/modules;
 
-          "waybar/config-niri".text =
-            builtins.replaceStrings
-              [ "@MODULES_RIGHT@" ]
-              [ (lib.concatMapStringsSep ", " (m: "\"${m}\"") config.my.waybar.modulesRight) ]
-              (builtins.readFile ../../config/waybar/config-niri);
+          "waybar/config-niri".text = configNiri;
+        }
+        // lib.optionalAttrs config.my.platform.desktopFromNix {
+          "waybar/config".text = configNiri;
         };
       };
     };
