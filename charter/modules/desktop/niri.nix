@@ -85,18 +85,21 @@
           cursor-size = 16;
         };
 
-        xdg.configFile."niri/config.kdl".text =
-          builtins.replaceStrings
-            [ "@HOME@" "@WALLPAPER@" "@INPUT_EXTRA@" "@BINDS_EXTRA@" "@CURSOR_THEME@" ]
-            [
-              config.home.homeDirectory
-              "${config.home.homeDirectory}/.local/share/wallpaper/wallpaper.jpg"
-              config.my.niri.inputExtra
-              config.my.niri.bindsExtra
-              cursorTheme
-            ]
-            (builtins.readFile ../../config/niri/config.kdl)
-          + config.my.niri.extra;
+        xdg.configFile."niri/config.kdl" = {
+          force = true;
+          text =
+            builtins.replaceStrings
+              [ "@HOME@" "@WALLPAPER@" "@INPUT_EXTRA@" "@BINDS_EXTRA@" "@CURSOR_THEME@" ]
+              [
+                config.home.homeDirectory
+                "${config.home.homeDirectory}/.local/share/wallpaper/wallpaper.jpg"
+                config.my.niri.inputExtra
+                config.my.niri.bindsExtra
+                cursorTheme
+              ]
+              (builtins.readFile ../../config/niri/config.kdl)
+            + config.my.niri.extra;
+        };
 
         home.activation.validateNiri = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
           if command -v niri >/dev/null 2>&1; then
