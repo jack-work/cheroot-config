@@ -37,7 +37,13 @@
         onepassword = "aeblfdkhhhdcdjpifhhbdiojplfjncoa";
       };
 
-      onepasswordBrowserSupport = "/opt/1Password/1Password-BrowserSupport";
+      fromNix = config.my.platform.desktopFromNix;
+
+      onepasswordBrowserSupport =
+        if fromNix then
+          "/run/wrappers/bin/1Password-BrowserSupport"
+        else
+          "/opt/1Password/1Password-BrowserSupport";
 
       handledTypes = [
         "x-scheme-handler/http"
@@ -224,7 +230,9 @@
 
         my.preflight.binaries = [ "helium-browser" ];
 
-        home.packages = lib.optional proxied exitSwitch;
+        home.packages =
+          lib.optional proxied exitSwitch
+          ++ lib.optional fromNix (pkgs.callPackage ../../pkgs/helium-browser.nix { });
 
         home.sessionVariables.BROWSER = "helium-browser";
 
