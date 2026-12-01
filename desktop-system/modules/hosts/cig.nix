@@ -10,8 +10,7 @@
     ];
 
     settings = {
-      my.platform.desktopFromNix = false;
-      my.platform.toolchainFromNix = false;
+      my.platform.os = "arch";
 
       my.preflight.binaries = [ "/usr/lib/polkit-kde-authentication-agent-1" ];
       my.preflight.pacman = [ "polkit-kde-agent" ];

@@ -22,9 +22,6 @@ let
     in
     {
       packages = builtins.sort builtins.lessThan (map lib.getName cfg.home.packages);
-      platform = {
-        inherit (cfg.my.platform) desktopFromNix toolchainFromNix mediaFromNix;
-      };
       shellAliases = cfg.programs.fish.shellAliases;
       gitUser = cfg.programs.git.settings.user or { };
     };
@@ -37,7 +34,6 @@ let
     assert
       before.packages == builtins.filter (p: !(builtins.elem p (added.${name} or [ ]))) after.packages;
     assert builtins.all (p: builtins.elem p after.packages) (added.${name} or [ ]);
-    assert before.platform == after.platform;
     assert before.shellAliases == after.shellAliases;
     assert before.gitUser == after.gitUser;
     {
@@ -45,7 +41,6 @@ let
       beforeDerivation = baseline.homeConfigurations.${name}.activationPackage.drvPath;
       afterDerivation = current.homeConfigurations.${name}.activationPackage.drvPath;
       packagesMatch = true;
-      platformMatches = true;
       shellAliasesMatch = true;
       gitUserMatches = true;
     }

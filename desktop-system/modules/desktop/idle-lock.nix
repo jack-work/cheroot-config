@@ -9,7 +9,7 @@
     }:
     let
       swaylock =
-        if config.my.platform.desktopFromNix then lib.getExe pkgs.swaylock else "/usr/bin/swaylock";
+        if config.my.platform.os == "nixos" then lib.getExe pkgs.swaylock else "/usr/bin/swaylock";
       cerrojo = lib.getExe config.services.cerrojo.package;
     in
     {
@@ -20,9 +20,9 @@
         lockCommand = "${swaylock} -f -c 000000";
       };
 
-      home.packages = lib.optionals config.my.platform.desktopFromNix [ pkgs.swaylock ];
+      home.packages = lib.optionals (config.my.platform.os == "nixos") [ pkgs.swaylock ];
 
-      my.preflight.binaries = lib.optionals (!config.my.platform.desktopFromNix) [ swaylock ];
+      my.preflight.binaries = lib.optionals (config.my.platform.os != "nixos") [ swaylock ];
 
       my.niri.bindsExtra = ''
         Mod+I { spawn "${cerrojo}" "next"; }

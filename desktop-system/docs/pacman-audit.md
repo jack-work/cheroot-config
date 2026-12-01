@@ -131,7 +131,7 @@ service modules**; **39** of them match something you have installed via pacman:
 |---|---|
 | `programs.git` | **done** — `.gitconfig` was unmanaged and carried the `/usr/bin/gh` trap |
 | `programs.gh` | **next up** — pairs with the `.gitconfig` credential-helper fix already in, and `github-cli` is the one package worth actually removing |
-| `programs.go` | **done** — `~/.config/go/env` via `modules/go.nix`, `package = null` unless `toolchainFromNix`. Retired the hand-rolled `GOFLAGS` in `10-env` and the `go env GOPATH` shell-out in `30-path`. Open question left over: `~/.config/go/env` had `GOFLAGS=-mod=mod`, silently dead because the shell export beat it — only `-buildvcs=false` was carried forward. Reinstating `-mod=mod` is a decision, not a migration |
+| `programs.go` | **done** — `~/.config/go/env` via `modules/go.nix`, `package = null` on `my.platform.os = "arch"`. Retired the hand-rolled `GOFLAGS` in `10-env` and the `go env GOPATH` shell-out in `30-path`. Open question left over: `~/.config/go/env` had `GOFLAGS=-mod=mod`, silently dead because the shell export beat it — only `-buildvcs=false` was carried forward. Reinstating `-mod=mod` is a decision, not a migration |
 | `programs.btop`, `programs.htop` | small configs, currently hand-tuned or default |
 | `programs.less`, `programs.ripgrep` | `LESS` opts, ripgrep ignore rules |
 | `programs.fastfetch` | the shell greeting, currently distro default |
@@ -191,8 +191,8 @@ pacman.
 
 Two live examples of why to be deliberate: nixpkgs `nodejs` is **24.18.0** while
 pacman ships **26.4.0**; nixpkgs `gcc` is **15.3.0** against pacman's **16.2.1**.
-This is the reason `my.platform.toolchainFromNix` defaults to **false** — see
-`modules/platform.nix`.
+This is why an Arch host (`my.platform.os = "arch"`) takes its toolchain from
+pacman; see `modules/platform.nix`.
 
 ## Tier 3 — keep on pacman (Arch), nix only on NixOS
 
@@ -212,7 +212,7 @@ nix-built compositor links nixpkgs Mesa against the Arch kernel driver and
 renders in software, or not at all.
 
 On **NixOS** every one of these flips to nix, via
-`my.platform.desktopFromNix = true` for the graphical stack and
+`my.platform.os = "nixos"` for the graphical stack and
 `modules/system/nixos.nix` for the system half.
 
 ## Fonts

@@ -1,7 +1,7 @@
 { inputs, config, ... }:
 {
   flake.lib = {
-    inherit (inputs.charter.lib) linkDir coreAspects;
+    inherit (inputs.charter.lib) linkDir coreAspects nixToolchain;
 
     guiAspects = inputs.charter.lib.guiAspects ++ [ "idle-lock" ];
 
