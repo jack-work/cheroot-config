@@ -6,7 +6,7 @@
       inherit (pkgs) lib;
 
       desktopHome =
-        desktopFromNix:
+        aspects:
         (inputs.home-manager.lib.homeManagerConfiguration {
           inherit pkgs;
           modules =
@@ -15,21 +15,24 @@
                 "base"
                 "platform"
                 "preflight"
-                "helium"
               ]
-              ++ config.flake.lib.guiAspects
+              ++ aspects
             )
             ++ [
               {
                 home.username = "operator";
                 home.homeDirectory = "/home/operator";
-                my.platform.desktopFromNix = desktopFromNix;
               }
             ];
         }).config;
 
-      nixHome = desktopHome true;
-      archHome = desktopHome false;
+      nixHome = desktopHome config.flake.lib.nixosDesktopAspects;
+      archHome = desktopHome (config.flake.lib.guiAspects ++ [ "helium" ]);
+      onepasswordHost =
+        home:
+        (builtins.fromJSON
+          home.xdg.configFile."net.imput.helium/NativeMessagingHosts/com.1password.1password.json".text
+        ).path;
 
       desktopNixos =
         (inputs.nixpkgs.lib.nixosSystem {
@@ -43,7 +46,7 @@
                 fsType = "tmpfs";
               };
               system.stateVersion = "26.11";
-              services.greetd.enable = true;
+              nixpkgs.config.allowUnfree = true;
             }
           ];
         }).config;
@@ -89,12 +92,18 @@
         "btop"
         "pavucontrol"
         "xdg-utils"
+        "brightnessctl"
+        "nemo"
+        "gnome-calculator"
+        "qt5ct"
+        "helium-browser"
       ];
       nixHomeNames = map lib.getName nixHome.home.packages;
       archHomeNames = map lib.getName archHome.home.packages;
       missingPrograms = builtins.filter (p: !builtins.elem p nixHomeNames) wantedPrograms;
 
       fontNames = map lib.getName desktopNixos.fonts.packages;
+      systemNames = map lib.getName desktopNixos.environment.systemPackages;
       greeter = desktopNixos.services.greetd.settings.default_session.command;
     in
     {
@@ -121,6 +130,18 @@
           "sarasa-gothic"
         ];
         assert lib.hasInfix "--cmd /nix/store/" greeter && lib.hasSuffix "/bin/niri-login-session" greeter;
+        assert desktopNixos.services.greetd.enable;
+        assert desktopNixos.services.pipewire.pulse.enable && desktopNixos.security.rtkit.enable;
+        assert desktopNixos.services.tailscale.enable && builtins.elem "tailscale" systemNames;
+        assert builtins.all (p: builtins.elem p systemNames) [
+          "chromium"
+          "firefox"
+          "1password"
+        ];
+        assert desktopNixos.environment.etc."1password/custom_allowed_browsers".text == "helium\n";
+        assert onepasswordHost nixHome == "/run/wrappers/bin/1Password-BrowserSupport";
+        assert onepasswordHost archHome == "/opt/1Password/1Password-BrowserSupport";
+        assert nixHome.systemd.user.services ? polkit-agent;
         pkgs.runCommand "charter-nixos-desktop" { } ''
           grep -qx '. /etc/profile' ${lib.last (lib.splitString " " greeter)}
           echo ${lib.escapeShellArg (builtins.unsafeDiscardStringContext greeter)} > $out
