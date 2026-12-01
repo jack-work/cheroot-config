@@ -37,7 +37,7 @@
         onepassword = "aeblfdkhhhdcdjpifhhbdiojplfjncoa";
       };
 
-      fromNix = config.my.platform.desktopFromNix;
+      fromNix = config.my.platform.os == "nixos";
 
       onepasswordBrowserSupport =
         if fromNix then

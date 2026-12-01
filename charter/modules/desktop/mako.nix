@@ -10,7 +10,7 @@
       home.packages = [
         (pkgs.callPackage ../../pkgs/mako-term.nix { })
       ]
-      ++ lib.optionals config.my.platform.desktopFromNix [ pkgs.mako ];
+      ++ lib.optionals (config.my.platform.os == "nixos") [ pkgs.mako ];
 
       xdg.configFile."mako/config".source = ../../config/mako/config;
 

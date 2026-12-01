@@ -17,7 +17,7 @@
     {
       programs.go = {
         enable = true;
-        package = lib.mkIf (!config.my.platform.toolchainFromNix) null;
+        package = lib.mkIf (config.my.platform.os == "arch") (lib.mkDefault null);
         env = {
           GOPATH = goPath;
           GOFLAGS = "-buildvcs=false";

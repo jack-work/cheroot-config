@@ -2,11 +2,7 @@
   flake.modules.homeManager.nixos-desktop =
     { pkgs, ... }:
     {
-      my.platform = {
-        desktopFromNix = true;
-        toolchainFromNix = true;
-        mediaFromNix = true;
-      };
+      my.platform.os = "nixos";
 
       systemd.user.services.polkit-agent = {
         Unit = {

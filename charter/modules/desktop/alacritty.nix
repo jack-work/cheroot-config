@@ -7,7 +7,7 @@
       ...
     }:
     {
-      home.packages = lib.optionals config.my.platform.desktopFromNix [ pkgs.alacritty ];
+      home.packages = lib.optionals (config.my.platform.os == "nixos") [ pkgs.alacritty ];
       xdg.configFile."alacritty/alacritty.toml".text =
         builtins.replaceStrings
           [ "@KANAGAWA@" ]

@@ -6,7 +6,7 @@
       inherit (pkgs) lib;
 
       desktopHome =
-        aspects:
+        os: aspects:
         (inputs.home-manager.lib.homeManagerConfiguration {
           inherit pkgs;
           modules =
@@ -22,12 +22,13 @@
               {
                 home.username = "operator";
                 home.homeDirectory = "/home/operator";
+                my.platform.os = os;
               }
             ];
         }).config;
 
-      nixHome = desktopHome config.flake.lib.nixosDesktopAspects;
-      archHome = desktopHome (config.flake.lib.guiAspects ++ [ "helium" ]);
+      nixHome = desktopHome "nixos" config.flake.lib.nixosDesktopAspects;
+      archHome = desktopHome "arch" (config.flake.lib.guiAspects ++ [ "helium" ]);
       onepasswordHost =
         home:
         (builtins.fromJSON
@@ -110,10 +111,8 @@
       checks.charter-nixos-desktop =
         assert lib.assertMsg (
           archLeaks nixHome == [ ]
-        ) "Arch paths rendered for a desktopFromNix home: ${toString (archLeaks nixHome)}";
-        assert lib.assertMsg (
-          missingPrograms == [ ]
-        ) "desktopFromNix home lacks: ${toString missingPrograms}";
+        ) "Arch paths rendered for a NixOS home: ${toString (archLeaks nixHome)}";
+        assert lib.assertMsg (missingPrograms == [ ]) "NixOS home lacks: ${toString missingPrograms}";
         assert
           nixHome.xdg.configFile."waybar/config".text == nixHome.xdg.configFile."waybar/config-niri".text;
         assert !(archHome.xdg.configFile ? "waybar/config");

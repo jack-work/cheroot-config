@@ -42,7 +42,7 @@
           "wpctl"
         ];
 
-        home.packages = lib.optionals config.my.platform.desktopFromNix (
+        home.packages = lib.optionals (config.my.platform.os == "nixos") (
           with pkgs;
           [
             waybar
@@ -63,7 +63,7 @@
           Service = {
             Type = "simple";
             ExecStart =
-              (if config.my.platform.desktopFromNix then "${pkgs.waybar}/bin/waybar" else "waybar")
+              (if config.my.platform.os == "nixos" then "${pkgs.waybar}/bin/waybar" else "waybar")
               + " -c %h/.config/waybar/config-niri -s %h/.config/waybar/style.css";
             ExecReload = "${pkgs.coreutils}/bin/kill -SIGUSR2 $MAINPID";
             Restart = "always";
@@ -81,7 +81,7 @@
 
           "waybar/config-niri".text = configNiri;
         }
-        // lib.optionalAttrs config.my.platform.desktopFromNix {
+        // lib.optionalAttrs (config.my.platform.os == "nixos") {
           "waybar/config".text = configNiri;
         };
       };

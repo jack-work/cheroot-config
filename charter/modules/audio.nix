@@ -17,7 +17,7 @@
           flac
           libsndfile
         ])
-        ++ lib.optionals config.my.platform.mediaFromNix (
+        ++ lib.optionals (config.my.platform.os == "nixos") (
           with pkgs;
           [
             sox

@@ -7,7 +7,7 @@
       ...
     }:
     let
-      fromNix = config.my.platform.desktopFromNix;
+      inherit (config.my.platform) os;
     in
     {
       options.my.preflight = {
@@ -35,7 +35,7 @@
       config.home.activation.preflight = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         preflight_missing=""
         preflight_path="${config.home.profileDirectory}/bin:$HOME/.nix-profile/bin${
-          if fromNix then ":/run/current-system/sw/bin" else ":/usr/local/bin:/usr/bin:/bin"
+          if os == "nixos" then ":/run/current-system/sw/bin" else ":/usr/local/bin:/usr/bin:/bin"
         }"
 
         preflight_have() {
@@ -55,7 +55,7 @@
         done
 
         preflight_unowned=""
-        ${lib.optionalString (!fromNix) ''
+        ${lib.optionalString (os == "arch") ''
           if [ -x /usr/bin/pacman ]; then
             for pkg in ${lib.escapeShellArgs config.my.preflight.pacman}; do
               /usr/bin/pacman -Qq "$pkg" >/dev/null 2>&1 || preflight_unowned="$preflight_unowned $pkg"

@@ -11,7 +11,7 @@ in
       ...
     }:
     {
-      home.packages = lib.optionals config.my.platform.desktopFromNix [
+      home.packages = lib.optionals (config.my.platform.os == "nixos") [
         pkgs.xdg-utils
         pkgs.libsForQt5.qt5ct
       ];

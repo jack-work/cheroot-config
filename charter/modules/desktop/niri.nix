@@ -57,7 +57,7 @@
           "helium-browser"
         ];
 
-        home.packages = lib.optionals config.my.platform.desktopFromNix (
+        home.packages = lib.optionals (config.my.platform.os == "nixos") (
           with pkgs;
           [
             niri

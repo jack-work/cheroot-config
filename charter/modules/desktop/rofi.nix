@@ -7,7 +7,7 @@
       ...
     }:
     {
-      home.packages = lib.optionals config.my.platform.desktopFromNix [ pkgs.rofi ];
+      home.packages = lib.optionals (config.my.platform.os == "nixos") [ pkgs.rofi ];
 
       xdg.configFile = {
         "rofi/config.rasi".source = ../../config/rofi/config.rasi;

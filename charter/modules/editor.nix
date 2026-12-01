@@ -1,5 +1,17 @@
-{ inputs, ... }:
+{ inputs, config, ... }:
+let
+  inherit (config.flake.lib) nixToolchain;
+in
 {
+  flake.lib.nixToolchain =
+    pkgs: with pkgs; [
+      gcc
+      gnumake
+      tree-sitter
+      nodejs
+      python3
+    ];
+
   flake.modules.nixos.editor = {
     programs.neovim = {
       enable = true;
@@ -44,16 +56,7 @@
             statix
             deadnix
           ])
-          ++ lib.optionals config.my.platform.toolchainFromNix (
-            with pkgs;
-            [
-              gcc
-              gnumake
-              tree-sitter
-              nodejs
-              python3
-            ]
-          )
+          ++ lib.optionals (config.my.platform.os != "arch") (nixToolchain pkgs)
           ++ lib.optionals (!config.my.platform.fhsMason) config.my.editor.nixosLanguageServers;
 
         home.activation.cloneNvim = lib.mkIf (config.my.editor.nvimRepoUrl != null) (
