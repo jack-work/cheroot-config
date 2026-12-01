@@ -21,12 +21,12 @@
 function __figaro_prompt_refresh --on-event fish_prompt --description 'Refresh the figaro aria segment for starship'
     # GUARD 1: no fig on this host at all -> nothing to ask. (Cheap: builtin.)
     if not command -q fig
-        set -gx FIGARO_PROMPT ""
+        set -e FIGARO_PROMPT
         return
     end
     # GUARD 2: no daemon runtime dir -> nothing to ask. (Cheap: no fork.)
     if not test -d /run/user/(id -u)/figaro
-        set -gx FIGARO_PROMPT ""
+        set -e FIGARO_PROMPT
         return
     end
     # GUARD 3 (the important one): `fig status` unlocks the hush secrets vault.
@@ -46,7 +46,7 @@ function __figaro_prompt_refresh --on-event fish_prompt --description 'Refresh t
     # NOTE: a redirection is safe here where an exec wrapper is not — fish
     # still forks the process itself, so the parent-pid binding of trap 2
     # above survives.
-    set -gx FIGARO_PROMPT (
+    set -l segment (
         fig status --json </dev/null 2>/dev/null |
         jq -r 'select(.id) | [
                  (.handle // .id),
@@ -59,4 +59,9 @@ function __figaro_prompt_refresh --on-event fish_prompt --description 'Refresh t
                   else empty end)
                ] | join(" ")' 2>/dev/null
     )
+    if test -n "$segment"
+        set -gx FIGARO_PROMPT $segment
+    else
+        set -e FIGARO_PROMPT
+    end
 end
