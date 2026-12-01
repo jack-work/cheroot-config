@@ -10,4 +10,4 @@ bind '"\e[A": history-search-backward'
 bind '"\e[B": history-search-forward'
 bind 'Space: magic-space'
 
-[[ -t 0 ]] && stty -ixon 2>/dev/null
+[[ -t 0 ]] && stty -ixon lnext undef 2>/dev/null
