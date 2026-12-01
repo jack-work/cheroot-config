@@ -42,7 +42,15 @@
           "wpctl"
         ];
 
-        home.packages = lib.optionals config.my.platform.desktopFromNix [ pkgs.waybar ];
+        home.packages = lib.optionals config.my.platform.desktopFromNix (
+          with pkgs;
+          [
+            waybar
+            btop
+            wiremix
+            pavucontrol
+          ]
+        );
 
         systemd.user.services.waybar = {
           Unit = {

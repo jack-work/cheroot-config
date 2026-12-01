@@ -62,6 +62,12 @@
           [
             niri
             swaybg
+            xwayland-satellite
+            wl-clipboard
+            grim
+            slurp
+            swappy
+            playerctl
           ]
         );
 
