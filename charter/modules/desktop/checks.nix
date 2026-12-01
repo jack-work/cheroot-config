@@ -98,10 +98,14 @@
         "gnome-calculator"
         "qt5ct"
         "helium-browser"
+        "vimix-kanagawa-cursors"
       ];
       nixHomeNames = map lib.getName nixHome.home.packages;
       archHomeNames = map lib.getName archHome.home.packages;
       missingPrograms = builtins.filter (p: !builtins.elem p nixHomeNames) wantedPrograms;
+      nixCursors = lib.findFirst (
+        p: lib.getName p == "vimix-kanagawa-cursors"
+      ) null nixHome.home.packages;
 
       fontNames = map lib.getName desktopNixos.fonts.packages;
       systemNames = map lib.getName desktopNixos.environment.systemPackages;
@@ -143,6 +147,8 @@
         assert nixHome.systemd.user.services ? polkit-agent;
         pkgs.runCommand "charter-nixos-desktop" { } ''
           grep -qx '. /etc/profile' ${lib.last (lib.splitString " " greeter)}
+          test -f ${nixCursors}/share/icons/vimix-kanagawa-cursors-lotus/cursors/left_ptr
+          test -f ${nixCursors}/share/icons/vimix-kanagawa-cursors-lotus/index.theme
           echo ${lib.escapeShellArg (builtins.unsafeDiscardStringContext greeter)} > $out
         '';
     };

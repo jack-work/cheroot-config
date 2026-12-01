@@ -71,6 +71,7 @@
             brightnessctl
             nemo
             gnome-calculator
+            (callPackage ../../pkgs/vimix-kanagawa-cursors.nix { })
           ]
         );
 
