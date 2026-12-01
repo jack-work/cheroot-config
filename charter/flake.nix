@@ -17,7 +17,7 @@
     };
 
     figaro = {
-      url = "github:jack-work/figaro/v0.77.0";
+      url = "github:jack-work/figaro/release";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
