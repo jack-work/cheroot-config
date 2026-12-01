@@ -30,7 +30,7 @@
         end
       '';
 
-      home.file.".bashrc.d/25-go.sh".text = ''
+      home.file.".bashrc.d/env/25-go.sh".text = ''
         if [ -z "$IN_NIX_SHELL" ]; then
             case ":$PATH:" in
                 *":${goPath}/bin:"*) : ;;

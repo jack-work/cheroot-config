@@ -21,7 +21,7 @@ path_prepend() {
 
 if [ -z "$IN_NIX_SHELL" ]; then
     # Order is bottom-up: the LAST path_prepend ends up FIRST in PATH.
-    # $GOPATH/bin is added earlier, by ~/.bashrc.d/25-go.sh, so that it lands
+    # $GOPATH/bin is added earlier, by ~/.bashrc.d/env/25-go.sh, so that it lands
     # BEHIND these entries. See modules/go.nix.
     path_prepend "$HOME/.bun/bin"
     path_prepend "$HOME/.cargo/bin"
