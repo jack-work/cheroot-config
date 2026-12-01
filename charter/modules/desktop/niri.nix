@@ -68,6 +68,9 @@
             slurp
             swappy
             playerctl
+            brightnessctl
+            nemo
+            gnome-calculator
           ]
         );
 

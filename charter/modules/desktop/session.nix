@@ -11,7 +11,10 @@ in
       ...
     }:
     {
-      home.packages = lib.optionals config.my.platform.desktopFromNix [ pkgs.xdg-utils ];
+      home.packages = lib.optionals config.my.platform.desktopFromNix [
+        pkgs.xdg-utils
+        pkgs.libsForQt5.qt5ct
+      ];
 
       home.sessionVariables = {
         QT_QPA_PLATFORMTHEME = "qt5ct";

@@ -33,6 +33,11 @@
       "alacritty"
     ];
 
+    nixosDesktopAspects = config.flake.lib.guiAspects ++ [
+      "helium"
+      "nixos-desktop"
+    ];
+
     defaultAspects = config.flake.lib.coreAspects ++ config.flake.lib.guiAspects;
 
     mkHomeHostWith =
