@@ -28,6 +28,14 @@
       programs.niri.enable = true;
       hardware.graphics.enable = true;
       security.polkit.enable = true;
+      security.rtkit.enable = true;
+
+      services.pipewire = {
+        enable = true;
+        alsa.enable = true;
+        alsa.support32Bit = lib.mkDefault pkgs.stdenv.hostPlatform.isx86_64;
+        pulse.enable = true;
+      };
 
       fonts.fontconfig.enable = true;
       fonts.packages = with pkgs; [
@@ -36,10 +44,30 @@
         sarasa-gothic
       ];
 
-      environment.systemPackages = [ niriLoginSession ];
-
-      services.greetd.settings.default_session = lib.mkIf config.services.greetd.enable {
-        command = lib.mkDefault "${lib.getExe pkgs.tuigreet} --time --remember --cmd ${lib.getExe niriLoginSession}";
+      services.greetd = {
+        enable = lib.mkDefault true;
+        settings.default_session.command = lib.mkDefault "${lib.getExe pkgs.tuigreet} --time --remember --cmd ${lib.getExe niriLoginSession}";
       };
+
+      services.tailscale.enable = true;
+
+      programs.firefox.enable = lib.mkDefault true;
+      programs._1password-gui.enable = lib.mkDefault true;
+      environment.etc."1password/custom_allowed_browsers" =
+        lib.mkIf config.programs._1password-gui.enable
+          {
+            text = ''
+              helium
+            '';
+            mode = "0755";
+          };
+
+      environment.systemPackages = with pkgs; [
+        niriLoginSession
+        chromium
+        curl
+        alsa-utils
+        pulseaudio
+      ];
     };
 }
