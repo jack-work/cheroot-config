@@ -33,13 +33,6 @@
     },
 
 
-    "custom/rofi": {
-        "format": "",
-        "tooltip": false,
-        "on-click-right": "nwg-drawer",
-        "on-click": "wofi --show run",
-        "on-click-middle": "pkill -9 wofi"
-    },
     "custom/screenshot_t":{
         "format":" ",
         "on-click": "grim - | swappy -f -",
@@ -146,16 +139,6 @@
         "exec-if": "iwctl station wlan0 show 2>/dev/null | grep -q 'connected'",
         "on-click": "alacritty --title iwctl -e iwctl",
         "tooltip": false
-    },
-    "custom/pacman": {
-        "format": "<big>􏆲</big>  {}",
-        "interval": 3600,                     // every hour
-        "exec": "checkupdates | wc -l",       // # of updates
-        "exec-if": "exit 0",                  // always run; consider advanced run conditions
-        "on-click": "alacritty -e 'paru'; pkill -SIGRTMIN+8 waybar", // update system
-        "signal": 8,
-        "max-length": 5,
-        "min-length": 3
     },
 
 "custom/spotify": {
