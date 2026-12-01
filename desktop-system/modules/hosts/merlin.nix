@@ -18,17 +18,8 @@ let
         username = "jack";
         homeDirectory = "/home/jack";
         packages = with pkgs; [
-          xwayland-satellite
-          wl-clipboard
-          playerctl
-          pavucontrol
-          wiremix
-          grim
-          slurp
-          swappy
           nemo
           gnome-calculator
-          xdg-utils
           libsForQt5.qt5ct
         ];
       };
