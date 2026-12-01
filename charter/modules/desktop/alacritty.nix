@@ -8,6 +8,10 @@
     }:
     {
       home.packages = lib.optionals config.my.platform.desktopFromNix [ pkgs.alacritty ];
-      xdg.configFile."alacritty/alacritty.toml".source = ../../config/alacritty/alacritty.toml;
+      xdg.configFile."alacritty/alacritty.toml".text =
+        builtins.replaceStrings
+          [ "@KANAGAWA@" ]
+          [ "${pkgs.alacritty-theme}/share/alacritty-theme/kanagawa_wave.toml" ]
+          (builtins.readFile ../../config/alacritty/alacritty.toml);
     };
 }
