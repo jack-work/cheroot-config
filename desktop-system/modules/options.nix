@@ -19,7 +19,7 @@
     systems = [ "x86_64-linux" ];
     debug = true;
     flake.modules = {
-      homeManager = inputs.charter.modules.homeManager;
+      homeManager = inputs.charter.modules.homeManager // inputs.kingdom.modules.homeManager;
       nixos = inputs.charter.modules.nixos;
     };
   };

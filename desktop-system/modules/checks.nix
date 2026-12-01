@@ -50,6 +50,17 @@
       gluckCfg = config.flake.homeConfigurations."gluck@gluck".config;
       cherootCfg = config.flake.homeConfigurations."marlowe@cheroot".config;
       gluckPkgNames = map lib.getName gluckCfg.home.packages;
+      applyHosts = builtins.filter (
+        name: (config.flake.homeConfigurations.${name}.config.my.kingdom.mode or null) == "apply"
+      ) (builtins.attrNames config.flake.homeConfigurations);
+      roleFiles =
+        hm:
+        builtins.filter (n: builtins.match "figaro[^/]*/(roles\\.json|outfits/role-.*)" n != null) (
+          builtins.attrNames hm.xdg.configFile
+        );
+      merlinRoleFiles =
+        roleFiles config.flake.homeConfigurations."jack@merlin".config
+        ++ roleFiles merlinSystem.home-manager.users.jack;
       cherootPkgNames = map lib.getName cherootCfg.home.packages;
     in
     {
@@ -79,5 +90,15 @@
           ''
             printf '%s\n' "$summary" > $out
           '';
+
+      checks.kingdom-one-apply-host =
+        assert lib.assertMsg (applyHosts == [ "gluck@gluck" ])
+          "kingdom apply mode belongs to gluck@gluck alone, found: ${toString applyHosts}";
+        assert lib.assertMsg (merlinRoleFiles == [ ])
+          "Merlin renders role files: ${toString merlinRoleFiles}";
+        assert lib.assertMsg (roleFiles gluckCfg != [ ]) "gluck@gluck renders no role files";
+        pkgs.runCommand "kingdom-one-apply-host" { } ''
+          echo "apply host: ${toString applyHosts}" > $out
+        '';
     };
 }

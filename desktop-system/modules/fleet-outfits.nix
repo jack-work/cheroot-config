@@ -1,0 +1,76 @@
+{
+  flake.modules.homeManager.fleet-outfits = {
+    my.figaro.outfits = {
+      "model/sonncop" = {
+        layers = [
+          "house"
+          "via-copilot"
+        ];
+        system.model = "claude-sonnet-5.5";
+      };
+      "default/default-copilot" = {
+        layers = [
+          "house"
+          "via-copilot"
+        ];
+        system = {
+          eager_tool_streaming = true;
+          ttl = "7d";
+          model = "claude-opus-5.5";
+        };
+      };
+      "model/opus5-max".layers = [
+        "house"
+        "via-rou2"
+      ];
+      "model/opus5-max".system.model = "anthropic-max/claude-opus-5-5";
+      "model/sonn5-max".layers = [
+        "house"
+        "via-rou2"
+      ];
+      "model/sonn5-max".system.model = "anthropic-max/claude-sonnet-5-5";
+      "model/opus5-kic".layers = [
+        "house"
+        "via-rou2"
+      ];
+      "model/opus5-kic".system.model = "anthropic-kic/claude-opus-5-5";
+      "model/sonn5-kic".layers = [
+        "house"
+        "via-rou2"
+      ];
+      "model/sonn5-kic".system.model = "anthropic-kic/claude-sonnet-5-5";
+      "model/opus5-kic2".layers = [
+        "house"
+        "via-rou2"
+      ];
+      "model/opus5-kic2".system.model = "anthropic-kic-2/claude-opus-5-5";
+      "model/review-sonnet".layers = [
+        "house"
+        "via-rou2"
+      ];
+      "model/review-sonnet".system.model = "anthropic-kic/claude-sonnet-5-5";
+      "model/fable-kic".layers = [
+        "house"
+        "via-rou2"
+      ];
+      "model/fable-kic".system.model = "anthropic-kic/claude-fable-5-2";
+      "model/fable-kic2".layers = [
+        "house"
+        "via-rou2"
+      ];
+      "model/fable-kic2".system.model = "anthropic-kic-2/claude-fable-5-2";
+      "default/default_kic".layers = [
+        "house"
+        "via-rou2"
+      ];
+      "default/default_kic".system = {
+        model = "anthropic-kic/claude-opus-5-5";
+        eager_tool_streaming = true;
+        ttl = "7d";
+        reap_if_empty = true;
+        methods.enabled = true;
+        methods.reasoning-effort.keep_cache = false;
+      };
+    };
+  };
+}

@@ -42,13 +42,21 @@
     };
 
     charter = {
-      url = "github:jack-work/cheroot-config/169b0d566f09bbda57f2638cadeafa248ed2bd31?dir=charter";
+      url = "github:jack-work/cheroot-config/272a31a4c03dfaf0c8c704f29df75358154cdea2?dir=charter";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
       inputs.flake-parts.follows = "flake-parts";
       inputs.import-tree.follows = "import-tree";
       inputs.figaro.follows = "figaro";
       inputs.hush.follows = "hush";
+    };
+
+    kingdom = {
+      url = "github:jack-work/kingdom/6153e1485bf19725a3238e517e5cb99a82485f37";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.flake-parts.follows = "flake-parts";
+      inputs.import-tree.follows = "import-tree";
+      inputs.home-manager.follows = "home-manager";
     };
 
     cerrojo = {

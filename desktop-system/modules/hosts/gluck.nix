@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, inputs, lib, ... }:
 {
   flake.homeConfigurations = config.flake.lib.mkHost {
     user = "gluck";
@@ -22,7 +22,9 @@
       "rou2"
       "rou2-cli"
       "remote-builder-host"
+      "kingdom"
       "roster"
+      "fleet-outfits"
       "keel-tasks"
     ];
 
@@ -44,7 +46,12 @@
         daemon = "/usr/bin/nix-daemon";
       };
 
-      my.figaroFormsBridge.tunnel = "spain";
+      my.kingdom.mode = "apply";
+
+      my.figaroFormsBridge = {
+        tunnel = "spain";
+        driftCommand = lib.getExe inputs.kingdom.packages.x86_64-linux.figaro-apply;
+      };
 
       systemd.user.services.figaro-web-serve = {
         Unit.Description = "figaro's bearer web door on the tailnet only: https 7445 -> the daemon's web.sock";

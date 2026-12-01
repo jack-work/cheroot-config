@@ -98,18 +98,18 @@
       },
       "locked": {
         "dir": "charter",
-        "lastModified": 1795836186,
-        "narHash": "sha256-OvlukCI3NzUI32nC4q8HDmJdDNTfhn2tUIQLiT/RaJA=",
+        "lastModified": 1796077388,
+        "narHash": "sha256-UFGvrbNgP3cno5OJ3TDea6KorO5c1+byeq7EMQevAfc=",
         "owner": "jack-work",
         "repo": "cheroot-config",
-        "rev": "169b0d566f09bbda57f2638cadeafa248ed2bd31",
+        "rev": "272a31a4c03dfaf0c8c704f29df75358154cdea2",
         "type": "github"
       },
       "original": {
         "dir": "charter",
         "owner": "jack-work",
         "repo": "cheroot-config",
-        "rev": "169b0d566f09bbda57f2638cadeafa248ed2bd31",
+        "rev": "272a31a4c03dfaf0c8c704f29df75358154cdea2",
         "type": "github"
       }
     },
@@ -316,6 +316,36 @@
         "url": "ssh://git@spain/jack/keel.git"
       }
     },
+    "kingdom": {
+      "inputs": {
+        "flake-parts": [
+          "flake-parts"
+        ],
+        "home-manager": [
+          "home-manager"
+        ],
+        "import-tree": [
+          "import-tree"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796078402,
+        "narHash": "sha256-jYudPtqinmlJ5aP1WtksXymdnRQe+Q7ANWEQurSMXjw=",
+        "owner": "jack-work",
+        "repo": "kingdom",
+        "rev": "6153e1485bf19725a3238e517e5cb99a82485f37",
+        "type": "github"
+      },
+      "original": {
+        "owner": "jack-work",
+        "repo": "kingdom",
+        "rev": "6153e1485bf19725a3238e517e5cb99a82485f37",
+        "type": "github"
+      }
+    },
     "llm-agents": {
       "inputs": {
         "bun2nix": "bun2nix",
@@ -389,6 +419,7 @@
         "hush": "hush",
         "import-tree": "import-tree",
         "keel": "keel",
+        "kingdom": "kingdom",
         "llm-agents": "llm-agents",
         "merlin-figaro": "merlin-figaro",
         "nixpkgs": "nixpkgs",
