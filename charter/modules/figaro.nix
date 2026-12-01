@@ -159,9 +159,25 @@
           type = lib.types.attrsOf lib.types.path;
           default = { };
         };
+        daemon.enable = lib.mkEnableOption "the figaro daemon as the user unit figaro.service";
       };
 
+      imports = [ "${inputs.figaro}/nix/hm-module.nix" ];
+
       config = {
+        assertions = [
+          {
+            assertion = !cfg.daemon.enable || cfg.package != null;
+            message = "my.figaro.daemon.enable needs my.figaro.package";
+          }
+        ];
+
+        programs.figaro = lib.mkIf (cfg.daemon.enable && cfg.package != null) {
+          enable = true;
+          package = cfg.package;
+          daemon.enable = true;
+        };
+
         home.packages = lib.optional (cfg.package != null) cfg.package;
 
         xdg.configFile =

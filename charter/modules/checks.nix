@@ -251,6 +251,20 @@
             }
           ];
         }).config;
+      figaroHome =
+        daemon:
+        (inputs.home-manager.lib.homeManagerConfiguration {
+          inherit pkgs;
+          modules = [
+            config.flake.modules.homeManager.base
+            config.flake.modules.homeManager.figaro
+            {
+              home.username = "operator";
+              home.homeDirectory = "/home/operator";
+              my.figaro.daemon.enable = daemon;
+            }
+          ];
+        }).config;
       bridge = sampleHm.systemd.user.services.figaro-forms-bridge.Service;
       bridgeTunnel = sampleHm.systemd.user.services.figaro-forms-bridge-tunnel;
     in
@@ -342,6 +356,9 @@
             lib.concatStringsSep " " (lib.toList bridgeTunnel.Service.ExecStart)
           );
           assert bridgeTunnel.Unit.Requires == [ "figaro-forms-bridge.service" ];
+          assert !((figaroHome false).systemd.user.services ? figaro);
+          assert (figaroHome true).systemd.user.services ? figaro;
+          assert !(sampleHm.systemd.user.services ? figaro);
           assert containerNixos.services.figaro-container.enable;
           assert lib.getName containerNixos.services.figaro-container.package == "figaro";
           assert containerNixos.containers.figaro.config.services.figaro.outfits ? shell;
