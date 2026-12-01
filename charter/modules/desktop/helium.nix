@@ -26,6 +26,7 @@
       };
 
       jq = lib.getExe pkgs.jq;
+      xdgMime = "${pkgs.xdg-utils}/bin/xdg-mime";
       pgrep = "${pkgs.procps}/bin/pgrep";
       profilePrefs = "${config.xdg.configHome}/${userDataDir}/Default/Preferences";
       wantPrefs = lib.escapeShellArg (builtins.toJSON managedPrefs);
@@ -227,21 +228,10 @@
 
         home.sessionVariables.BROWSER = "helium-browser";
 
-        my.preflight.pacman = [ "xdg-utils" ];
-
         home.activation.heliumDefaultBrowser = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-          PATH=${
-            lib.makeBinPath [
-              pkgs.gawk
-              pkgs.coreutils
-              pkgs.gnugrep
-              pkgs.gnused
-              pkgs.findutils
-            ]
-          }:$PATH
           for type in ${lib.escapeShellArgs handledTypes}; do
-            if [ "$(/usr/bin/xdg-mime query default "$type" 2>/dev/null)" != helium.desktop ]; then
-              run /usr/bin/xdg-mime default helium.desktop "$type"
+            if [ "$(${xdgMime} query default "$type" 2>/dev/null)" != helium.desktop ]; then
+              run ${xdgMime} default helium.desktop "$type"
             fi
           done
         '';
