@@ -39,6 +39,7 @@ let
         "home-backup"
         "kingdom"
         "roster"
+        "ayugram"
       ];
       my.kingdom.mode = "apply";
       my.hush.package = null;
