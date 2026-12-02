@@ -24,6 +24,8 @@ let
   failedAssertions = map (entry: entry.message) (
     builtins.filter (entry: !entry.assertion) system.assertions
   );
+  webServe = system.systemd.services.figaro-web-serve;
+  tailscale = "${system.services.tailscale.package}/bin/tailscale";
   installed = flake.nixosConfigurations.merlin.config;
   installedFailures = map (entry: entry.message) (
     builtins.filter (entry: !entry.assertion) installed.assertions
@@ -109,7 +111,6 @@ assert !system.home-manager.useUserPackages;
 assert system.home-manager.backupFileExtension == "from-gluck";
 assert builtins.all (name: integrated.systemd.user.services ? ${name}) [
   "figaro-door-tunnel"
-  "figaro-web-serve"
   "figaro-forms-bridge"
   "figaro-forms-bridge-tunnel"
   "keel-sync"
@@ -118,6 +119,19 @@ assert builtins.all (name: integrated.systemd.user.services ? ${name}) [
   "figaro-approvals"
   "figaro-approvals-tunnel"
 ];
+assert !(integrated.systemd.user.services ? figaro-web-serve);
+assert !(hm.systemd.user.services ? figaro-web-serve);
+assert
+  flake.homeConfigurations."gluck@gluck".config.systemd.user.services.figaro-web-serve.Service.ExecStart
+  == [ "/usr/bin/tailscale serve --bg --https=7445 unix:%t/figaro/web.sock" ];
+assert webServe.serviceConfig.Type == "oneshot" && webServe.serviceConfig.RemainAfterExit;
+assert
+  webServe.serviceConfig.ExecStart == "${tailscale} serve --bg --https=7445 unix:/run/user/1000/figaro/web.sock";
+assert webServe.serviceConfig.ExecStop == "${tailscale} serve --https=7445 off";
+assert webServe.serviceConfig.ExecStartPre == "${tailscale} wait --timeout=60s";
+assert webServe.serviceConfig.TimeoutStartSec == "90s";
+assert webServe.requires == [ "tailscaled.service" ] && webServe.after == [ "tailscaled.service" ];
+assert webServe.wantedBy == [ "multi-user.target" ];
 assert ebacd.Service.ExecStart == [ "${integrated.my.ebac.package}/bin/ebac daemon" ];
 assert ebacd.Service.Restart == "always";
 assert daemonPath != null && builtins.elem daemonPath ebacd.Service.Environment;

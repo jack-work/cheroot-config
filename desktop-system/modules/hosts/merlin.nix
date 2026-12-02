@@ -85,6 +85,7 @@ let
 
   workstation = config.flake.modules.nixos.workstation;
   remoteBuilderHost = config.flake.modules.nixos.remote-builder-host;
+  figaroWebServe = config.flake.modules.nixos.figaro-web-serve;
   workstationHome = config.flake.modules.homeManager.workstation;
 in
 {
@@ -120,8 +121,10 @@ in
       imports = [
         workstation
         remoteBuilderHost
+        figaroWebServe
       ];
       my.workstation.user = "gluck";
+      my.figaroWebServe.user = config.my.workstation.user;
       my.remoteBuilderHost = {
         enable = true;
         clientKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIH5ozXOcnYVTNKRnp6bO7ywYhsuimKYDOg+3yOND2qC spain nix-daemon -> gluck nixremote";
