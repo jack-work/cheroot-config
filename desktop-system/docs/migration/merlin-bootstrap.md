@@ -60,6 +60,12 @@ lets them run unchanged:
 Each of these is a bridge, not the end state: a unit or tool that moves into
 this flake no longer needs it.
 
+## gluck's hand units the flake now owns
+
+- `ebacd`: on gluck a transient unit whose wrapper is gone from the store.
+  Merlin runs `ebac daemon` from the flake's ebac (90911b2, the commit gluck's
+  daemon was built from) with the daemon's PATH and SSH agent.
+
 ## Installer-owned hardware and storage
 
 Generate the hardware configuration on the mounted target and review its

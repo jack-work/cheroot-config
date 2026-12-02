@@ -4,6 +4,19 @@ let
 
   merlinHome =
     { lib, pkgs, ... }:
+    let
+      fleetPath = lib.concatStringsSep ":" [
+        "%h/.local/state/hush/bin"
+        "%h/.nix-profile/bin"
+        "%h/.local/bin"
+        "%h/.cargo/bin"
+        "%h/.bun/bin"
+        "%h/go/bin"
+        "/run/wrappers/bin"
+        "/nix/var/nix/profiles/default/bin"
+        "/run/current-system/sw/bin"
+      ];
+    in
     {
       imports = map (name: homeModules.${name}) [
         "hush"
@@ -34,17 +47,15 @@ let
       };
       programs.figaro.daemon = {
         sshAuthSock = "%t/gcr/ssh";
-        environment.PATH = lib.concatStringsSep ":" [
-          "%h/.local/state/hush/bin"
-          "%h/.nix-profile/bin"
-          "%h/.local/bin"
-          "%h/.cargo/bin"
-          "%h/.bun/bin"
-          "%h/go/bin"
-          "/run/wrappers/bin"
-          "/nix/var/nix/profiles/default/bin"
-          "/run/current-system/sw/bin"
-        ];
+        environment.PATH = fleetPath;
+      };
+      my.ebac.daemon = {
+        enable = true;
+        environment = {
+          PATH = fleetPath;
+          SSH_AUTH_SOCK = "%t/gcr/ssh";
+          FIGARO_NO_SELF_SPAWN = "1";
+        };
       };
       my.niri.extra = ''
         output "Dell Inc. DELL U2719D DDZQJS2" {

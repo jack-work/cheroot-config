@@ -9,6 +9,10 @@ let
     }).config;
   integrated = system.home-manager.users.gluck;
   unit = integrated.systemd.user.services.figaro;
+  ebacd = integrated.systemd.user.services.ebacd;
+  daemonPath = lib.findFirst (lib.hasPrefix "PATH=") null (
+    map (e: lib.removeSuffix "\"" (lib.removePrefix "\"" e)) unit.Service.Environment
+  );
   failedAssertions = map (entry: entry.message) (
     builtins.filter (entry: !entry.assertion) system.assertions
   );
@@ -28,7 +32,9 @@ let
     let
       cfg = flake.homeConfigurations.${name}.config;
     in
-    !(cfg.systemd.user.services ? figaro-commander) && !(cfg.home.sessionVariables ? FIGARO_STATE_DIR)
+    !(cfg.systemd.user.services ? figaro-commander)
+    && !(cfg.home.sessionVariables ? FIGARO_STATE_DIR)
+    && !(cfg.systemd.user.services ? ebacd)
   ) oldHosts;
 in
 assert cleanOldHosts;
@@ -90,7 +96,16 @@ assert builtins.all (name: integrated.systemd.user.services ? ${name}) [
   "figaro-forms-bridge-tunnel"
   "keel-sync"
   "keel-tasks"
+  "ebacd"
 ];
+assert ebacd.Service.ExecStart == [ "${integrated.my.ebac.package}/bin/ebac daemon" ];
+assert ebacd.Service.Restart == "always";
+assert daemonPath != null && builtins.elem daemonPath ebacd.Service.Environment;
+assert builtins.all (e: builtins.elem e ebacd.Service.Environment) [
+  "SSH_AUTH_SOCK=%t/gcr/ssh"
+  "FIGARO_NO_SELF_SPAWN=1"
+];
+assert lib.hasSuffix "-90911b2" integrated.my.ebac.package.name;
 assert builtins.all (
   name:
   !(lib.hasInfix "/usr/bin/" (toString integrated.systemd.user.services.${name}.Service.ExecStart))
