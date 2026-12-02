@@ -27,7 +27,7 @@
     };
 
     nvim-gluck = {
-      url = "github:jack-work/nvim-gluck/94ff4e2c61632e80db10881c7fd03a4daac2886a";
+      url = "github:jack-work/nvim-gluck/6c44f0fc32deea9d783042ce679475aabd280537";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

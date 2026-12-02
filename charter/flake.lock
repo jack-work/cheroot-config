@@ -144,17 +144,17 @@
         "wrappers": "wrappers"
       },
       "locked": {
-        "lastModified": 1796172603,
-        "narHash": "sha256-y24r0HPDzoksG5emMIzKKr52BcjV57NaFYd0n1CMpsI=",
+        "lastModified": 1796234170,
+        "narHash": "sha256-lEl2iAlsP+ZkQvZDgQ/e/uTtjABa0zWYD30SVKZ7p3E=",
         "owner": "jack-work",
         "repo": "nvim-gluck",
-        "rev": "94ff4e2c61632e80db10881c7fd03a4daac2886a",
+        "rev": "6c44f0fc32deea9d783042ce679475aabd280537",
         "type": "github"
       },
       "original": {
         "owner": "jack-work",
         "repo": "nvim-gluck",
-        "rev": "94ff4e2c61632e80db10881c7fd03a4daac2886a",
+        "rev": "6c44f0fc32deea9d783042ce679475aabd280537",
         "type": "github"
       }
     },
