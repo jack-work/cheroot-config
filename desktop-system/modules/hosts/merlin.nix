@@ -225,6 +225,11 @@ in
           '';
         })
       ];
+      virtualisation.docker = {
+        enable = true;
+        enableOnBoot = false;
+      };
+      virtualisation.podman.enable = true;
       programs.nix-ld.enable = true;
       services.envfs.enable = true;
       services.gnome.gnome-keyring.enable = true;

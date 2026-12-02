@@ -169,6 +169,11 @@ assert integrated.systemd.user.timers.home-backup.Timer.OnCalendar == "*-*-* 02:
 assert integrated.systemd.user.timers.home-backup.Timer.Persistent;
 assert integrated.systemd.user.timers.home-backup-prune.Timer.OnCalendar == "Sun 04:00";
 assert backup.Unit.OnFailure == [ "home-backup-failed@%n.service" ];
+assert system.virtualisation.docker.enable && !system.virtualisation.docker.enableOnBoot;
+assert system.virtualisation.podman.enable && !system.virtualisation.podman.dockerCompat;
+assert !system.services.k3s.enable;
+assert system.users.users.gluck.autoSubUidGidRange;
+assert !(builtins.elem "docker" system.users.users.gluck.extraGroups);
 assert builtins.length failedAssertions == 2;
 assert builtins.any (lib.hasInfix "root file system") failedAssertions;
 assert builtins.any (lib.hasInfix "boot.loader.grub.devices") failedAssertions;

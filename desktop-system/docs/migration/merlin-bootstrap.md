@@ -123,6 +123,15 @@ weekly, pruned and checked on Sundays. gluck's own snapshots, filed under
 host `gluck`, are not touched. A failed run sends the Backend Lead role one
 message.
 
+## Containers
+
+Docker and podman stay available as dependencies; k3s does not come over.
+dockerd starts on first use of its socket, and `gluck` is not in the
+`docker` group (as on gluck). Rootless podman uses `gluck`'s automatic
+subordinate range, 100000:65536, the range gluck has, so a copied
+`~/.local/share/containers` keeps its ownership; the cold copy leaves it out
+all the same (its images pull again).
+
 ## Installer-owned hardware and storage
 
 Generate the hardware configuration on the mounted target and review its
