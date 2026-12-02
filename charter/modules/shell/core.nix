@@ -16,7 +16,6 @@ let
 in
 {
   flake.modules.nixos.shell = {
-    programs.fish.enable = true;
     environment.shellAliases = shellAliases;
   };
 
