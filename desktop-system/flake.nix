@@ -52,7 +52,7 @@
     };
 
     charter = {
-      url = "github:jack-work/cheroot-config/f96dc5a17efc912f0810bd24597a6d5bef04e2f7?dir=charter";
+      url = "github:jack-work/cheroot-config/727b2f82210ce5dcfde7946ce6337bcb2a4648e7?dir=charter";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
       inputs.flake-parts.follows = "flake-parts";
