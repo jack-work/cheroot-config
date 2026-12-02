@@ -24,6 +24,10 @@ let
   failedAssertions = map (entry: entry.message) (
     builtins.filter (entry: !entry.assertion) system.assertions
   );
+  installed = flake.nixosConfigurations.merlin.config;
+  installedFailures = map (entry: entry.message) (
+    builtins.filter (entry: !entry.assertion) installed.assertions
+  );
   oldHosts = [
     "gluck@gluck"
     "marlowe@cheroot"
@@ -49,7 +53,9 @@ let
   ) oldHosts;
 in
 assert cleanOldHosts;
-assert !(flake.nixosConfigurations ? merlin);
+assert installedFailures == [ ];
+assert installed.boot.loader.systemd-boot.enable && !installed.boot.loader.efi.canTouchEfiVariables;
+assert installed.fileSystems."/home".neededForBoot;
 assert
   (builtins.fromJSON (builtins.readFile ../flake.lock)).nodes.merlin-figaro.original.ref == "release";
 assert hm.home.username == "gluck" && hm.home.homeDirectory == "/home/gluck";
@@ -184,5 +190,5 @@ builtins.deepSeq oldDerivations {
   inherit failedAssertions;
   figaroRevision = flake.inputs.merlin-figaro.rev;
   daemon = "user:gluck/figaro.service";
-  hardwareReady = false;
+  hardwareReady = true;
 }

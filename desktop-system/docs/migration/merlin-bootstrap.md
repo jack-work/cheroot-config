@@ -154,8 +154,9 @@ flake.nixosConfigurations.merlin = inputs.nixpkgs.lib.nixosSystem {
 };
 ```
 
-Until then `tests/merlin-eval.nix` builds the module without hardware and
-expects exactly these two refusals:
+`tests/merlin-eval.nix` builds the module without hardware and expects
+exactly these two refusals, and expects none from `nixosConfigurations.merlin`
+with the hardware files:
 
 ```text
 The ‘fileSystems’ option does not specify your root file system.
