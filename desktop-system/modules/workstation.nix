@@ -23,7 +23,12 @@ in
   };
 
   flake.modules.nixos.workstation =
-    { lib, pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     {
       imports = [
         inputs.home-manager.nixosModules.home-manager
@@ -42,10 +47,7 @@ in
         uid = 1000;
         home = "/home/jack";
         group = "jack";
-        extraGroups = [
-          "wheel"
-          "networkmanager"
-        ];
+        extraGroups = [ "wheel" ] ++ lib.optional config.networking.networkmanager.enable "networkmanager";
         shell = pkgs.fish;
       };
       users.groups.jack.gid = 1000;

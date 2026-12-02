@@ -6,7 +6,9 @@ machine, copy a Figaro store or enroll Spain's fleet.
 
 ## What the flake owns
 
-- `nixosModules.merlin`: hostname, NVIDIA, NetworkManager with iwd and the two
+- `nixosModules.merlin`: hostname, NVIDIA 615 with power management and the
+  niri VRAM profile, standalone iwd with systemd-networkd and resolved (wired
+  DHCP on r8169, Intel Wi-Fi blacklisted), `merlin-diag`, and the two
   screens, on top of `modules.nixos.workstation` (account, integrated Home
   Manager for JACK, charter's `system-desktop`: greetd, niri, PipeWire, fonts,
   tailscaled, browsers, 1Password).

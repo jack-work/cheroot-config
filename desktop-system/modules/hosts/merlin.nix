@@ -38,22 +38,114 @@ in
   };
 
   flake.nixosModules.merlin =
-    { config, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     {
       imports = [ workstation ];
       networking = {
         hostName = "merlin";
-        networkmanager = {
+        useDHCP = false;
+        useNetworkd = true;
+        wireless.iwd = {
           enable = true;
-          wifi.backend = "iwd";
+          settings = {
+            General = {
+              EnableNetworkConfiguration = true;
+              "Disable2.4GHz" = true;
+            };
+            Network.NameResolvingService = "systemd";
+          };
         };
       };
+      systemd.network = {
+        enable = true;
+        networks."20-wired" = {
+          matchConfig.Driver = "r8169";
+          networkConfig.DHCP = "yes";
+        };
+        wait-online.enable = false;
+      };
+      services.resolved.enable = true;
+      boot.blacklistedKernelModules = [
+        "iwlwifi"
+        "iwlmvm"
+      ];
+      boot.extraModprobeConfig = "options mt7921e disable_aspm=1";
       services.xserver.videoDrivers = [ "nvidia" ];
+      hardware.graphics.enable32Bit = true;
       hardware.nvidia = {
         modesetting.enable = true;
         open = true;
-        package = config.boot.kernelPackages.nvidiaPackages.stable;
+        powerManagement.enable = true;
+        package = config.boot.kernelPackages.nvidiaPackages.latest;
       };
+      environment.etc."nvidia/nvidia-application-profiles-rc.d/50-limit-free-buffer-pool-in-wayland-compositors.json".text =
+        builtins.toJSON {
+          rules = [
+            {
+              pattern = {
+                feature = "procname";
+                matches = "niri";
+              };
+              profile = "Limit Free Buffer Pool On Wayland Compositors";
+            }
+          ];
+          profiles = [
+            {
+              name = "Limit Free Buffer Pool On Wayland Compositors";
+              settings = [
+                {
+                  key = "GLVidHeapReuseRatio";
+                  value = 0;
+                }
+              ];
+            }
+          ];
+        };
+      environment.systemPackages = [
+        (pkgs.writeShellApplication {
+          name = "merlin-diag";
+          runtimeInputs = with pkgs; [
+            coreutils
+            gnugrep
+            iproute2
+            kmod
+            util-linux
+            systemd
+            iwd
+          ];
+          text = ''
+            set +e
+            out=/boot/merlin-diag-$(date +%s).txt
+            section() {
+              printf '\n===== %s\n' "$1"
+              shift
+              "$@" 2>&1
+            }
+            {
+              section "uname -a" uname -a
+              section "nvidia-smi" ${lib.getExe' config.hardware.nvidia.package.bin "nvidia-smi"}
+              section "lsmod" sh -c "lsmod | grep -E 'nvidia|nouveau|mt79|iwl|r8169'"
+              section "ip -br addr" ip -br addr
+              section "ip route" ip route
+              section "resolvectl status" resolvectl status
+              section "iwctl station list" iwctl station list
+              section "networkctl list" networkctl list
+              section "rfkill" rfkill
+              section "journal warnings" sh -c "journalctl -b -p warning --no-pager | tail -400"
+              section "greetd" sh -c "journalctl -b -u greetd --no-pager | tail -100"
+              section "uid 1000 graphics" sh -c "journalctl -b _UID=1000 --no-pager | grep -iE 'niri|egl|gbm|drm|nvidia' | tail -200"
+              section "/dev/dri" ls -l /dev/dri
+              section "/proc/cmdline" cat /proc/cmdline
+            } > "$out"
+            echo "$out"
+          '';
+        })
+      ];
       home-manager.users.jack = merlinHome;
     };
 }
