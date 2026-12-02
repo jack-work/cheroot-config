@@ -32,6 +32,20 @@ let
         package = inputs.merlin-figaro.packages.${pkgs.stdenv.hostPlatform.system}.figaro;
         daemon.enable = true;
       };
+      programs.figaro.daemon = {
+        sshAuthSock = "%t/gcr/ssh";
+        environment.PATH = lib.concatStringsSep ":" [
+          "%h/.local/state/hush/bin"
+          "%h/.nix-profile/bin"
+          "%h/.local/bin"
+          "%h/.cargo/bin"
+          "%h/.bun/bin"
+          "%h/go/bin"
+          "/run/wrappers/bin"
+          "/nix/var/nix/profiles/default/bin"
+          "/run/current-system/sw/bin"
+        ];
+      };
       my.niri.extra = ''
         output "Dell Inc. DELL U2719D DDZQJS2" {
             mode "2560x1440@59.951"
@@ -170,6 +184,12 @@ in
           '';
         })
       ];
+      programs.nix-ld.enable = true;
+      services.envfs.enable = true;
+      services.gnome.gnome-keyring.enable = true;
+      services.gnome.gcr-ssh-agent.enable = true;
+      security.pam.services.greetd.enableGnomeKeyring = true;
+      home-manager.useUserPackages = lib.mkForce false;
       home-manager.users.gluck = merlinHome;
     };
 }

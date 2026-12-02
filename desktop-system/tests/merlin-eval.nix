@@ -74,6 +74,15 @@ assert integrated.home.sessionVariables.FIGARO_NO_SELF_SPAWN == "1";
 assert unit.Service.ExecStart == [ "${integrated.programs.figaro.package}/bin/figaro --angelus" ];
 assert unit.Unit.X-SwitchMethod == "keep-old";
 assert integrated.systemd.user.sockets ? figaro;
+assert builtins.any (lib.hasInfix "SSH_AUTH_SOCK=%t/gcr/ssh") unit.Service.Environment;
+assert builtins.any (
+  e: lib.hasInfix "PATH=%h/.local/state/hush/bin:" e && lib.hasInfix ":/run/current-system/sw/bin" e
+) unit.Service.Environment;
+assert system.programs.nix-ld.enable && system.services.envfs.enable;
+assert
+  system.services.gnome.gcr-ssh-agent.enable
+  && system.security.pam.services.greetd.enableGnomeKeyring;
+assert !system.home-manager.useUserPackages;
 assert builtins.all (name: integrated.systemd.user.services ? ${name}) [
   "figaro-door-tunnel"
   "figaro-web-serve"

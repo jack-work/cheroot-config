@@ -38,6 +38,28 @@ The store comes from gluck by a cold copy with both daemons stopped. Do not
 start `figaro.service` on Merlin before that copy is in place, or it creates
 an empty store where the copy has to land.
 
+The daemon's PATH, which every tool call inherits, is gluck's order in NixOS
+terms: hush shims, `~/.nix-profile/bin`, `~/.local/bin`, cargo, bun and Go
+bins, then `/run/wrappers/bin` and the system profile. `SSH_AUTH_SOCK` is the
+GCR agent at `%t/gcr/ssh`, as on gluck.
+
+## The copied home
+
+gluck's home arrives as it is, with tools built on Arch. Merlin carries what
+lets them run unchanged:
+
+- `programs.nix-ld`: the Go and other binaries in `~/go/bin` and `~/.local/bin`
+  are dynamically linked against Arch's glibc (they need GLIBC_2.34 at most).
+- `services.envfs`: hand-written units and scripts name `/usr/bin/ssh`,
+  `/usr/bin/python3`, `/usr/bin/tailscale` and `/bin/bash`.
+- Home Manager installs into the user profile (`useUserPackages = false`), so
+  `~/.nix-profile/bin` exists: units and scripts name `~/.nix-profile/bin/figaro`.
+- GNOME Keyring with the GCR SSH agent, unlocked by greetd's PAM: the copied
+  login keyring opens if the account password matches gluck's.
+
+Each of these is a bridge, not the end state: a unit or tool that moves into
+this flake no longer needs it.
+
 ## Installer-owned hardware and storage
 
 Generate the hardware configuration on the mounted target and review its
