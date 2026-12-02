@@ -333,17 +333,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1796078402,
-        "narHash": "sha256-jYudPtqinmlJ5aP1WtksXymdnRQe+Q7ANWEQurSMXjw=",
+        "lastModified": 1796175523,
+        "narHash": "sha256-uoEq1CkrHAl44I1SqkIjMzSKrkN7xj5w1+nhXynFoLo=",
         "owner": "jack-work",
         "repo": "kingdom",
-        "rev": "6153e1485bf19725a3238e517e5cb99a82485f37",
+        "rev": "bf9d832a4d829520c39609888a55f6b644eca958",
         "type": "github"
       },
       "original": {
         "owner": "jack-work",
         "repo": "kingdom",
-        "rev": "6153e1485bf19725a3238e517e5cb99a82485f37",
+        "rev": "bf9d832a4d829520c39609888a55f6b644eca958",
         "type": "github"
       }
     },
