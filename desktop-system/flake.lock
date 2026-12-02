@@ -41,6 +41,7 @@
         ]
       },
       "locked": {
+        "allRefs": true,
         "lastModified": 1793629203,
         "narHash": "sha256-fkS04oR0NRjraWv8yG7VpdFCNxSrWqftweKQO3K2rWk=",
         "ref": "refs/heads/main",
@@ -50,6 +51,8 @@
         "url": "ssh://git@spain/jack/captains-log.git"
       },
       "original": {
+        "allRefs": true,
+        "ref": "refs/heads/main",
         "type": "git",
         "url": "ssh://git@spain/jack/captains-log.git"
       }
@@ -327,6 +330,7 @@
         ]
       },
       "locked": {
+        "allRefs": true,
         "lastModified": 1794949787,
         "narHash": "sha256-v4MFO4RGNpnRFjQkWEbojqSBfn1kDw9Uc7tc0TFg8qw=",
         "ref": "refs/heads/master",
@@ -336,6 +340,8 @@
         "url": "ssh://git@spain/jack/keel.git"
       },
       "original": {
+        "allRefs": true,
+        "ref": "refs/heads/master",
         "type": "git",
         "url": "ssh://git@spain/jack/keel.git"
       }

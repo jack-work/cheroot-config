@@ -85,12 +85,12 @@
     };
 
     keel = {
-      url = "git+ssh://git@spain/jack/keel.git";
+      url = "git+ssh://git@spain/jack/keel.git?ref=refs/heads/master&allRefs=1";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
     captains-log = {
-      url = "git+ssh://git@spain/jack/captains-log.git";
+      url = "git+ssh://git@spain/jack/captains-log.git?ref=refs/heads/main&allRefs=1";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
