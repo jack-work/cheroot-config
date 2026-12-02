@@ -75,6 +75,7 @@ let
     };
 
   workstation = config.flake.modules.nixos.workstation;
+  remoteBuilderHost = config.flake.modules.nixos.remote-builder-host;
   workstationHome = config.flake.modules.homeManager.workstation;
 in
 {
@@ -98,8 +99,27 @@ in
       ...
     }:
     {
-      imports = [ workstation ];
+      imports = [
+        workstation
+        remoteBuilderHost
+      ];
       my.workstation.user = "gluck";
+      my.remoteBuilderHost = {
+        enable = true;
+        clientKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIH5ozXOcnYVTNKRnp6bO7ywYhsuimKYDOg+3yOND2qC spain nix-daemon -> gluck nixremote";
+        clientAddress = "100.103.40.20";
+        clientSigningKey = "spain-1:9aBltrVUZU3rVBT7nWaUFAXoJjVcwfsVw0PdriywiSc=";
+      };
+      services.openssh = {
+        enable = true;
+        openFirewall = false;
+        settings = {
+          PasswordAuthentication = false;
+          KbdInteractiveAuthentication = false;
+          PermitRootLogin = "no";
+          AllowUsers = [ config.my.remoteBuilderHost.user ];
+        };
+      };
       networking = {
         hostName = "merlin";
         useDHCP = false;

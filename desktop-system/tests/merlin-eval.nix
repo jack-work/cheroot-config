@@ -127,6 +127,24 @@ assert builtins.all (
   name:
   !(lib.hasInfix "/usr/bin/" (toString integrated.systemd.user.services.${name}.Service.ExecStart))
 ) (builtins.attrNames integrated.systemd.user.services);
+assert
+  system.services.openssh.enable
+  && !system.services.openssh.openFirewall
+  && system.services.openssh.settings.AllowUsers == [ "nixremote" ]
+  && !system.services.openssh.settings.PasswordAuthentication
+  && system.services.openssh.settings.PermitRootLogin == "no";
+assert system.users.users.nixremote.isSystemUser;
+assert
+  system.users.users.nixremote.openssh.authorizedKeys.keys == [
+    ''restrict,from="100.103.40.20",command="/run/current-system/sw/bin/nix-daemon --stdio" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIH5ozXOcnYVTNKRnp6bO7ywYhsuimKYDOg+3yOND2qC spain nix-daemon -> gluck nixremote''
+  ];
+assert !(builtins.elem "nixremote" system.nix.settings.trusted-users);
+assert builtins.elem "spain-1:9aBltrVUZU3rVBT7nWaUFAXoJjVcwfsVw0PdriywiSc="
+  system.nix.settings.extra-trusted-public-keys;
+assert lib.hasInfix "-i tailscale0 -s 100.103.40.20 -p tcp --dport 22 -j nixos-fw-accept"
+  system.networking.firewall.extraCommands;
+assert system.networking.firewall.allowedTCPPorts == [ ];
+assert system.systemd.services.nix-daemon.serviceConfig.CPUWeight == 20;
 assert builtins.length failedAssertions == 2;
 assert builtins.any (lib.hasInfix "root file system") failedAssertions;
 assert builtins.any (lib.hasInfix "boot.loader.grub.devices") failedAssertions;

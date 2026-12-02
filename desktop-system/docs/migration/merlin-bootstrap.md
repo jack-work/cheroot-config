@@ -77,6 +77,35 @@ The home copy must not bring gluck's hand-written files for these units
 `default.target.wants` links): Home Manager refuses to replace them and the
 home's activation fails.
 
+## Spain's remote builder
+
+Merlin takes the builder role gluck was set up for and never ran: charter's
+`remote-builder-host` gives it the system user `nixremote`, whose one key is
+spain's daemon key, accepted only from spain's tailnet address
+(100.103.40.20) and only as `nix-daemon --stdio`. `nixremote` is not a
+trusted user; paths spain signs with `spain-1` are accepted as inputs. sshd
+runs for `nixremote` alone and port 22 opens on `tailscale0` to spain's
+address only. Tailscale SSH stays off on this node, or it would take port 22
+from sshd.
+
+Spain's side is a spain-flake change, not in this repo: spain-flake
+`feat/remote-builder` (360af29) carried onto master, with
+
+- the two sops entries (`nix-remote-builder-key`, fingerprint
+  SHA256:PaGOdnvdomCqtt7TYAmJH+BT+6/S4EwcsiGrArj4KRA, and `nix-signing-key`,
+  spain-1) carried from d3c55d3 into master's `secrets/secrets.yaml` with
+  sops rather than rebased;
+- the builder's `hostName` as `100.92.208.109`, not
+  `gluck.tail34d120.ts.net`: Merlin keeps gluck's tailnet address when the
+  node is renamed to merlin, so the entry survives the rename. The pinned
+  `publicHostKey` is gluck's ed25519 host key, which Merlin takes over;
+- a tailnet grant from `tag:cluster-spain` to gluck on tcp 22, and the
+  policy test that denies `gluck:22` from spain turned into an accept.
+
+It deploys after Merlin runs as gluck with sshd up. Check from spain as root:
+`nix store ping --store ssh-ng://nixremote@100.92.208.109`, then a small
+build with `--max-jobs 0`.
+
 ## Installer-owned hardware and storage
 
 Generate the hardware configuration on the mounted target and review its
