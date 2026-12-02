@@ -72,10 +72,13 @@ this flake no longer needs it.
   The edge secret stays in `~/.config/figaro-approvals/edge-token` and comes
   with the home.
 
-The home copy must not bring gluck's hand-written files for these units
+The home copy leaves out gluck's hand-written files for these units
 (`~/.config/systemd/user/figaro-approvals{,-tunnel}.service` and their
-`default.target.wants` links): Home Manager refuses to replace them and the
-home's activation fails.
+`default.target.wants` links) and `~/.config/waybar/config`, which Merlin's
+home declares. Any other copied file in Home Manager's way is moved aside
+to `<name>.from-gluck` rather than failing the home's activation, so after
+the first boot `journalctl -b -u home-manager-gluck | grep 'will be moved'`
+lists what to look at.
 
 ## Spain's remote builder
 

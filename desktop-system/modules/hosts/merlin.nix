@@ -236,6 +236,7 @@ in
       services.gnome.gcr-ssh-agent.enable = true;
       security.pam.services.greetd.enableGnomeKeyring = true;
       home-manager.useUserPackages = lib.mkForce false;
+      home-manager.backupFileExtension = "from-gluck";
       home-manager.users.gluck = merlinHome;
     };
 }

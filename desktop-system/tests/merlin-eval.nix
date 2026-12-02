@@ -100,6 +100,7 @@ assert
   system.services.gnome.gcr-ssh-agent.enable
   && system.security.pam.services.greetd.enableGnomeKeyring;
 assert !system.home-manager.useUserPackages;
+assert system.home-manager.backupFileExtension == "from-gluck";
 assert builtins.all (name: integrated.systemd.user.services ? ${name}) [
   "figaro-door-tunnel"
   "figaro-web-serve"
