@@ -11,6 +11,13 @@ let
   unit = integrated.systemd.user.services.figaro;
   ebacd = integrated.systemd.user.services.ebacd;
   approvals = integrated.systemd.user.services.figaro-approvals;
+  backup = integrated.systemd.user.services.home-backup;
+  prune = integrated.systemd.user.services.home-backup-prune;
+  resticCommand = builtins.fromTOML (
+    builtins.unsafeDiscardStringContext (
+      builtins.readFile integrated.xdg.configFile."hush/commands/restic-gluck/command.toml".source
+    )
+  );
   daemonPath = lib.findFirst (lib.hasPrefix "PATH=") null (
     map (e: lib.removeSuffix "\"" (lib.removePrefix "\"" e)) unit.Service.Environment
   );
@@ -38,6 +45,7 @@ let
     && !(cfg.systemd.user.services ? ebacd)
     && !(cfg.systemd.user.services ? figaro-approvals)
     && !(builtins.any (p: lib.getName p == "remote-builder-host-setup") cfg.home.packages)
+    && !(cfg.systemd.user.services ? home-backup)
   ) oldHosts;
 in
 assert cleanOldHosts;
@@ -146,6 +154,21 @@ assert lib.hasInfix "-i tailscale0 -s 100.103.40.20 -p tcp --dport 22 -j nixos-f
   system.networking.firewall.extraCommands;
 assert system.networking.firewall.allowedTCPPorts == [ ];
 assert system.systemd.services.nix-daemon.serviceConfig.CPUWeight == 20;
+assert resticCommand.env.RESTIC_REPOSITORY == "sftp:gluck-backup@spain:/repo";
+assert resticCommand.secrets.password == "RESTIC_PASSWORD";
+assert lib.hasPrefix "%h/go/bin/hush restic-gluck -o 'sftp.command=" (
+  builtins.head backup.Service.ExecStart
+);
+assert lib.hasInfix " backup --host merlin --tag home " (builtins.head backup.Service.ExecStart);
+assert lib.hasInfix "-i /home/gluck/.ssh/fleet_ed25519 -o IdentitiesOnly=yes -o IdentityAgent=none"
+  (builtins.head backup.Service.ExecStart);
+assert lib.hasInfix
+  " forget --host merlin --tag home --retry-lock 30m --keep-daily 7 --keep-weekly 4 --prune"
+  (builtins.head prune.Service.ExecStart);
+assert integrated.systemd.user.timers.home-backup.Timer.OnCalendar == "*-*-* 02:30";
+assert integrated.systemd.user.timers.home-backup.Timer.Persistent;
+assert integrated.systemd.user.timers.home-backup-prune.Timer.OnCalendar == "Sun 04:00";
+assert backup.Unit.OnFailure == [ "home-backup-failed@%n.service" ];
 assert builtins.length failedAssertions == 2;
 assert builtins.any (lib.hasInfix "root file system") failedAssertions;
 assert builtins.any (lib.hasInfix "boot.loader.grub.devices") failedAssertions;

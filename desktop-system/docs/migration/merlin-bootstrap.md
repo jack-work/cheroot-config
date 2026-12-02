@@ -106,6 +106,23 @@ It deploys after Merlin runs as gluck with sshd up. Check from spain as root:
 `nix store ping --store ssh-ng://nixremote@100.92.208.109`, then a small
 build with `--max-jobs 0`.
 
+## Nightly backup
+
+`home-backup` runs restic nightly (02:30, up to an hour late, caught up after
+a missed night) into the repo the gluck backup plan made on spain:
+`sftp:gluck-backup@spain:/repo`, spain's sftp-only chroot user, reached with
+`~/.ssh/fleet_ed25519`, whose key spain accepts for that user from gluck's
+tailnet address (Merlin keeps it). The repo password reaches restic only
+through hush: the command `restic-gluck` is declared here and its
+`secrets.toml` comes with the home; the hush that runs it is the one in
+`~/go/bin`, the agent's own build. hush unlocks through the login keyring, so
+a night with nobody logged in fails and says so.
+
+Snapshots are filed under host `merlin`. Retention is short: 7 daily and 4
+weekly, pruned and checked on Sundays. gluck's own snapshots, filed under
+host `gluck`, are not touched. A failed run sends the Backend Lead role one
+message.
+
 ## Installer-owned hardware and storage
 
 Generate the hardware configuration on the mounted target and review its

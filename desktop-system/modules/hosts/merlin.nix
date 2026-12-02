@@ -36,6 +36,7 @@ let
         "keel-tasks"
         "figaro-door"
         "figaro-approvals"
+        "home-backup"
       ];
       my.hush.package = null;
       my.figaroFormsBridge = {
@@ -49,6 +50,10 @@ let
       programs.figaro.daemon = {
         sshAuthSock = "%t/gcr/ssh";
         environment.PATH = fleetPath;
+      };
+      my.homeBackup = {
+        host = "merlin";
+        hush = "%h/go/bin/hush";
       };
       my.figaroApprovals = {
         package = inputs.figaro-approvals.packages.${pkgs.stdenv.hostPlatform.system}.figaro;
