@@ -143,6 +143,19 @@
             touch $out
           '';
 
+      checks.charter-ayugram =
+        let
+          names = home: map lib.getName home.home.packages;
+          nixAyugram = desktopHome "nixos" [ "ayugram" ];
+          archAyugram = desktopHome "arch" [ "ayugram" ];
+        in
+        assert builtins.elem "ayugram-desktop" (names nixAyugram);
+        assert nixAyugram.my.preflight.pacman == [ ];
+        assert archAyugram.my.preflight.pacman == [ "ayugram-desktop-bin" ];
+        assert !(builtins.elem "ayugram-desktop" (names archAyugram));
+        assert !(builtins.elem "ayugram-desktop" (names nixHome));
+        pkgs.runCommand "charter-ayugram" { } "touch $out";
+
       checks.charter-nixos-desktop =
         assert lib.assertMsg (
           archLeaks nixHome == [ ]
