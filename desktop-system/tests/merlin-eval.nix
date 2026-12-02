@@ -34,6 +34,7 @@ let
     "gws"
     "rclone"
     "google-cloud-sdk"
+    "deploy-span"
   ];
   oldHosts = [
     "gluck@gluck"
@@ -115,6 +116,9 @@ assert builtins.all (
 assert
   (builtins.fromJSON (builtins.readFile ../flake.lock)).nodes.gws.locked.rev
   == "8e945eed02a8230af122ec6247cc218d28c1f1ce";
+assert
+  (builtins.fromJSON (builtins.readFile ../flake.lock)).nodes.deploy-span-src.locked.rev
+  == "4e686747bab1b98a56e2b309c70db09eba8c8c35";
 assert system.programs.nix-ld.enable && system.services.envfs.enable;
 assert
   system.services.gnome.gcr-ssh-agent.enable

@@ -94,6 +94,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    deploy-span-src = {
+      url = "git+ssh://git@spain/jack/spain-flake.git?ref=refs/heads/master&rev=4e686747bab1b98a56e2b309c70db09eba8c8c35";
+      flake = false;
+    };
+
     captains-log = {
       url = "git+ssh://git@spain/jack/captains-log.git?ref=refs/heads/main&allRefs=1";
       inputs.nixpkgs.follows = "nixpkgs";
