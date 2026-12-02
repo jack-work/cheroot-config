@@ -8,6 +8,19 @@
     }:
     let
       cursorTheme = "vimix-kanagawa-cursors-lotus";
+      onNixos = config.my.platform.os == "nixos";
+      wallpaperLauncher = pkgs.callPackage ../../pkgs/niri-wallpaper.nix (
+        {
+          wallpapers = {
+            landscape = config.my.wallpaper;
+            portrait = config.my.wallpaperPortrait;
+          };
+        }
+        // lib.optionalAttrs onNixos {
+          swaybgCommand = lib.getExe pkgs.swaybg;
+          jqCommand = lib.getExe pkgs.jq;
+        }
+      );
     in
     {
       options.my.niri.extra = lib.mkOption {
@@ -28,12 +41,20 @@
       options.my.wallpaper = lib.mkOption {
         type = lib.types.path;
         default = ../../wallpaper.jpg;
+        description = "Wallpaper for landscape outputs, and for any output whose shape has no wallpaper of its own.";
+      };
+
+      options.my.wallpaperPortrait = lib.mkOption {
+        type = lib.types.path;
+        default = ../../wallpaper-portrait.jpg;
+        description = "Wallpaper for outputs taller than wide after their transform.";
       };
 
       config = {
         my.preflight.binaries = [
           "xwayland-satellite"
           "swaybg"
+          "jq"
           "mako"
           "makoctl"
           "niri"
@@ -57,7 +78,7 @@
           "helium-browser"
         ];
 
-        home.packages = lib.optionals (config.my.platform.os == "nixos") (
+        home.packages = lib.optionals onNixos (
           with pkgs;
           [
             niri
@@ -75,8 +96,6 @@
           ]
         );
 
-        home.file.".local/share/wallpaper/wallpaper.jpg".source = config.my.wallpaper;
-
         my.preflight.pacman = [ "vimix-kanagawa-cursors" ];
 
         home.file.".icons/default/index.theme".text = ''
@@ -93,10 +112,10 @@
           force = true;
           text =
             builtins.replaceStrings
-              [ "@HOME@" "@WALLPAPER@" "@INPUT_EXTRA@" "@BINDS_EXTRA@" "@CURSOR_THEME@" ]
+              [ "@HOME@" "@WALLPAPER_LAUNCHER@" "@INPUT_EXTRA@" "@BINDS_EXTRA@" "@CURSOR_THEME@" ]
               [
                 config.home.homeDirectory
-                "${config.home.homeDirectory}/.local/share/wallpaper/wallpaper.jpg"
+                (lib.getExe wallpaperLauncher)
                 config.my.niri.inputExtra
                 config.my.niri.bindsExtra
                 cursorTheme

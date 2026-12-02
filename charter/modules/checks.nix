@@ -270,6 +270,81 @@
     in
     {
       checks = {
+        niri-wallpaper =
+          let
+            standIn = pkgs.writeShellScriptBin "swaybg" ''printf '%s\n' "$@" > "$SWAYBG_LOG"'';
+            wallpapers = {
+              landscape = "/wall/landscape.jpg";
+              portrait = "/wall/portrait.jpg";
+            };
+            nixosLauncher = pkgs.callPackage ../pkgs/niri-wallpaper.nix {
+              inherit wallpapers;
+              swaybgCommand = lib.getExe standIn;
+              jqCommand = lib.getExe pkgs.jq;
+            };
+            archLauncher = pkgs.callPackage ../pkgs/niri-wallpaper.nix { inherit wallpapers; };
+          in
+          pkgs.runCommand "niri-wallpaper"
+            {
+              nativeBuildInputs = [ pkgs.shellcheck ];
+              fixtures = ../tests/niri-outputs;
+            }
+            ''
+              mkdir bin
+              printf '#!%s\ncat "$FIXTURE"\n' "${pkgs.runtimeShell}" > bin/niri
+              chmod +x bin/niri
+
+              expect() {
+                local launcher=$1 fixture=$2
+                shift 2
+                printf '%s\n' "$@" > want
+                FIXTURE=$fixtures/$fixture.json SWAYBG_LOG=got PATH=$PWD/bin:$PATH bash "$launcher" || return 1
+                diff -u want got
+              }
+
+              suite() {
+                local l=$1
+                expect "$l" portrait-and-landscape \
+                  -o '*' -m fill -i /wall/landscape.jpg \
+                  -o DP-1 -m fill -i /wall/landscape.jpg \
+                  -o DP-2 -m fill -i /wall/portrait.jpg &&
+                expect "$l" landscape-only \
+                  -o '*' -m fill -i /wall/landscape.jpg \
+                  -o DP-1 -m fill -i /wall/landscape.jpg \
+                  -o HDMI-A-1 -m fill -i /wall/landscape.jpg &&
+                expect "$l" rotated \
+                  -o '*' -m fill -i /wall/landscape.jpg \
+                  -o DP-1 -m fill -i /wall/portrait.jpg \
+                  -o DP-3 -m fill -i /wall/landscape.jpg &&
+                expect "$l" none \
+                  -o '*' -m fill -i /wall/landscape.jpg
+              }
+
+              for l in ${lib.getExe nixosLauncher} ${lib.getExe archLauncher}; do
+                [ "$(head -n1 "$l")" = "#!/usr/bin/env bash" ]
+                shellcheck "$l"
+              done
+
+              suite ${lib.getExe nixosLauncher}
+
+              mkdir arch
+              ln -s ${lib.getExe standIn} arch/swaybg
+              ln -s ${lib.getExe pkgs.jq} arch/jq
+              PATH=$PWD/arch:$PATH suite ${lib.getExe archLauncher}
+
+              sed 's/\.logical\.height > \.logical\.width/.logical.height < .logical.width/' ${lib.getExe nixosLauncher} > sabotaged
+              if cmp -s sabotaged ${lib.getExe nixosLauncher}; then
+                echo "canary: the sabotage changed nothing" >&2
+                exit 1
+              fi
+              if suite sabotaged >/dev/null 2>&1; then
+                echo "canary: a launcher that swaps portrait and landscape passed the suite" >&2
+                exit 1
+              fi
+
+              touch $out
+            '';
+
         lock-github-only =
           assert lockGate.assertGithubOnlyLock realLock;
           assert !(builtins.tryEval (lockGate.assertGithubOnlyLock fakeSshLock)).success;
@@ -347,9 +422,10 @@
           assert sampleHm.xdg.configFile ? "figaro/outfits/fast.toml";
           assert sampleHm.systemd.user.services ? figaro-forms-bridge;
           assert builtins.any (p: lib.getName p == "remote-builder-host-setup") sampleHm.home.packages;
-          assert builtins.match ".*/bin/figaro-forms-bridge --edge --port 7481 --admin admin --drift-command /nix/store/[^ ]+/bin/drift-check --peer 127.0.0.1" (
-            lib.concatStringsSep " " (lib.toList bridge.ExecStart)
-          ) != null;
+          assert
+            builtins.match ".*/bin/figaro-forms-bridge --edge --port 7481 --admin admin --drift-command /nix/store/[^ ]+/bin/drift-check --peer 127.0.0.1" (
+              lib.concatStringsSep " " (lib.toList bridge.ExecStart)
+            ) != null;
           assert lib.toList bridge.LoadCredential == [ "edge:%h/.config/figaro-forms-bridge/edge-token" ];
           assert !(sampleHm.xdg.configFile ? "hush/commands/figaro-forms-bridge/command.toml");
           assert lib.hasSuffix "-R 127.0.0.1:7481:127.0.0.1:7481 edge-host" (
