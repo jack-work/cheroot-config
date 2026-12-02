@@ -18,7 +18,7 @@ in
     { pkgs, ... }:
     let
       inherit (pkgs) lib;
-      homePackages =
+      homeConfig =
         os:
         (inputs.home-manager.lib.homeManagerConfiguration {
           inherit pkgs;
@@ -36,7 +36,10 @@ in
                 my.platform.os = os;
               }
             ];
-        }).config.home.packages;
+        }).config;
+      homePackages = os: (homeConfig os).home.packages;
+      editorOn = os: (homeConfig os).my.editor.package.outPath;
+      wrappedNvim = (inputs.nvim-gluck.lib.wrap pkgs).outPath;
       fromNix = [
         pkgs.cargo
         pkgs.rustc
@@ -55,6 +58,17 @@ in
           p: !builtins.elem p (homePackages "arch")
         ) fromNix) "an arch home must not shadow pacman and rustup with cargo, rustc or unzip";
         pkgs.runCommand "charter-toolchain" { } "touch $out";
+
+      checks.charter-editor =
+        assert lib.assertMsg (editorOn "nixos" == wrappedNvim) "a nixos home runs the wrapped nvim-gluck";
+        assert lib.assertMsg (builtins.elem wrappedNvim (
+          map (p: p.outPath) (homePackages "nixos")
+        )) "the wrapped nvim-gluck is installed on a nixos home";
+        assert lib.assertMsg (builtins.all (os: editorOn os == pkgs.neovim.outPath) [
+          "arch"
+          "wsl"
+        ]) "arch and wsl homes keep plain neovim and ~/.config/nvim";
+        pkgs.runCommand "charter-editor" { } "touch $out";
     };
 
   flake.modules.nixos.editor = {
@@ -73,6 +87,10 @@ in
     }:
     {
       options.my.editor = {
+        package = lib.mkOption {
+          type = lib.types.package;
+          default = if config.my.platform.os == "nixos" then inputs.nvim-gluck.lib.wrap pkgs else pkgs.neovim;
+        };
         nvimRepoUrl = lib.mkOption {
           type = lib.types.nullOr lib.types.str;
           default = null;
@@ -89,20 +107,21 @@ in
       };
 
       config = {
-        home.packages =
-          (with pkgs; [
-            neovim
-            mdformat
-            stylua
-            black
-            sql-formatter
-            nixd
-            nixfmt-rfc-style
-            statix
-            deadnix
-          ])
-          ++ lib.optionals (config.my.platform.os != "arch") (nixToolchain pkgs)
-          ++ lib.optionals (!config.my.platform.fhsMason) config.my.editor.nixosLanguageServers;
+        home.packages = [
+          config.my.editor.package
+        ]
+        ++ (with pkgs; [
+          mdformat
+          stylua
+          black
+          sql-formatter
+          nixd
+          nixfmt-rfc-style
+          statix
+          deadnix
+        ])
+        ++ lib.optionals (config.my.platform.os != "arch") (nixToolchain pkgs)
+        ++ lib.optionals (!config.my.platform.fhsMason) config.my.editor.nixosLanguageServers;
 
         home.activation.cloneNvim = lib.mkIf (config.my.editor.nvimRepoUrl != null) (
           lib.hm.dag.entryAfter [ "writeBoundary" ] ''

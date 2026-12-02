@@ -26,6 +26,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    nvim-gluck = {
+      url = "github:jack-work/nvim-gluck/94ff4e2c61632e80db10881c7fd03a4daac2886a";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     figaro-forms = {
       url = "github:jack-work/figaro-forms/v0.2.0";
       inputs.nixpkgs.follows = "nixpkgs";

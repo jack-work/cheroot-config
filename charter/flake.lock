@@ -134,6 +134,62 @@
         "type": "github"
       }
     },
+    "nvim-gluck": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "plugins-tree-bear": "plugins-tree-bear",
+        "plugins-vimaro": "plugins-vimaro",
+        "wrappers": "wrappers"
+      },
+      "locked": {
+        "lastModified": 1796172603,
+        "narHash": "sha256-y24r0HPDzoksG5emMIzKKr52BcjV57NaFYd0n1CMpsI=",
+        "owner": "jack-work",
+        "repo": "nvim-gluck",
+        "rev": "94ff4e2c61632e80db10881c7fd03a4daac2886a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "jack-work",
+        "repo": "nvim-gluck",
+        "rev": "94ff4e2c61632e80db10881c7fd03a4daac2886a",
+        "type": "github"
+      }
+    },
+    "plugins-tree-bear": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1772937655,
+        "narHash": "sha256-Vgr+Wya8BOgdfO9aBBt1aAwRNgYdfHL9riLlSTaS5SM=",
+        "owner": "jack-work",
+        "repo": "tree-bear.nvim",
+        "rev": "16913896178b98d392f44501b1a39b0fa192691d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "jack-work",
+        "repo": "tree-bear.nvim",
+        "type": "github"
+      }
+    },
+    "plugins-vimaro": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794688462,
+        "narHash": "sha256-bEDlzoyKcC8iEbmXufNicPb9yMHKL3pgfmzu7F+66P8=",
+        "owner": "jack-work",
+        "repo": "vimaro",
+        "rev": "74b29ee7b706d99a41b12f2089412934a96b3e0e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "jack-work",
+        "repo": "vimaro",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "figaro": "figaro",
@@ -142,7 +198,29 @@
         "home-manager": "home-manager",
         "hush": "hush",
         "import-tree": "import-tree",
-        "nixpkgs": "nixpkgs"
+        "nixpkgs": "nixpkgs",
+        "nvim-gluck": "nvim-gluck"
+      }
+    },
+    "wrappers": {
+      "inputs": {
+        "nixpkgs": [
+          "nvim-gluck",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796137493,
+        "narHash": "sha256-pXv3E8ei4Hsd1l3NottmyyRiLNwCrBXjzN39jmhu2Ms=",
+        "owner": "nix-community",
+        "repo": "nix-wrapper-modules",
+        "rev": "435c4e34a9408a7d07dc9704f92ebea82b17862f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "repo": "nix-wrapper-modules",
+        "type": "github"
       }
     }
   },
