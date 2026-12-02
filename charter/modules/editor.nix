@@ -10,7 +10,52 @@ in
       tree-sitter
       nodejs
       python3
+      cargo
+      rustc
     ];
+
+  perSystem =
+    { pkgs, ... }:
+    let
+      inherit (pkgs) lib;
+      homePackages =
+        os:
+        (inputs.home-manager.lib.homeManagerConfiguration {
+          inherit pkgs;
+          modules =
+            map (n: config.flake.modules.homeManager.${n}) [
+              "base"
+              "platform"
+              "cli"
+              "editor"
+            ]
+            ++ [
+              {
+                home.username = "operator";
+                home.homeDirectory = "/home/operator";
+                my.platform.os = os;
+              }
+            ];
+        }).config.home.packages;
+      fromNix = [
+        pkgs.cargo
+        pkgs.rustc
+        pkgs.unzip
+      ];
+    in
+    {
+      checks.charter-toolchain =
+        assert lib.assertMsg (builtins.all (os: builtins.all (p: builtins.elem p (homePackages os)) fromNix)
+          [
+            "nixos"
+            "wsl"
+          ]
+        ) "cargo, rustc and unzip must come from Nix on nixos and wsl homes";
+        assert lib.assertMsg (builtins.all (
+          p: !builtins.elem p (homePackages "arch")
+        ) fromNix) "an arch home must not shadow pacman and rustup with cargo, rustc or unzip";
+        pkgs.runCommand "charter-toolchain" { } "touch $out";
+    };
 
   flake.modules.nixos.editor = {
     programs.neovim = {

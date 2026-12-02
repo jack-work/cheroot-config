@@ -21,9 +21,14 @@ in
     };
 
   flake.modules.homeManager.cli =
-    { pkgs, ... }:
     {
-      home.packages = cliPackages pkgs;
+      pkgs,
+      lib,
+      config,
+      ...
+    }:
+    {
+      home.packages = cliPackages pkgs ++ lib.optionals (config.my.platform.os != "arch") [ pkgs.unzip ];
 
       programs.fzf = {
         enable = true;
