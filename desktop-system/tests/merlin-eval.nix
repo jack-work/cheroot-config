@@ -37,6 +37,7 @@ let
     && !(cfg.home.sessionVariables ? FIGARO_STATE_DIR)
     && !(cfg.systemd.user.services ? ebacd)
     && !(cfg.systemd.user.services ? figaro-approvals)
+    && !(builtins.any (p: lib.getName p == "remote-builder-host-setup") cfg.home.packages)
   ) oldHosts;
 in
 assert cleanOldHosts;

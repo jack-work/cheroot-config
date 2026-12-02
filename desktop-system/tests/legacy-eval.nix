@@ -10,7 +10,6 @@ let
   added = {
     "gluck@gluck" = [
       "rou2"
-      "remote-builder-host-setup"
       "figaro-apply-roles"
     ];
   };
