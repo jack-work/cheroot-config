@@ -96,6 +96,15 @@ in
     aspects = [ "merlin" ];
   };
 
+  flake.nixosConfigurations.merlin = inputs.nixpkgs.lib.nixosSystem {
+    system = "x86_64-linux";
+    modules = [
+      config.flake.nixosModules.merlin
+      ../../hardware/merlin/hardware-configuration.nix
+      ../../hardware/merlin/boot.nix
+    ];
+  };
+
   flake.nixosModules.merlin =
     {
       config,
