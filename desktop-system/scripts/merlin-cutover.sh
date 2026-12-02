@@ -157,7 +157,7 @@ phase_preflight() {
 
 phase_stop() {
   on_host gluck
-  mkdir -p "$state"
+  sudo mkdir -p "$state"
   local spent ebac_timers
   if [ ! -s "$state/schema-gluck.txt" ]; then
     figaro doctor schema >"$state/schema-gluck.txt"
@@ -194,7 +194,7 @@ phase_store_copy() {
   tar -C "$HOME" -cf - --numeric-owner --xattrs --acls .local/state/figaro .config/figaro |
     zstd -T0 -3 -q | age -r "$r" | tee >(sha256sum | cut -d' ' -f1 >"$state/store.sha") |
     ssh spain "cat > $d/figaro-store.tar.zst.age.part && mv $d/figaro-store.tar.zst.age.part $d/figaro-store.tar.zst.age"
-  wait $!
+  wait
   sum=$(cat "$state/store.sha")
   remote=$(ssh spain "sha256sum $d/figaro-store.tar.zst.age" | cut -d' ' -f1)
   if [ "$sum" = "$remote" ]; then ok "spain holds $d/figaro-store.tar.zst.age, sha256 $sum"; else bad "sha256 differs: local $sum, spain $remote"; fi
@@ -214,7 +214,10 @@ phase_excludes() {
     -o -lname '/nix/store/*' -printf '/%P\n' 2>/dev/null | sort >"$state/gluck-store-links.txt" || true
   find "$HOME" -xdev \( -path "$HOME/.cache" -o -path "$HOME/go/pkg" -o -path "$HOME/.npm" -o -path "$HOME/.local/share/containers" \) -prune \
     -o -lname '/nix/store/*-home-manager-files/*' -printf '/%P\n' 2>/dev/null | sort >"$state/gluck-hm-links.txt" || true
-  { printf '%s\n' "${fixed_excludes[@]}"; cat "$state/gluck-store-links.txt" "$state/merlin-declared.txt"; } | sort -u >"$state/excludes.txt"
+  {
+    printf '%s\n' "${fixed_excludes[@]}"
+    cat "$state/gluck-store-links.txt" "$state/merlin-declared.txt"
+  } | sort -u >"$state/excludes.txt"
   ok "$state/excludes.txt: $(wc -l <"$state/excludes.txt") paths stay off the copy ($(wc -l <"$state/merlin-declared.txt") Merlin declares)"
   if grep -n '[][*?]' "$state/excludes.txt" | sed 's/^/      wildcard in an excluded path: /' | grep .; then
     bad "rsync reads these as patterns; check each one by hand"
