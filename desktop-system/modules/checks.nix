@@ -80,7 +80,7 @@
         assert !(builtins.elem "captains-log" cherootPkgNames);
         assert merlinSystem.networking.hostName == "merlin";
         assert !merlinSystem.services.figaro.enable;
-        assert merlinSystem.home-manager.users.jack.programs.figaro.package.version == "0.72.1";
+        assert lib.versionAtLeast merlinSystem.home-manager.users.jack.programs.figaro.package.version "0.100.0";
         pkgs.runCommand "desktop-hosts-eval"
           {
             summary = builtins.toJSON {

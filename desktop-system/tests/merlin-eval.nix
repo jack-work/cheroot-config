@@ -33,9 +33,10 @@ let
 in
 assert cleanOldHosts;
 assert !(flake.nixosConfigurations ? merlin);
-assert flake.inputs.merlin-figaro.rev == "fba39fc409d15c4fa504ac5bdcbd1d4c9ceb4abe";
+assert
+  (builtins.fromJSON (builtins.readFile ../flake.lock)).nodes.merlin-figaro.original.ref == "release";
 assert hm.home.username == "jack" && hm.home.homeDirectory == "/home/jack";
-assert hm.programs.figaro.package.version == "0.72.1";
+assert lib.versionAtLeast hm.programs.figaro.package.version "0.100.0";
 assert !hm.programs.figaro.restartOnSwitch && !hm.systemd.user.startServices;
 assert !integrated.programs.figaro.restartOnSwitch && !integrated.systemd.user.startServices;
 assert !system.services.figaro.enable;

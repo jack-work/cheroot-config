@@ -32,7 +32,7 @@
     };
 
     merlin-figaro = {
-      url = "github:jack-work/figaro/v0.72.1";
+      url = "github:jack-work/figaro/release";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
