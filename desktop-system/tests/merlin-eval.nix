@@ -30,6 +30,11 @@ let
   installedFailures = map (entry: entry.message) (
     builtins.filter (entry: !entry.assertion) installed.assertions
   );
+  cliTools = [
+    "gws"
+    "rclone"
+    "google-cloud-sdk"
+  ];
   oldHosts = [
     "gluck@gluck"
     "marlowe@cheroot"
@@ -52,6 +57,7 @@ let
     && !(cfg.systemd.user.services ? figaro-approvals)
     && !(builtins.any (p: lib.getName p == "remote-builder-host-setup") cfg.home.packages)
     && !(cfg.systemd.user.services ? home-backup)
+    && !(builtins.any (p: builtins.elem (lib.getName p) cliTools) cfg.home.packages)
   ) oldHosts;
 in
 assert cleanOldHosts;
@@ -103,6 +109,12 @@ assert builtins.any (lib.hasInfix "SSH_AUTH_SOCK=%t/gcr/ssh") unit.Service.Envir
 assert builtins.any (
   e: lib.hasInfix "PATH=%h/.local/state/hush/bin:" e && lib.hasInfix ":/run/current-system/sw/bin" e
 ) unit.Service.Environment;
+assert builtins.all (
+  name: builtins.any (p: lib.getName p == name) (hm.home.packages ++ integrated.home.packages)
+) cliTools;
+assert
+  (builtins.fromJSON (builtins.readFile ../flake.lock)).nodes.gws.locked.rev
+  == "8e945eed02a8230af122ec6247cc218d28c1f1ce";
 assert system.programs.nix-ld.enable && system.services.envfs.enable;
 assert
   system.services.gnome.gcr-ssh-agent.enable
