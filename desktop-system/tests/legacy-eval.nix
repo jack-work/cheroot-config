@@ -14,21 +14,21 @@ let
     ];
   };
   describe =
-    flake: name:
+    shell: flake: name:
     let
       cfg = flake.homeConfigurations.${name}.config;
       lib = flake.inputs.nixpkgs.lib;
     in
     {
       packages = builtins.sort builtins.lessThan (map lib.getName cfg.home.packages);
-      shellAliases = cfg.programs.fish.shellAliases;
+      shellAliases = cfg.programs.${shell}.shellAliases;
       gitUser = cfg.programs.git.settings.user or { };
     };
   comparisons = map (
     name:
     let
-      before = describe baseline name;
-      after = describe current name;
+      before = describe "fish" baseline name;
+      after = describe "bash" current name;
     in
     assert
       before.packages == builtins.filter (p: !(builtins.elem p (added.${name} or [ ]))) after.packages;
