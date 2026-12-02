@@ -65,6 +65,17 @@ this flake no longer needs it.
 - `ebacd`: on gluck a transient unit whose wrapper is gone from the store.
   Merlin runs `ebac daemon` from the flake's ebac (90911b2, the commit gluck's
   daemon was built from) with the daemon's PATH and SSH agent.
+- `figaro-approvals` and `figaro-approvals-tunnel`: on gluck a hand unit
+  pinned to figaro 0.77.1. Merlin serves approvals.kelliher.info from
+  `figaro-approvals` (figaro's `lane/approvals-release`, the approvals commits
+  on the release line) with the placet front end from zanni `dist/placet`.
+  The edge secret stays in `~/.config/figaro-approvals/edge-token` and comes
+  with the home.
+
+The home copy must not bring gluck's hand-written files for these units
+(`~/.config/systemd/user/figaro-approvals{,-tunnel}.service` and their
+`default.target.wants` links): Home Manager refuses to replace them and the
+home's activation fails.
 
 ## Installer-owned hardware and storage
 

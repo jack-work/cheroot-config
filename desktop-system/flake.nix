@@ -36,6 +36,16 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    figaro-approvals = {
+      url = "github:jack-work/figaro?ref=lane/approvals-release";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    placet = {
+      url = "github:jack-work/zanni?ref=dist/placet";
+      flake = false;
+    };
+
     hush = {
       url = "github:jack-work/hush/v0.15.0";
       inputs.nixpkgs.follows = "nixpkgs";

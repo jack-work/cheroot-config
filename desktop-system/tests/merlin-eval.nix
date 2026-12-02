@@ -10,6 +10,7 @@ let
   integrated = system.home-manager.users.gluck;
   unit = integrated.systemd.user.services.figaro;
   ebacd = integrated.systemd.user.services.ebacd;
+  approvals = integrated.systemd.user.services.figaro-approvals;
   daemonPath = lib.findFirst (lib.hasPrefix "PATH=") null (
     map (e: lib.removeSuffix "\"" (lib.removePrefix "\"" e)) unit.Service.Environment
   );
@@ -35,6 +36,7 @@ let
     !(cfg.systemd.user.services ? figaro-commander)
     && !(cfg.home.sessionVariables ? FIGARO_STATE_DIR)
     && !(cfg.systemd.user.services ? ebacd)
+    && !(cfg.systemd.user.services ? figaro-approvals)
   ) oldHosts;
 in
 assert cleanOldHosts;
@@ -97,6 +99,8 @@ assert builtins.all (name: integrated.systemd.user.services ? ${name}) [
   "keel-sync"
   "keel-tasks"
   "ebacd"
+  "figaro-approvals"
+  "figaro-approvals-tunnel"
 ];
 assert ebacd.Service.ExecStart == [ "${integrated.my.ebac.package}/bin/ebac daemon" ];
 assert ebacd.Service.Restart == "always";
@@ -106,6 +110,19 @@ assert builtins.all (e: builtins.elem e ebacd.Service.Environment) [
   "FIGARO_NO_SELF_SPAWN=1"
 ];
 assert lib.hasSuffix "-90911b2" integrated.my.ebac.package.name;
+assert
+  (builtins.fromJSON (builtins.readFile ../flake.lock)).nodes.figaro-approvals.original.ref
+  == "lane/approvals-release";
+assert lib.versionAtLeast integrated.my.figaroApprovals.package.version "0.100.0";
+assert lib.hasPrefix
+  "${integrated.my.figaroApprovals.package}/bin/figaro approvals serve --listen 127.0.0.1:7482 "
+  (builtins.head approvals.Service.ExecStart);
+assert lib.hasInfix "--forms @96447061 " (builtins.head approvals.Service.ExecStart);
+assert lib.hasSuffix "--spa-dir ${flake.inputs.placet}" (builtins.head approvals.Service.ExecStart);
+assert approvals.Service.LoadCredential == "edge:%h/.config/figaro-approvals/edge-token";
+assert lib.hasSuffix "-R 127.0.0.1:7482:127.0.0.1:7482 spain" (
+  builtins.head integrated.systemd.user.services.figaro-approvals-tunnel.Service.ExecStart
+);
 assert builtins.all (
   name:
   !(lib.hasInfix "/usr/bin/" (toString integrated.systemd.user.services.${name}.Service.ExecStart))

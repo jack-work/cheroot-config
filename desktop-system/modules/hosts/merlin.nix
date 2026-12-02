@@ -35,6 +35,7 @@ let
         "fleet-outfits"
         "keel-tasks"
         "figaro-door"
+        "figaro-approvals"
       ];
       my.hush.package = null;
       my.figaroFormsBridge = {
@@ -48,6 +49,10 @@ let
       programs.figaro.daemon = {
         sshAuthSock = "%t/gcr/ssh";
         environment.PATH = fleetPath;
+      };
+      my.figaroApprovals = {
+        package = inputs.figaro-approvals.packages.${pkgs.stdenv.hostPlatform.system}.figaro;
+        spa = inputs.placet;
       };
       my.ebac.daemon = {
         enable = true;

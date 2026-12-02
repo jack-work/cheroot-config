@@ -159,6 +159,27 @@
         "type": "github"
       }
     },
+    "figaro-approvals": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796177381,
+        "narHash": "sha256-jbzhsxXIDnF+fTjBYf+swRRSzO434CJ9cPIlhS16/zw=",
+        "owner": "jack-work",
+        "repo": "figaro",
+        "rev": "e9039d477a3f184a53530594631d9f68c2d52870",
+        "type": "github"
+      },
+      "original": {
+        "owner": "jack-work",
+        "ref": "lane/approvals-release",
+        "repo": "figaro",
+        "type": "github"
+      }
+    },
     "figaro-forms": {
       "inputs": {
         "nixpkgs": [
@@ -435,6 +456,23 @@
         "type": "github"
       }
     },
+    "placet": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795117481,
+        "narHash": "sha256-7u0bBbsDowog8nAYdxZS5wNr30cmLc8UIHimyyn3rw8=",
+        "owner": "jack-work",
+        "repo": "zanni",
+        "rev": "05965381cb105fcbef4074c2f3e909ee6ab85ba4",
+        "type": "github"
+      },
+      "original": {
+        "owner": "jack-work",
+        "ref": "dist/placet",
+        "repo": "zanni",
+        "type": "github"
+      }
+    },
     "plugins-tree-bear": {
       "flake": false,
       "locked": {
@@ -474,6 +512,7 @@
         "charter": "charter",
         "ebac": "ebac",
         "figaro": "figaro",
+        "figaro-approvals": "figaro-approvals",
         "flake-parts": "flake-parts",
         "home-manager": "home-manager",
         "hush": "hush",
@@ -483,6 +522,7 @@
         "llm-agents": "llm-agents",
         "merlin-figaro": "merlin-figaro",
         "nixpkgs": "nixpkgs",
+        "placet": "placet",
         "rou2": "rou2",
         "tuiz": "tuiz"
       }
