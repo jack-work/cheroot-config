@@ -21,11 +21,13 @@
 
       xdg.configFile."tmux/tmux.conf".source = ../config/tmux/tmux.conf;
 
-      home.activation.cloneTpm = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      home.activation.cloneTpm = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
         if [ ! -d "${config.home.homeDirectory}/.config/tmux/plugins/tpm" ]; then
-          run ${pkgs.git}/bin/git clone \
+          if ! run ${pkgs.git}/bin/git clone \
             https://github.com/tmux-plugins/tpm \
-            "${config.home.homeDirectory}/.config/tmux/plugins/tpm"
+            "${config.home.homeDirectory}/.config/tmux/plugins/tpm"; then
+            warnEcho "tpm not cloned (offline?); the next activation tries again"
+          fi
         fi
       '';
     };

@@ -34,6 +34,7 @@ in
                 home.username = "operator";
                 home.homeDirectory = "/home/operator";
                 my.platform.os = os;
+                my.editor.nvimRepoUrl = "https://example.invalid/nvim";
               }
             ];
         }).config;
@@ -68,6 +69,16 @@ in
           "arch"
           "wsl"
         ]) "arch and wsl homes keep plain neovim and ~/.config/nvim";
+        assert lib.assertMsg (
+          !((homeConfig "nixos").home.activation ? cloneNvim)
+        ) "a nixos home never clones ~/.config/nvim: the wrapped nvim does not read it";
+        assert lib.assertMsg (builtins.all
+          (os: builtins.elem "linkGeneration" (homeConfig os).home.activation.cloneNvim.after)
+          [
+            "arch"
+            "wsl"
+          ]
+        ) "the nvim clone runs after linking, so an offline activation still links";
         pkgs.runCommand "charter-editor" { } "touch $out";
     };
 
@@ -123,17 +134,21 @@ in
         ++ lib.optionals (config.my.platform.os != "arch") (nixToolchain pkgs)
         ++ lib.optionals (!config.my.platform.fhsMason) config.my.editor.nixosLanguageServers;
 
-        home.activation.cloneNvim = lib.mkIf (config.my.editor.nvimRepoUrl != null) (
-          lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-            if [ ! -d "${config.home.homeDirectory}/.config/nvim/.git" ]; then
-              run ${pkgs.git}/bin/git clone \
-                ${lib.escapeShellArg config.my.editor.nvimRepoUrl} \
-                "${config.home.homeDirectory}/.config/nvim"
-            else
-              echo "nvim config already a git repo; leaving it alone"
-            fi
-          ''
-        );
+        home.activation.cloneNvim =
+          lib.mkIf (config.my.editor.nvimRepoUrl != null && config.my.platform.os != "nixos")
+            (
+              lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+                if [ ! -d "${config.home.homeDirectory}/.config/nvim/.git" ]; then
+                  if ! run ${pkgs.git}/bin/git clone \
+                    ${lib.escapeShellArg config.my.editor.nvimRepoUrl} \
+                    "${config.home.homeDirectory}/.config/nvim"; then
+                    warnEcho "nvim config not cloned (offline?); the next activation tries again"
+                  fi
+                else
+                  echo "nvim config already a git repo; leaving it alone"
+                fi
+              ''
+            );
 
         home.sessionVariables.NIX_PATH = "nixpkgs=${inputs.nixpkgs}";
 

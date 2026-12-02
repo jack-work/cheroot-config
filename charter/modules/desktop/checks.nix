@@ -189,6 +189,8 @@
         assert onepasswordHost nixHome == "/run/wrappers/bin/1Password-BrowserSupport";
         assert onepasswordHost archHome == "/opt/1Password/1Password-BrowserSupport";
         assert nixHome.systemd.user.services ? polkit-agent;
+        assert builtins.elem "linkGeneration"
+          (desktopHome "nixos" [ "tmux" ]).home.activation.cloneTpm.after;
         assert lib.hasPrefix "PATH=/nix/store/" (weatherExec nixHome);
         assert lib.hasSuffix " ~/.config/waybar/modules/weather.sh" (weatherExec nixHome);
         assert weatherExec archHome == "~/.config/waybar/modules/weather.sh";
@@ -197,6 +199,8 @@
           == "WEATHER_LATITUDE=33.750000 WEATHER_LONGITUDE=-84.390000 ~/.config/waybar/modules/weather.sh";
         pkgs.runCommand "charter-nixos-desktop" { } ''
           grep -qx '. /etc/profile' ${lib.last (lib.splitString " " greeter)}
+          grep -q 'PATH="$HOME/.nix-profile/bin' ${lib.last (lib.splitString " " greeter)}
+          grep -q 'XCURSOR_PATH="$HOME/.nix-profile/share/icons' ${lib.last (lib.splitString " " greeter)}
           test -f ${nixCursors}/share/icons/vimix-kanagawa-cursors-lotus/cursors/left_ptr
           test -f ${nixCursors}/share/icons/vimix-kanagawa-cursors-lotus/index.theme
           echo ${lib.escapeShellArg (builtins.unsafeDiscardStringContext greeter)} > $out

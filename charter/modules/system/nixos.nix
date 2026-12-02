@@ -21,6 +21,8 @@
     let
       niriLoginSession = pkgs.writeShellScriptBin "niri-login-session" ''
         . /etc/profile
+        export PATH="$HOME/.nix-profile/bin''${PATH:+:$PATH}"
+        export XCURSOR_PATH="$HOME/.nix-profile/share/icons''${XCURSOR_PATH:+:$XCURSOR_PATH}"
         exec ${config.programs.niri.package}/bin/niri-session "$@"
       '';
     in
