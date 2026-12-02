@@ -64,7 +64,7 @@ A WSL system flake can now lock the charter from GitHub alone.
 |---|---|---|
 | `cerrojo` | `desktop-system` (`modules/desktop/idle-lock.nix`), added to `guiAspects` there | GUI lock; a headless node never evaluates it |
 | `llm-agents` | `desktop-system` (`modules/muse-code.nix`), opt-in role per host | four inputs of its own (bun2nix, flake-parts, systems, treefmt-nix); off `coreAspects` entirely |
-| `merlin-figaro` | `desktop-system` | one host's pin; the charter's `commander` aspect takes `package` as an option |
+| `merlin-figaro` | `desktop-system` | one host's pin: Merlin's home figaro, on the release branch |
 | `nixpkgs-2311` | nixos-wsl system flake (not ported) | glibc 2.38 for one band-work template; same rule: a system-local input, never charter |
 | spain's ~30 `git+ssh` inputs | `spain-flake` | box-local by construction |
 

@@ -31,11 +31,13 @@ The `role-*`, `regiment-*` outfits the kingdom renders are managed. figaro must 
 2. charter: `my.figaro.outfits` renders into the managed root (home-manager: `xdg.dataFile`; NixOS: `environment.etc`), and writes the root list into figaro's config. `my.figaro.overlay` for home-manager overlay files. Check: a fixture outfit resolves from the managed root, an overlay of the same name wins, the store files are read-only.
 3. desktop-system: gluck's hand outfits become `my.figaro.outfits` in the consumer, byte for byte. Proof: `figaro state outfit --tree <name>` resolves identically for every outfit before and after. The hand files then leave `~/.config/figaro/outfits` (Gluck deletes them; the overlay starts empty).
 4. charter primitives refactor (`charter-primitives.md`), and `roles/*` move to desktop-system as `profiles/*`.
-5. merlin: NixOS figaro aspect in house mode, owner `jack`, managed root `/etc/figaro/outfits`, `importFrom = /home/jack/.local/state/figaro-merlin` when the store moves over.
+5. merlin: retired 2026-12-01. Merlin keeps gluck's account (`gluck`, uid 1000) and runs gluck's store under one user `figaro.service`, as sor does; no house mode, no commander (`desktop-system/docs/migration/merlin-bootstrap.md`).
 
 Each step is one branch with its own gate and a Gluck look, landed in order. Steps 2 to 4 change no rendered byte for gluck except the outfit paths in step 2/3.
 
 ## 4. Merlin test, all moving parts
+
+Retired with step 5: Merlin has no house mode to test.
 
 A NixOS VM test in desktop-system, `checks.merlin-house`, built from `nixosConfigurations.merlin` minus its hardware file, so it tests the real module set:
 
