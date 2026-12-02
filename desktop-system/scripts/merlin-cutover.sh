@@ -19,7 +19,7 @@ fleet_services=(
 dropped_units=(ghrev.timer figla-catchup-d147a226.timer hush-agent.socket ebac-queue.timer ebac-reconcile.timer)
 fixed_excludes=(/.cache /go/pkg /.npm /.local/share/containers /.nix-profile /.local/state/nix /.local/state/home-manager)
 merlin_fleet=(
-  figaro.socket figaro.service figaro-door-tunnel.service figaro-web-serve.service
+  figaro.socket figaro.service figaro-door-tunnel.service
   figaro-forms-bridge.service figaro-forms-bridge-tunnel.service keel-tasks.service keel-sync.timer
   telefono.service figla-fermata.service figla-catchup.timer ebacd.service
   figaro-approvals.service figaro-approvals-tunnel.service figaro-queue-watch.timer
