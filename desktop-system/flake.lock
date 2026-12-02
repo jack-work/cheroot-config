@@ -102,18 +102,18 @@
       },
       "locked": {
         "dir": "charter",
-        "lastModified": 1796233475,
-        "narHash": "sha256-6ShdWzTm4ao6oWqjNaCNRh9+AYu6F2C4WAw8hmuWF9w=",
+        "lastModified": 1796234248,
+        "narHash": "sha256-VJqzf3ar1PfaSsUHdDFP9YXyhpLHIBHMl3B60jXD5eU=",
         "owner": "jack-work",
         "repo": "cheroot-config",
-        "rev": "727b2f82210ce5dcfde7946ce6337bcb2a4648e7",
+        "rev": "4948f6920aeac4e57d08e1e76fde26bc05b68253",
         "type": "github"
       },
       "original": {
         "dir": "charter",
         "owner": "jack-work",
         "repo": "cheroot-config",
-        "rev": "727b2f82210ce5dcfde7946ce6337bcb2a4648e7",
+        "rev": "4948f6920aeac4e57d08e1e76fde26bc05b68253",
         "type": "github"
       }
     },
@@ -448,17 +448,17 @@
         "wrappers": "wrappers"
       },
       "locked": {
-        "lastModified": 1796172603,
-        "narHash": "sha256-y24r0HPDzoksG5emMIzKKr52BcjV57NaFYd0n1CMpsI=",
+        "lastModified": 1796234170,
+        "narHash": "sha256-lEl2iAlsP+ZkQvZDgQ/e/uTtjABa0zWYD30SVKZ7p3E=",
         "owner": "jack-work",
         "repo": "nvim-gluck",
-        "rev": "94ff4e2c61632e80db10881c7fd03a4daac2886a",
+        "rev": "6c44f0fc32deea9d783042ce679475aabd280537",
         "type": "github"
       },
       "original": {
         "owner": "jack-work",
         "repo": "nvim-gluck",
-        "rev": "94ff4e2c61632e80db10881c7fd03a4daac2886a",
+        "rev": "6c44f0fc32deea9d783042ce679475aabd280537",
         "type": "github"
       }
     },
