@@ -1,8 +1,6 @@
 # Lazy conda. Sourcing conda's hook eagerly costs ~200ms and pollutes PATH on
 # every shell; instead `conda` is a stub that loads the real thing on first use
 # and then re-dispatches.
-#
-# Mirrors config/fish/conf.d/50-conda.fish.
 
 load_conda() {
     unalias conda 2>/dev/null

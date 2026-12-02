@@ -182,9 +182,6 @@
 
         xdg.configFile =
           config.flake.lib.linkDir ../config/figaro/skills "figaro/skills"
-          // {
-            "fish/conf.d/65-figaro-prompt.fish".source = ../config/figaro/prompt.fish;
-          }
           // lib.optionalAttrs (cfg.credo != null) {
             "figaro/credo.md".text = cfg.credo;
           }

@@ -21,7 +21,6 @@ in
         TERM = "alacritty";
       };
 
-      xdg.configFile = linkDir ../../config/fish/conf.d-graphical "fish/conf.d";
       home.file = linkDir ../../config/bash/bashrc.d-graphical ".bashrc.d";
 
       dconf.settings."org/gnome/desktop/interface".color-scheme = "prefer-dark";

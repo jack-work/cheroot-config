@@ -1,11 +1,7 @@
 # PATH assembly.
 #
-# The bash counterpart of fish's `fish_add_path -gmp`. Plain
-# `export PATH="$x:$PATH"` re-prepends on every nested shell; measured on the
-# fish side, that grew $PATH by 8 entries per nesting level (19 -> 27 -> 35 ->
-# 43). path_prepend removes any existing copy first, so nesting is idempotent.
-#
-# Mirrors config/fish/conf.d/30-path.fish — keep the two in step.
+# Plain `export PATH="$x:$PATH"` re-prepends on every nested shell. path_prepend
+# removes any existing copy first, so nesting is idempotent.
 
 path_prepend() {
     local dir="$1"

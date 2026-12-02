@@ -10,7 +10,6 @@
       "base"
       "platform"
       "shell"
-      "fish"
       "bash"
       "figaro"
       "preflight"

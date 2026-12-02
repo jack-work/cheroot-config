@@ -6,7 +6,6 @@
   flake.modules.homeManager.prompt = {
     programs.starship = {
       enable = true;
-      enableFishIntegration = true;
       enableBashIntegration = true;
     };
 

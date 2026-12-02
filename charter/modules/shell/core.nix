@@ -39,11 +39,6 @@ in
         ];
       };
 
-      programs.fish = {
-        inherit shellAliases;
-        enable = true;
-      };
-
       programs.bash = {
         inherit shellAliases;
         enable = true;

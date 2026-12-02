@@ -1,7 +1,5 @@
 # Environment variables only.
 # PATH lives in 30-path.sh; aliases come from home-manager (shell/core.nix).
-#
-# Mirrors config/fish/conf.d/10-env.fish — keep the two in step.
 
 export CRYPTOGRAPHY_OPENSSL_NO_LEGACY=1
 # GOFLAGS/GOPATH: see modules/go.nix -> ~/.config/go/env (read by the go tool
@@ -20,7 +18,7 @@ if [ -n "$SSH_CONNECTION" ] && [ -z "$SSH_TTY" ]; then
     SSH_TTY=$(tty) && export SSH_TTY
 fi
 
-# Format man pages through bat, matching the CachyOS fish default.
+# Format man pages through bat.
 export MANROFFOPT="-c"
 if command -v bat >/dev/null 2>&1; then
     export MANPAGER="sh -c 'col -bx | bat -l man -p'"

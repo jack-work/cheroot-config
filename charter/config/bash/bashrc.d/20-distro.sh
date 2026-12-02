@@ -1,8 +1,8 @@
 # Distro-flavour aliases.
 #
-# fish gets these by sourcing /usr/share/cachyos-fish-config/cachyos-config.fish.
-# There is no bash equivalent shipped, so the useful subset is transcribed here.
-# Guarded on the tools existing, because cheroot is plain Arch, not CachyOS.
+# The useful subset of the CachyOS aliases, transcribed because no bash config
+# ships with the distro. Guarded on the tools existing, because cheroot is plain
+# Arch, not CachyOS.
 
 if command -v eza >/dev/null 2>&1; then
     alias ls='eza -al --color=always --group-directories-first --icons=always'
