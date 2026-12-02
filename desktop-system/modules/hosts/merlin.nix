@@ -37,7 +37,10 @@ let
         "figaro-door"
         "figaro-approvals"
         "home-backup"
+        "kingdom"
+        "roster"
       ];
+      my.kingdom.mode = "apply";
       my.hush.package = null;
       my.figaroFormsBridge = {
         tunnel = "spain";

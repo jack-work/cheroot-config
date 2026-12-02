@@ -21,8 +21,6 @@
       "figaro-forms-bridge"
       "rou2"
       "rou2-cli"
-      "kingdom"
-      "roster"
       "fleet-outfits"
       "keel-tasks"
       "figaro-door"
@@ -36,8 +34,6 @@
 
       my.figaro.package = null;
       my.hush.package = null;
-
-      my.kingdom.mode = "apply";
 
       my.figaroFormsBridge = {
         tunnel = "spain";
