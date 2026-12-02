@@ -45,6 +45,7 @@ assert !(system.systemd.services ? figaro);
 assert system.networking.hostName == "merlin";
 assert system.users.users.gluck.uid == 1000 && system.users.groups.gluck.gid == 1000;
 assert system.users.users.gluck.home == "/home/gluck" && !(system.users.users ? jack);
+assert lib.getName system.users.users.gluck.shell == "bash-interactive";
 assert system.programs.niri.enable && system.services.greetd.enable;
 assert !system.networking.networkmanager.enable;
 assert system.networking.wireless.iwd.settings.General.EnableNetworkConfiguration;

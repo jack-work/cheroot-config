@@ -54,10 +54,9 @@ in
           home = "/home/${user}";
           group = user;
           extraGroups = [ "wheel" ] ++ lib.optional config.networking.networkmanager.enable "networkmanager";
-          shell = pkgs.fish;
+          shell = pkgs.bashInteractive;
         };
         users.groups.${user}.gid = 1000;
-        programs.fish.enable = true;
         programs._1password-gui.polkitPolicyOwners = [ user ];
         services.figaro.enable = lib.mkForce false;
         systemd.services.systemd-hibernate.enable = false;
