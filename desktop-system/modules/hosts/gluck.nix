@@ -26,6 +26,7 @@
       "roster"
       "fleet-outfits"
       "keel-tasks"
+      "figaro-door"
     ];
 
     settings = {
@@ -50,31 +51,6 @@
       my.figaroFormsBridge = {
         tunnel = "spain";
         driftCommand = lib.getExe inputs.kingdom.packages.x86_64-linux.figaro-apply;
-      };
-
-      systemd.user.services.figaro-web-serve = {
-        Unit.Description = "figaro's bearer web door on the tailnet only: https 7445 -> the daemon's web.sock";
-        Service = {
-          Type = "oneshot";
-          RemainAfterExit = true;
-          ExecStart = "/usr/bin/tailscale serve --bg --https=7445 unix:%t/figaro/web.sock";
-          ExecStop = "/usr/bin/tailscale serve --https=7445 off";
-        };
-        Install.WantedBy = [ "default.target" ];
-      };
-
-      systemd.user.services.figaro-door-tunnel = {
-        Unit = {
-          Description = "Reverse tunnel: spain 127.0.0.1:7446 -> figaro's bearer web door, for figaro-gateway";
-          After = [ "network-online.target" ];
-          StartLimitIntervalSec = 0;
-        };
-        Service = {
-          ExecStart = "/usr/bin/ssh -N -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o StreamLocalBindUnlink=yes -R 127.0.0.1:7446:%t/figaro/web.sock spain";
-          Restart = "always";
-          RestartSec = 10;
-        };
-        Install.WantedBy = [ "default.target" ];
       };
 
       my.niri.extra = ''

@@ -74,6 +74,18 @@ assert integrated.home.sessionVariables.FIGARO_NO_SELF_SPAWN == "1";
 assert unit.Service.ExecStart == [ "${integrated.programs.figaro.package}/bin/figaro --angelus" ];
 assert unit.Unit.X-SwitchMethod == "keep-old";
 assert integrated.systemd.user.sockets ? figaro;
+assert builtins.all (name: integrated.systemd.user.services ? ${name}) [
+  "figaro-door-tunnel"
+  "figaro-web-serve"
+  "figaro-forms-bridge"
+  "figaro-forms-bridge-tunnel"
+  "keel-sync"
+  "keel-tasks"
+];
+assert builtins.all (
+  name:
+  !(lib.hasInfix "/usr/bin/" (toString integrated.systemd.user.services.${name}.Service.ExecStart))
+) (builtins.attrNames integrated.systemd.user.services);
 assert builtins.length failedAssertions == 2;
 assert builtins.any (lib.hasInfix "root file system") failedAssertions;
 assert builtins.any (lib.hasInfix "boot.loader.grub.devices") failedAssertions;

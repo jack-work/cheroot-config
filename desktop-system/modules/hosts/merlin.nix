@@ -1,8 +1,33 @@
 { inputs, config, ... }:
 let
+  homeModules = config.flake.modules.homeManager;
+
   merlinHome =
-    { pkgs, ... }:
+    { lib, pkgs, ... }:
     {
+      imports = map (name: homeModules.${name}) [
+        "hush"
+        "muse-code"
+        "audio"
+        "zig"
+        "ebac"
+        "keel-sync"
+        "keel"
+        "captains-log"
+        "heavy"
+        "aria2"
+        "figaro-forms-bridge"
+        "rou2"
+        "rou2-cli"
+        "fleet-outfits"
+        "keel-tasks"
+        "figaro-door"
+      ];
+      my.hush.package = null;
+      my.figaroFormsBridge = {
+        tunnel = "spain";
+        driftCommand = lib.getExe inputs.kingdom.packages.x86_64-linux.figaro-apply;
+      };
       my.figaro = {
         package = inputs.merlin-figaro.packages.${pkgs.stdenv.hostPlatform.system}.figaro;
         daemon.enable = true;
