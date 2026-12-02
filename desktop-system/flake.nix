@@ -89,6 +89,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    gws = {
+      url = "github:googleworkspace/cli/8e945eed02a8230af122ec6247cc218d28c1f1ce";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     captains-log = {
       url = "git+ssh://git@spain/jack/captains-log.git?ref=refs/heads/main&allRefs=1";
       inputs.nixpkgs.follows = "nixpkgs";

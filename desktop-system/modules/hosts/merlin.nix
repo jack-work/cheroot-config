@@ -40,6 +40,7 @@ let
         "kingdom"
         "roster"
         "ayugram"
+        "merlin-cli-tools"
       ];
       my.kingdom.mode = "apply";
       my.hush.package = null;
