@@ -6,7 +6,7 @@ import subprocess
 root = Path(__file__).resolve().parent.parent
 command = [
     "nix", "eval", "--option", "allow-import-from-derivation", "false", "--json",
-    '.#homeConfigurations."jack@merlin".config',
+    '.#homeConfigurations."gluck@merlin".config',
     "--apply",
     "c: { sessionText = c.home.sessionVariablesPackage.text; service = c.systemd.user.services.figaro-commander.Service; }",
 ]

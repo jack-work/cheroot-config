@@ -1,13 +1,13 @@
 let
   flake = builtins.getFlake "path:${toString ../.}";
   lib = flake.inputs.nixpkgs.lib;
-  hm = flake.homeConfigurations."jack@merlin".config;
+  hm = flake.homeConfigurations."gluck@merlin".config;
   system =
     (flake.inputs.nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
       modules = [ flake.nixosModules.merlin ];
     }).config;
-  integrated = system.home-manager.users.jack;
+  integrated = system.home-manager.users.gluck;
   unit = integrated.systemd.user.services.figaro-commander;
   failedAssertions = map (entry: entry.message) (
     builtins.filter (entry: !entry.assertion) system.assertions
@@ -35,14 +35,16 @@ assert cleanOldHosts;
 assert !(flake.nixosConfigurations ? merlin);
 assert
   (builtins.fromJSON (builtins.readFile ../flake.lock)).nodes.merlin-figaro.original.ref == "release";
-assert hm.home.username == "jack" && hm.home.homeDirectory == "/home/jack";
+assert hm.home.username == "gluck" && hm.home.homeDirectory == "/home/gluck";
+assert integrated.home.username == "gluck" && integrated.home.homeDirectory == "/home/gluck";
 assert lib.versionAtLeast hm.programs.figaro.package.version "0.100.0";
 assert !hm.programs.figaro.restartOnSwitch && !hm.systemd.user.startServices;
 assert !integrated.programs.figaro.restartOnSwitch && !integrated.systemd.user.startServices;
 assert !system.services.figaro.enable;
 assert !(system.systemd.services ? figaro);
 assert system.networking.hostName == "merlin";
-assert system.users.users.jack.uid == 1000 && system.users.groups.jack.gid == 1000;
+assert system.users.users.gluck.uid == 1000 && system.users.groups.gluck.gid == 1000;
+assert system.users.users.gluck.home == "/home/gluck" && !(system.users.users ? jack);
 assert system.programs.niri.enable && system.services.greetd.enable;
 assert !system.networking.networkmanager.enable;
 assert system.networking.wireless.iwd.settings.General.EnableNetworkConfiguration;
@@ -58,11 +60,12 @@ assert
   system.environment.etc
     ? "nvidia/nvidia-application-profiles-rc.d/50-limit-free-buffer-pool-in-wayland-compositors.json";
 assert builtins.any (p: lib.getName p == "merlin-diag") system.environment.systemPackages;
-assert !(builtins.elem "networkmanager" system.users.users.jack.extraGroups);
+assert !(builtins.elem "networkmanager" system.users.users.gluck.extraGroups);
 assert !system.systemd.services.systemd-hibernate.enable;
-assert integrated.home.sessionVariables.FIGARO_STATE_DIR == "/home/jack/.local/state/figaro-merlin";
-assert integrated.home.sessionVariables.FIGARO_CONFIG_DIR == "/home/jack/.config/figaro-merlin";
-assert integrated.home.sessionVariables.FIGARO_CACHE_DIR == "/home/jack/.cache/figaro-merlin";
+assert
+  integrated.home.sessionVariables.FIGARO_STATE_DIR == "/home/gluck/.local/state/figaro-merlin";
+assert integrated.home.sessionVariables.FIGARO_CONFIG_DIR == "/home/gluck/.config/figaro-merlin";
+assert integrated.home.sessionVariables.FIGARO_CACHE_DIR == "/home/gluck/.cache/figaro-merlin";
 assert integrated.home.sessionVariables.FIGARO_RUNTIME_DIR == "\${XDG_RUNTIME_DIR}/figaro-merlin";
 assert integrated.home.sessionVariables.FIGARO_NO_SELF_SPAWN == "1";
 assert builtins.elem "FIGARO_ARIA" unit.Service.UnsetEnvironment;
@@ -83,9 +86,9 @@ assert builtins.all (text: !(lib.hasInfix text integrated.home.activation.verify
   ];
 builtins.deepSeq oldDerivations {
   existingConsumerDerivations = oldDerivations;
-  merlinHomeDerivation = flake.homeConfigurations."jack@merlin".activationPackage.drvPath;
+  merlinHomeDerivation = flake.homeConfigurations."gluck@merlin".activationPackage.drvPath;
   inherit failedAssertions;
   figaroRevision = flake.inputs.merlin-figaro.rev;
-  rootOwner = "user:jack/figaro-commander.service";
+  rootOwner = "user:gluck/figaro-commander.service";
   hardwareReady = false;
 }

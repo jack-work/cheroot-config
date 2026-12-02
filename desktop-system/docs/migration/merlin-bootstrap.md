@@ -1,7 +1,8 @@
 # Merlin: root-only workstation bootstrap
 
-This branch prepares a separate NixOS workstation, `merlin`, with login `jack`
-(UID/GID 1000). It does not partition a disk, install an OS, switch the current
+This branch prepares a separate NixOS workstation, `merlin`, with login `gluck`
+(UID/GID 1000): the account and home that the gluck machine's Figaro store
+already names. It does not partition a disk, install an OS, switch the current
 machine, copy a Figaro store or enroll Spain's fleet.
 
 ## What the flake owns
@@ -10,12 +11,12 @@ machine, copy a Figaro store or enroll Spain's fleet.
   niri VRAM profile, standalone iwd with systemd-networkd and resolved (wired
   DHCP on r8169, Intel Wi-Fi blacklisted), `merlin-diag`, and the two
   screens, on top of `modules.nixos.workstation` (account, integrated Home
-  Manager for JACK, charter's `system-desktop`: greetd, niri, PipeWire, fonts,
+  Manager for the account, charter's `system-desktop`: greetd, niri, PipeWire, fonts,
   tailscaled, browsers, 1Password).
 - No named `nixosConfigurations.merlin` is exported before actual hardware and
   boot configuration exist. The module is reusable without a failing install
   target appearing in whole-flake consumers.
-- `homeConfigurations."jack@merlin"`: the same user configuration for isolated
+- `homeConfigurations."gluck@merlin"`: the same user configuration for isolated
   evaluation. Use integrated Home Manager on the installed NixOS host, not a
   second standalone activation that competes for the same files.
 - `modules/commander.nix`: reusable user-scoped commander support.
@@ -77,22 +78,22 @@ Re-evaluate the final complete configuration, build it under the agreed resource
 limits, and review the installation run sheet before installing.
 
 The account has no password, SSH key or copied credentials declared. Gluck must
-set JACK's login password through the installer before expecting to log in.
-JACK's UID/GID 1000 must be confirmed free in the target. Password values never
+set the account's login password through the installer before expecting to log in.
+Its UID/GID 1000 must be confirmed free in the target. Password values never
 belong in this flake. Initial hibernation services are disabled; no disk-backed
 swap or resume device is guessed.
 
 ## One independent daemon
 
-JACK's user service is `figaro-commander.service`, using the same pinned package
+The account's user service is `figaro-commander.service`, using the same pinned package
 as the CLI. The NixOS `services.figaro` system daemon is explicitly disabled.
 Do not add a second autospawner or enable both owners.
 
 | State | Location |
 |---|---|
-| Configuration | `/home/jack/.config/figaro-merlin` |
-| Durable store | `/home/jack/.local/state/figaro-merlin` |
-| Disposable cache | `/home/jack/.cache/figaro-merlin` |
+| Configuration | `/home/gluck/.config/figaro-merlin` |
+| Durable store | `/home/gluck/.local/state/figaro-merlin` |
+| Disposable cache | `/home/gluck/.cache/figaro-merlin` |
 | Runtime sockets | `$XDG_RUNTIME_DIR/figaro-merlin` |
 
 The service and login environment use matching `FIGARO_*` directories and
@@ -125,7 +126,7 @@ first activation in an already-running user session, explicitly reload the
 user manager and start the service. Later upgrades or restarts are separate
 operator decisions.
 
-From JACK's fresh login, after configuration installation:
+From the account's fresh login, after configuration installation:
 
 ```sh
 systemctl --user daemon-reload
@@ -136,7 +137,7 @@ systemctl --user status figaro-commander.service
 These are future Merlin operator commands, not actions performed on gluck by
 this branch. Confirm the runtime directory is Merlin's before using any Figaro
 CLI. Do not carry an old `FIGARO_ARIA` environment value into the new session.
-No linger setting is added, so the daemon follows JACK's user-manager lifetime.
+No linger setting is added, so the daemon follows the account's user-manager lifetime.
 
 ## Create the initial root exactly once
 
@@ -170,7 +171,7 @@ no replay and omitted `max_output_tokens`. The canonical native exchange is
 hush fallback is superseded.
 
 The proposed local source file is
-`/home/jack/.local/share/figaro-secrets/merlin-rou2-client-secret`. A future
+`/home/gluck/.local/share/figaro-secrets/merlin-rou2-client-secret`. A future
 operator-provisioned unit would load it under bare credential ID
 `merlin-rou2-client-secret`, and the native resolver reads that ID beneath
 `CREDENTIALS_DIRECTORY`. This branch does not create or read that file.

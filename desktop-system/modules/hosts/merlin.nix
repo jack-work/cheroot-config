@@ -32,7 +32,7 @@ in
     ];
   };
   flake.homeConfigurations = config.flake.lib.mkHost {
-    user = "jack";
+    user = "gluck";
     host = "merlin";
     aspects = [ "merlin" ];
   };
@@ -46,6 +46,7 @@ in
     }:
     {
       imports = [ workstation ];
+      my.workstation.user = "gluck";
       networking = {
         hostName = "merlin";
         useDHCP = false;
@@ -146,6 +147,6 @@ in
           '';
         })
       ];
-      home-manager.users.jack = merlinHome;
+      home-manager.users.gluck = merlinHome;
     };
 }

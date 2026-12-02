@@ -15,10 +15,6 @@ in
         "school-tools"
       ]
     );
-    home = {
-      username = "jack";
-      homeDirectory = "/home/jack";
-    };
     my.figaro.package = null;
   };
 
@@ -29,6 +25,9 @@ in
       pkgs,
       ...
     }:
+    let
+      user = config.my.workstation.user;
+    in
     {
       imports = [
         inputs.home-manager.nixosModules.home-manager
@@ -36,32 +35,40 @@ in
         nixosModules.system-base
         nixosModules.system-desktop
       ];
-      time.timeZone = "America/New_York";
-      nix.settings.experimental-features = [
-        "nix-command"
-        "flakes"
-      ];
-      nixpkgs.config.allowUnfree = true;
-      users.users.jack = {
-        isNormalUser = true;
-        uid = 1000;
-        home = "/home/jack";
-        group = "jack";
-        extraGroups = [ "wheel" ] ++ lib.optional config.networking.networkmanager.enable "networkmanager";
-        shell = pkgs.fish;
+
+      options.my.workstation.user = lib.mkOption {
+        type = lib.types.strMatching "[a-z_][a-z0-9_-]*";
+        description = "The uid 1000 account, whose home is /home/<user>.";
       };
-      users.groups.jack.gid = 1000;
-      programs.fish.enable = true;
-      programs._1password-gui.polkitPolicyOwners = [ "jack" ];
-      services.figaro.enable = lib.mkForce false;
-      systemd.services.systemd-hibernate.enable = false;
-      systemd.services.systemd-hybrid-sleep.enable = false;
-      systemd.services.systemd-suspend-then-hibernate.enable = false;
-      home-manager = {
-        useGlobalPkgs = true;
-        useUserPackages = true;
-        users.jack = homeModules.workstation;
+
+      config = {
+        time.timeZone = "America/New_York";
+        nix.settings.experimental-features = [
+          "nix-command"
+          "flakes"
+        ];
+        nixpkgs.config.allowUnfree = true;
+        users.users.${user} = {
+          isNormalUser = true;
+          uid = 1000;
+          home = "/home/${user}";
+          group = user;
+          extraGroups = [ "wheel" ] ++ lib.optional config.networking.networkmanager.enable "networkmanager";
+          shell = pkgs.fish;
+        };
+        users.groups.${user}.gid = 1000;
+        programs.fish.enable = true;
+        programs._1password-gui.polkitPolicyOwners = [ user ];
+        services.figaro.enable = lib.mkForce false;
+        systemd.services.systemd-hibernate.enable = false;
+        systemd.services.systemd-hybrid-sleep.enable = false;
+        systemd.services.systemd-suspend-then-hibernate.enable = false;
+        home-manager = {
+          useGlobalPkgs = true;
+          useUserPackages = true;
+          users.${user} = homeModules.workstation;
+        };
+        system.stateVersion = lib.mkDefault "26.11";
       };
-      system.stateVersion = lib.mkDefault "26.11";
     };
 }

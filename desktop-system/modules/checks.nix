@@ -19,7 +19,7 @@
         "marlowe@cheroot"
         "cig@gluck"
         "gluck@wsl"
-        "jack@merlin"
+        "gluck@merlin"
       ];
 
       hmDrvs = builtins.listToAttrs (
@@ -59,8 +59,8 @@
           builtins.attrNames hm.xdg.configFile
         );
       merlinRoleFiles =
-        roleFiles config.flake.homeConfigurations."jack@merlin".config
-        ++ roleFiles merlinSystem.home-manager.users.jack;
+        roleFiles config.flake.homeConfigurations."gluck@merlin".config
+        ++ roleFiles merlinSystem.home-manager.users.gluck;
       cherootPkgNames = map lib.getName cherootCfg.home.packages;
     in
     {
@@ -80,7 +80,7 @@
         assert !(builtins.elem "captains-log" cherootPkgNames);
         assert merlinSystem.networking.hostName == "merlin";
         assert !merlinSystem.services.figaro.enable;
-        assert lib.versionAtLeast merlinSystem.home-manager.users.jack.programs.figaro.package.version "0.100.0";
+        assert lib.versionAtLeast merlinSystem.home-manager.users.gluck.programs.figaro.package.version "0.100.0";
         pkgs.runCommand "desktop-hosts-eval"
           {
             summary = builtins.toJSON {
