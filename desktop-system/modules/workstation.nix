@@ -11,11 +11,9 @@ in
       ++ aspects.nixosDesktopAspects
       ++ [
         "desktop"
-        "commander"
         "school-tools"
       ]
     );
-    my.figaro.package = null;
   };
 
   flake.modules.nixos.workstation =

@@ -3,11 +3,9 @@ let
   merlinHome =
     { pkgs, ... }:
     {
-      my.commander = {
-        instance = "merlin";
+      my.figaro = {
         package = inputs.merlin-figaro.packages.${pkgs.stdenv.hostPlatform.system}.figaro;
-        bootstrapDoc = "docs/migration/merlin-bootstrap.md";
-        skills.merlin-setup = ../../config/figaro/merlin-setup.md;
+        daemon.enable = true;
       };
       my.niri.extra = ''
         output "Dell Inc. DELL U2719D DDZQJS2" {

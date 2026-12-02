@@ -8,7 +8,7 @@ let
       modules = [ flake.nixosModules.merlin ];
     }).config;
   integrated = system.home-manager.users.gluck;
-  unit = integrated.systemd.user.services.figaro-commander;
+  unit = integrated.systemd.user.services.figaro;
   failedAssertions = map (entry: entry.message) (
     builtins.filter (entry: !entry.assertion) system.assertions
   );
@@ -38,8 +38,8 @@ assert
 assert hm.home.username == "gluck" && hm.home.homeDirectory == "/home/gluck";
 assert integrated.home.username == "gluck" && integrated.home.homeDirectory == "/home/gluck";
 assert lib.versionAtLeast hm.programs.figaro.package.version "0.100.0";
-assert !hm.programs.figaro.restartOnSwitch && !hm.systemd.user.startServices;
-assert !integrated.programs.figaro.restartOnSwitch && !integrated.systemd.user.startServices;
+assert !hm.programs.figaro.restartOnSwitch && !integrated.programs.figaro.restartOnSwitch;
+assert integrated.programs.figaro.package.outPath == hm.programs.figaro.package.outPath;
 assert !system.services.figaro.enable;
 assert !(system.systemd.services ? figaro);
 assert system.networking.hostName == "merlin";
@@ -63,33 +63,25 @@ assert
 assert builtins.any (p: lib.getName p == "merlin-diag") system.environment.systemPackages;
 assert !(builtins.elem "networkmanager" system.users.users.gluck.extraGroups);
 assert !system.systemd.services.systemd-hibernate.enable;
-assert
-  integrated.home.sessionVariables.FIGARO_STATE_DIR == "/home/gluck/.local/state/figaro-merlin";
-assert integrated.home.sessionVariables.FIGARO_CONFIG_DIR == "/home/gluck/.config/figaro-merlin";
-assert integrated.home.sessionVariables.FIGARO_CACHE_DIR == "/home/gluck/.cache/figaro-merlin";
-assert integrated.home.sessionVariables.FIGARO_RUNTIME_DIR == "\${XDG_RUNTIME_DIR}/figaro-merlin";
+assert !(integrated.systemd.user.services ? figaro-commander);
+assert builtins.all (name: !(integrated.home.sessionVariables ? ${name})) [
+  "FIGARO_STATE_DIR"
+  "FIGARO_CONFIG_DIR"
+  "FIGARO_CACHE_DIR"
+  "FIGARO_RUNTIME_DIR"
+];
 assert integrated.home.sessionVariables.FIGARO_NO_SELF_SPAWN == "1";
-assert builtins.elem "FIGARO_ARIA" unit.Service.UnsetEnvironment;
-assert builtins.elem "FIGARO_RUNTIME_DIR=%t/figaro-merlin" unit.Service.Environment;
-assert builtins.elem "FIGARO_SYSTEMD_UNIT=figaro-commander.service" unit.Service.Environment;
-assert integrated.home.sessionVariables.FIGARO_SYSTEMD_UNIT == "figaro-commander.service";
-assert
-  builtins.head unit.Service.ExecStart
-  == "${lib.getExe integrated.programs.figaro.package} --angelus";
+assert unit.Service.ExecStart == [ "${integrated.programs.figaro.package}/bin/figaro --angelus" ];
+assert unit.Unit.X-SwitchMethod == "keep-old";
+assert integrated.systemd.user.sockets ? figaro;
 assert builtins.length failedAssertions == 2;
 assert builtins.any (lib.hasInfix "root file system") failedAssertions;
 assert builtins.any (lib.hasInfix "boot.loader.grub.devices") failedAssertions;
-assert builtins.all (text: !(lib.hasInfix text integrated.home.activation.verifyCommanderRoot.data))
-  [
-    " new "
-    " cast "
-    " bind "
-  ];
 builtins.deepSeq oldDerivations {
   existingConsumerDerivations = oldDerivations;
   merlinHomeDerivation = flake.homeConfigurations."gluck@merlin".activationPackage.drvPath;
   inherit failedAssertions;
   figaroRevision = flake.inputs.merlin-figaro.rev;
-  rootOwner = "user:gluck/figaro-commander.service";
+  daemon = "user:gluck/figaro.service";
   hardwareReady = false;
 }
