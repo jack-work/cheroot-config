@@ -41,6 +41,7 @@ let
         "roster"
         "ayugram"
         "merlin-cli-tools"
+        "merlin-unit-commands"
         "figscope"
       ];
       my.kingdom.mode = "apply";

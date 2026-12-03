@@ -147,6 +147,16 @@ assert builtins.any (
 assert builtins.all (
   name: builtins.any (p: lib.getName p == name) (hm.home.packages ++ integrated.home.packages)
 ) cliTools;
+assert builtins.all
+  (
+    homePackages:
+    builtins.any (p: lib.getName p == "bind" && p.outputName == "dnsutils") homePackages
+    && builtins.any (p: lib.getName p == "libnotify") homePackages
+  )
+  [
+    hm.home.packages
+    integrated.home.packages
+  ];
 assert lib.hasInfix "-gawk-" keelSyncPath;
 assert
   (builtins.fromJSON (builtins.readFile ../flake.lock)).nodes.gws.locked.rev
