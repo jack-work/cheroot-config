@@ -7,6 +7,12 @@ let
       system = "x86_64-linux";
       modules = [ flake.nixosModules.merlin ];
     }).config;
+  sshdLines =
+    prefix:
+    builtins.filter (l: lib.hasPrefix prefix (lib.trim l)) (
+      lib.splitString "\n" system.services.openssh.extraConfig
+    );
+  firewallRules = text: builtins.filter (lib.hasPrefix "iptables -") (lib.splitString "\n" text);
   integrated = system.home-manager.users.gluck;
   unit = integrated.systemd.user.services.figaro;
   ebacd = integrated.systemd.user.services.ebacd;
@@ -241,7 +247,18 @@ assert
   && !system.services.openssh.openFirewall
   && system.services.openssh.settings.AllowUsers == [ "nixremote" ]
   && !system.services.openssh.settings.PasswordAuthentication
+  && !system.services.openssh.settings.KbdInteractiveAuthentication
   && system.services.openssh.settings.PermitRootLogin == "no";
+assert system.services.openssh.ports == [ ];
+assert sshdLines "Port " == [ ];
+assert sshdLines "ListenAddress" == [ "ListenAddress 100.92.208.109:2222" ];
+assert sshdLines "Match" == [ ];
+assert !(lib.hasInfix "PasswordAuthentication" system.services.openssh.extraConfig);
+assert !(lib.hasInfix "KbdInteractiveAuthentication" system.services.openssh.extraConfig);
+assert !(lib.hasInfix "PermitRootLogin" system.services.openssh.extraConfig);
+assert
+  system.systemd.services.sshd.serviceConfig.ExecStartPre == [ "${tailscale} wait --timeout=60s" ];
+assert builtins.elem "tailscaled.service" system.systemd.services.sshd.after;
 assert system.users.users.nixremote.isSystemUser;
 assert
   system.users.users.nixremote.openssh.authorizedKeys.keys == [
@@ -250,8 +267,14 @@ assert
 assert !(builtins.elem "nixremote" system.nix.settings.trusted-users);
 assert builtins.elem "spain-1:9aBltrVUZU3rVBT7nWaUFAXoJjVcwfsVw0PdriywiSc="
   system.nix.settings.extra-trusted-public-keys;
-assert lib.hasInfix "-i tailscale0 -s 100.103.40.20 -p tcp --dport 22 -j nixos-fw-accept"
-  system.networking.firewall.extraCommands;
+assert
+  firewallRules system.networking.firewall.extraCommands == [
+    "iptables -A nixos-fw -i tailscale0 -s 100.103.40.20 -p tcp --dport 2222 -j nixos-fw-accept"
+  ];
+assert
+  firewallRules system.networking.firewall.extraStopCommands == [
+    "iptables -D nixos-fw -i tailscale0 -s 100.103.40.20 -p tcp --dport 2222 -j nixos-fw-accept 2>/dev/null || true"
+  ];
 assert system.networking.firewall.allowedTCPPorts == [ ];
 assert system.systemd.services.nix-daemon.serviceConfig.CPUWeight == 20;
 assert resticCommand.env.RESTIC_REPOSITORY == "sftp:gluck-backup@spain:/repo";

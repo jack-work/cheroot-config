@@ -87,7 +87,7 @@ let
     };
 
   workstation = config.flake.modules.nixos.workstation;
-  remoteBuilderHost = config.flake.modules.nixos.remote-builder-host;
+  merlinSsh = config.flake.modules.nixos.merlin-ssh;
   figaroWebServe = config.flake.modules.nixos.figaro-web-serve;
   merlinBootorder = config.flake.modules.nixos.merlin-bootorder;
   merlinKvm = config.flake.modules.nixos.merlin-kvm;
@@ -125,18 +125,21 @@ in
     {
       imports = [
         workstation
-        remoteBuilderHost
+        merlinSsh
         figaroWebServe
         merlinBootorder
         merlinKvm
       ];
       my.workstation.user = "gluck";
       my.figaroWebServe.user = config.my.workstation.user;
-      my.remoteBuilderHost = {
-        enable = true;
-        clientKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIH5ozXOcnYVTNKRnp6bO7ywYhsuimKYDOg+3yOND2qC spain nix-daemon -> gluck nixremote";
-        clientAddress = "100.103.40.20";
-        clientSigningKey = "spain-1:9aBltrVUZU3rVBT7nWaUFAXoJjVcwfsVw0PdriywiSc=";
+      my.merlinSsh = {
+        listenAddress = "100.92.208.109";
+        builder = {
+          port = 2222;
+          clientKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIH5ozXOcnYVTNKRnp6bO7ywYhsuimKYDOg+3yOND2qC spain nix-daemon -> gluck nixremote";
+          clientAddress = "100.103.40.20";
+          clientSigningKey = "spain-1:9aBltrVUZU3rVBT7nWaUFAXoJjVcwfsVw0PdriywiSc=";
+        };
       };
       services.openssh = {
         enable = true;
@@ -145,7 +148,7 @@ in
           PasswordAuthentication = false;
           KbdInteractiveAuthentication = false;
           PermitRootLogin = "no";
-          AllowUsers = [ config.my.remoteBuilderHost.user ];
+          AllowUsers = [ config.my.merlinSsh.builder.user ];
         };
       };
       networking = {

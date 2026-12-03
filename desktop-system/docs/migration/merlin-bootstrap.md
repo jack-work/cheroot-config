@@ -88,9 +88,10 @@ Merlin takes the builder role gluck was set up for and never ran: charter's
 spain's daemon key, accepted only from spain's tailnet address
 (100.103.40.20) and only as `nix-daemon --stdio`. `nixremote` is not a
 trusted user; paths spain signs with `spain-1` are accepted as inputs. sshd
-runs for `nixremote` alone and port 22 opens on `tailscale0` to spain's
-address only. Tailscale SSH stays off on this node, or it would take port 22
-from sshd.
+runs for `nixremote` alone, listening on Merlin's tailnet address on port
+2222 and nowhere else, and port 2222 opens on `tailscale0` to spain's address
+only. Port 22 stays off sshd so Tailscale SSH can hold it. The host key is the
+one gluck's sshd had, so spain's pinned key still matches.
 
 Spain's side is a spain-flake change, not in this repo: spain-flake
 `feat/remote-builder` (360af29) carried onto master, with
