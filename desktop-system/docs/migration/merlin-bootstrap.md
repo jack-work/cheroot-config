@@ -67,8 +67,9 @@ this flake no longer needs it.
   daemon was built from) with the daemon's PATH and SSH agent.
 - `figaro-approvals` and `figaro-approvals-tunnel`: on gluck a hand unit
   pinned to figaro 0.77.1. Merlin serves approvals.kelliher.info from
-  `figaro-approvals` (figaro's `lane/approvals-release`, the approvals commits
-  on the release line) with the placet front end from zanni `dist/placet`.
+  `figaro-approvals` (keel's figaro `lane/approvals-release`, pinned by commit:
+  the approvals commits on the release line) with the placet front end from
+  zanni `dist/placet`.
   The edge secret stays in `~/.config/figaro-approvals/edge-token` and comes
   with the home.
 

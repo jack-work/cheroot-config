@@ -20,6 +20,8 @@ let
   );
   figscopePackage = integrated.my.figscope.package;
   figscopeLocked = (builtins.fromJSON (builtins.readFile ../flake.lock)).nodes.figscope.locked;
+  approvalsLocked =
+    (builtins.fromJSON (builtins.readFile ../flake.lock)).nodes.figaro-approvals.locked;
   resticCommand = builtins.fromTOML (
     builtins.unsafeDiscardStringContext (
       builtins.readFile integrated.xdg.configFile."hush/commands/restic-gluck/command.toml".source
@@ -217,10 +219,10 @@ assert builtins.all (e: builtins.elem e ebacd.Service.Environment) [
   "FIGARO_NO_SELF_SPAWN=1"
 ];
 assert lib.hasSuffix "-90911b2" integrated.my.ebac.package.name;
-assert
-  (builtins.fromJSON (builtins.readFile ../flake.lock)).nodes.figaro-approvals.original.ref
-  == "lane/approvals-release";
-assert lib.versionAtLeast integrated.my.figaroApprovals.package.version "0.100.0";
+assert approvalsLocked.url == "ssh://git@spain/jack/figaro.git";
+assert approvalsLocked.rev == "d7be445a6f7eb2e3321281efc72f287658744784";
+assert approvalsLocked.ref == "refs/heads/lane/approvals-release" && approvalsLocked.allRefs;
+assert lib.versionAtLeast integrated.my.figaroApprovals.package.version "0.101.1";
 assert lib.hasPrefix
   "${integrated.my.figaroApprovals.package}/bin/figaro approvals serve --listen 127.0.0.1:7482 "
   (builtins.head approvals.Service.ExecStart);
