@@ -25,6 +25,7 @@ let
     builtins.filter (entry: !entry.assertion) system.assertions
   );
   webServe = system.systemd.services.figaro-web-serve;
+  bootorder = installed.systemd.services.merlin-bootorder;
   tailscale = "${system.services.tailscale.package}/bin/tailscale";
   installed = flake.nixosConfigurations.merlin.config;
   installedFailures = map (entry: entry.message) (
@@ -94,6 +95,11 @@ assert
     ? "nvidia/nvidia-application-profiles-rc.d/50-limit-free-buffer-pool-in-wayland-compositors.json";
 assert builtins.any (p: lib.getName p == "merlin-diag") system.environment.systemPackages;
 assert builtins.any (p: lib.getName p == "efibootmgr") system.environment.systemPackages;
+assert bootorder.serviceConfig.Type == "oneshot" && bootorder.wantedBy == [ "multi-user.target" ];
+assert bootorder.unitConfig.RequiresMountsFor == "/boot";
+assert bootorder.unitConfig.ConditionPathIsMountPoint == "/sys/firmware/efi/efivars";
+assert lib.hasSuffix "-merlin-bootorder/bin/merlin-bootorder" bootorder.serviceConfig.ExecStart;
+assert !(system.systemd.services ? merlin-bootorder);
 assert !(builtins.elem "networkmanager" system.users.users.gluck.extraGroups);
 assert !system.systemd.services.systemd-hibernate.enable;
 assert !(integrated.systemd.user.services ? figaro-commander);
