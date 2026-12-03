@@ -26,6 +26,7 @@ let
   );
   webServe = system.systemd.services.figaro-web-serve;
   bootorder = installed.systemd.services.merlin-bootorder;
+  kvmRecover = installed.systemd.services.merlin-kvm-recover;
   tailscale = "${system.services.tailscale.package}/bin/tailscale";
   installed = flake.nixosConfigurations.merlin.config;
   installedFailures = map (entry: entry.message) (
@@ -100,6 +101,10 @@ assert bootorder.unitConfig.RequiresMountsFor == "/boot";
 assert bootorder.unitConfig.ConditionPathIsMountPoint == "/sys/firmware/efi/efivars";
 assert lib.hasSuffix "-merlin-bootorder/bin/merlin-bootorder" bootorder.serviceConfig.ExecStart;
 assert !(system.systemd.services ? merlin-bootorder);
+assert kvmRecover.serviceConfig.Type == "oneshot" && kvmRecover.wantedBy == [ ];
+assert !(kvmRecover.serviceConfig ? RemainAfterExit);
+assert lib.hasSuffix "-merlin-kvm-recover/bin/merlin-kvm-recover"
+  kvmRecover.serviceConfig.ExecStart;
 assert lib.hasInfix ''
   ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="1a40", ATTR{idProduct}=="0101", ATTR{power/control}="on"
 '' installed.services.udev.extraRules;
