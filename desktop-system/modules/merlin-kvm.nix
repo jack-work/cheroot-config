@@ -2,6 +2,18 @@
 let
   hubVendor = "1a40";
   hubProduct = "0101";
+  unitName = "merlin-kvm-recover.service";
+
+  polkitRule = user: ''
+    polkit.addRule(function(action, subject) {
+        if (action.id == "org.freedesktop.systemd1.manage-units" &&
+            action.lookup("unit") == "${unitName}" &&
+            action.lookup("verb") == "start" &&
+            subject.user == "${user}") {
+            return polkit.Result.YES;
+        }
+    });
+  '';
 
   udevRule = ''
     ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="${hubVendor}", ATTR{idProduct}=="${hubProduct}", ATTR{power/control}="on"
@@ -275,6 +287,7 @@ in
           PrivateTmp = true;
         };
       };
+      security.polkit.extraConfig = polkitRule user;
       services.udev.extraRules = udevRule;
     };
 
@@ -327,18 +340,72 @@ in
         niri = "/run/current-system/sw/bin/niri";
         tools = realTools pkgs;
       };
+      ruleHarness = pkgs.writeText "merlin-kvm-recover-rule.js" ''
+        var rules = [];
+        var polkit = {
+          addRule: function (f) { rules.push(f); },
+          addAdminRule: function (f) {},
+          Result: { YES: "yes", NO: "no", AUTH_ADMIN: "auth_admin", AUTH_SELF: "auth_self" }
+        };
+        ${polkitRule "gluck"}
+        function decide(id, details, user) {
+          var action = { id: id, lookup: function (k) { return details[k]; } };
+          var subject = { user: user };
+          for (var i = 0; i < rules.length; i++) {
+            var r = rules[i](action, subject);
+            if (r !== undefined && r !== null) { return r; }
+          }
+          return "unhandled";
+        }
+        var manage = "org.freedesktop.systemd1.manage-units";
+        var mine = "${unitName}";
+        var cases = [
+          ["yes", manage, { unit: mine, verb: "start" }, "gluck"],
+          ["unhandled", manage, { unit: mine, verb: "stop" }, "gluck"],
+          ["unhandled", manage, { unit: mine, verb: "restart" }, "gluck"],
+          ["unhandled", manage, { unit: mine, verb: "try-restart" }, "gluck"],
+          ["unhandled", manage, { unit: mine, verb: "reload" }, "gluck"],
+          ["unhandled", manage, { unit: mine }, "gluck"],
+          ["unhandled", manage, { verb: "start" }, "gluck"],
+          ["unhandled", manage, {}, "gluck"],
+          ["unhandled", manage, { unit: "merlin-bootorder.service", verb: "start" }, "gluck"],
+          ["unhandled", manage, { unit: "merlin-kvm-recover", verb: "start" }, "gluck"],
+          ["unhandled", manage, { unit: mine + ".d", verb: "start" }, "gluck"],
+          ["unhandled", manage, { unit: "x" + mine, verb: "start" }, "gluck"],
+          ["unhandled", manage, { unit: "sshd.service", verb: "start" }, "gluck"],
+          ["unhandled", manage, { unit: mine, verb: "start" }, "root"],
+          ["unhandled", manage, { unit: mine, verb: "start" }, "nobody"],
+          ["unhandled", manage, { unit: mine, verb: "start" }, "gluck2"],
+          ["unhandled", "org.freedesktop.systemd1.manage-unit-files", { unit: mine, verb: "start" }, "gluck"],
+          ["unhandled", "org.freedesktop.systemd1.reload-daemon", { unit: mine, verb: "start" }, "gluck"],
+          ["unhandled", "org.freedesktop.login1.power-off", { unit: mine, verb: "start" }, "gluck"]
+        ];
+        var bad = 0;
+        for (var i = 0; i < cases.length; i++) {
+          var got = decide(cases[i][1], cases[i][2], cases[i][3]);
+          if (got !== cases[i][0]) {
+            print("case " + i + ": want " + cases[i][0] + " got " + got);
+            bad++;
+          }
+        }
+        if (rules.length !== 1) { print("want exactly one rule, got " + rules.length); bad++; }
+        if (bad) { throw new Error("rule cases failed"); }
+      '';
     in
     {
       checks.merlin-kvm-recover =
         pkgs.runCommand "merlin-kvm-recover"
           {
             nativeBuildInputs = [
+              pkgs.duktape
               pkgs.python3Minimal
               pkgs.coreutils
               pkgs.diffutils
             ];
           }
           ''
+            duk ${ruleHarness}
+
             actions=$(grep -o 'msg action [a-z-]*' ${recoverForReal}/bin/merlin-kvm-recover | sort -u)
             [ "$actions" = "msg action power-on-monitors" ]
             writes=$(grep -o "put [a-z0-9]* \"[^\"]*\"" ${recoverForReal}/bin/merlin-kvm-recover | sed 's/put [a-z0-9]* //' | sort -u)

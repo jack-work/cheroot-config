@@ -105,6 +105,17 @@ assert kvmRecover.serviceConfig.Type == "oneshot" && kvmRecover.wantedBy == [ ];
 assert !(kvmRecover.serviceConfig ? RemainAfterExit);
 assert lib.hasSuffix "-merlin-kvm-recover/bin/merlin-kvm-recover"
   kvmRecover.serviceConfig.ExecStart;
+assert
+  installed.security.polkit.extraConfig == ''
+    polkit.addRule(function(action, subject) {
+        if (action.id == "org.freedesktop.systemd1.manage-units" &&
+            action.lookup("unit") == "merlin-kvm-recover.service" &&
+            action.lookup("verb") == "start" &&
+            subject.user == "gluck") {
+            return polkit.Result.YES;
+        }
+    });
+  '';
 assert lib.hasInfix ''
   ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="1a40", ATTR{idProduct}=="0101", ATTR{power/control}="on"
 '' installed.services.udev.extraRules;
