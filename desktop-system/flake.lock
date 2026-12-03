@@ -511,18 +511,21 @@
         ]
       },
       "locked": {
+        "allRefs": true,
         "lastModified": 1796215456,
         "narHash": "sha256-m9DDumbSKb83dsgltqqvuIHcVIlIzrM4YRfaZZADZb0=",
-        "owner": "jack-work",
-        "repo": "figaro",
+        "ref": "refs/heads/release",
         "rev": "2a675a6739db3ca85492d59d31b6add2f05f05f1",
-        "type": "github"
+        "revCount": 4435,
+        "type": "git",
+        "url": "ssh://git@spain/jack/figaro.git"
       },
       "original": {
-        "owner": "jack-work",
-        "ref": "release",
-        "repo": "figaro",
-        "type": "github"
+        "allRefs": true,
+        "ref": "refs/heads/release",
+        "rev": "2a675a6739db3ca85492d59d31b6add2f05f05f1",
+        "type": "git",
+        "url": "ssh://git@spain/jack/figaro.git"
       }
     },
     "nixpkgs": {

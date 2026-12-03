@@ -26,6 +26,8 @@ let
   );
   figscopePackage = integrated.my.figscope.package;
   figscopeLocked = (builtins.fromJSON (builtins.readFile ../flake.lock)).nodes.figscope.locked;
+  merlinFigaroLocked =
+    (builtins.fromJSON (builtins.readFile ../flake.lock)).nodes.merlin-figaro.locked;
   approvalsLocked =
     (builtins.fromJSON (builtins.readFile ../flake.lock)).nodes.figaro-approvals.locked;
   resticCommand = builtins.fromTOML (
@@ -83,8 +85,10 @@ assert cleanOldHosts;
 assert installedFailures == [ ];
 assert installed.boot.loader.systemd-boot.enable && !installed.boot.loader.efi.canTouchEfiVariables;
 assert installed.fileSystems."/home".neededForBoot;
-assert
-  (builtins.fromJSON (builtins.readFile ../flake.lock)).nodes.merlin-figaro.original.ref == "release";
+assert merlinFigaroLocked.url == "ssh://git@spain/jack/figaro.git";
+assert merlinFigaroLocked.ref == "refs/heads/release" && merlinFigaroLocked.allRefs;
+assert merlinFigaroLocked.rev == "2a675a6739db3ca85492d59d31b6add2f05f05f1";
+assert merlinFigaroLocked.narHash == "sha256-m9DDumbSKb83dsgltqqvuIHcVIlIzrM4YRfaZZADZb0=";
 assert hm.home.username == "gluck" && hm.home.homeDirectory == "/home/gluck";
 assert integrated.home.username == "gluck" && integrated.home.homeDirectory == "/home/gluck";
 assert lib.versionAtLeast hm.programs.figaro.package.version "0.101.1";
