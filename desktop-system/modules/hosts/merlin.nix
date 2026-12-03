@@ -88,6 +88,7 @@ let
   remoteBuilderHost = config.flake.modules.nixos.remote-builder-host;
   figaroWebServe = config.flake.modules.nixos.figaro-web-serve;
   merlinBootorder = config.flake.modules.nixos.merlin-bootorder;
+  merlinKvm = config.flake.modules.nixos.merlin-kvm;
   workstationHome = config.flake.modules.homeManager.workstation;
 in
 {
@@ -125,6 +126,7 @@ in
         remoteBuilderHost
         figaroWebServe
         merlinBootorder
+        merlinKvm
       ];
       my.workstation.user = "gluck";
       my.figaroWebServe.user = config.my.workstation.user;

@@ -100,6 +100,9 @@ assert bootorder.unitConfig.RequiresMountsFor == "/boot";
 assert bootorder.unitConfig.ConditionPathIsMountPoint == "/sys/firmware/efi/efivars";
 assert lib.hasSuffix "-merlin-bootorder/bin/merlin-bootorder" bootorder.serviceConfig.ExecStart;
 assert !(system.systemd.services ? merlin-bootorder);
+assert lib.hasInfix ''
+  ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="1a40", ATTR{idProduct}=="0101", ATTR{power/control}="on"
+'' installed.services.udev.extraRules;
 assert !(builtins.elem "networkmanager" system.users.users.gluck.extraGroups);
 assert !system.systemd.services.systemd-hibernate.enable;
 assert !(integrated.systemd.user.services ? figaro-commander);
