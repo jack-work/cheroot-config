@@ -354,8 +354,12 @@ phase_merlin_up() {
     grep -q "^restrict,from=\"$spain_builder\",command=\"[^\"]*nix-daemon --stdio\" ssh-ed25519 " /etc/ssh/authorized_keys.d/nixremote; then
     ok "nixremote admits spain's key alone, as nix-daemon --stdio from $spain_builder"
   else bad "nixremote's authorized key is not spain's restricted key alone"; fi
-  if [ "$(systemctl show -P ActiveState sshd.service)" = active ]; then ok "sshd active"; else bad "sshd not active"; fi
+  if [ "$(systemctl show -P ActiveState sshd.socket)" = active ]; then ok "sshd.socket active"; else bad "sshd.socket not active"; fi
   if getent passwd nixremote >/dev/null; then ok "user nixremote"; else bad "no user nixremote"; fi
+  listening=$(ss -Hltn 2>/dev/null | awk '{print $4}')
+  if [ "$(printf '%s\n' "$listening" | grep -E ':(22|2222)$' | sort -u)" = "$merlin_address:2222" ]; then
+    ok "sshd listens on $merlin_address:2222 alone, nothing in the kernel on 22"
+  else bad "sshd is not alone on $merlin_address:2222: $(printf '%s\n' "$listening" | grep -E ':(22|2222)$' | sort -u | paste -sd' ')"; fi
 
   heading "K4: approvals"
   line=$(systemctl --user cat figaro-approvals.service 2>/dev/null) || line=
@@ -402,7 +406,7 @@ phase_merlin_up() {
     "sudo journalctl -b -u home-manager-gluck | grep 'will be moved'" \
     "sudo sshd -T | grep -E '^(passwordauthentication|kbdinteractiveauthentication|permitrootlogin|allowusers) '" \
     "sudo iptables -S nixos-fw | grep -- '--dport 22'"
-  printf 'Expect: no line from journalctl; sshd -T says no, no, no, nixremote; one iptables rule, -i tailscale0 -s %s.\n' "$spain_builder"
+  printf 'Expect: no line from journalctl; sshd -T says no, no, no, nixremote; one iptables rule, -i tailscale0 -s %s --dport 2222.\n' "$spain_builder"
   printf 'Then: unlock hush; %s fleet-up\n' "$0"
   finish
 }
