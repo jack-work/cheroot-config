@@ -13,6 +13,14 @@ let
       lib.splitString "\n" system.services.openssh.extraConfig
     );
   firewallRules = text: builtins.filter (lib.hasPrefix "iptables -") (lib.splitString "\n" text);
+  noSorKeys =
+    (flake.inputs.nixpkgs.lib.nixosSystem {
+      system = "x86_64-linux";
+      modules = [
+        flake.nixosModules.merlin
+        { my.merlinSsh.fallback.clientKeys = lib.mkForce [ ]; }
+      ];
+    }).config;
   integrated = system.home-manager.users.gluck;
   unit = integrated.systemd.user.services.figaro;
   ebacd = integrated.systemd.user.services.ebacd;
@@ -251,8 +259,26 @@ assert
   && system.services.openssh.settings.PermitRootLogin == "no";
 assert system.services.openssh.ports == [ ];
 assert sshdLines "Port " == [ ];
-assert sshdLines "ListenAddress" == [ "ListenAddress 100.92.208.109:2222" ];
-assert sshdLines "Match" == [ ];
+assert
+  sshdLines "ListenAddress" == [
+    "ListenAddress 100.92.208.109:2222"
+    "ListenAddress 100.92.208.109:2223"
+  ];
+assert sshdLines "Match" == [ "Match LocalPort 2223" ];
+assert lib.hasSuffix ''
+  Match LocalPort 2223
+    AllowUsers gluck@100.110.114.109
+    DenyUsers nixremote
+    AuthenticationMethods publickey
+    AuthorizedKeysFile /etc/ssh/authorized_keys.d/%u
+'' system.services.openssh.extraConfig;
+assert
+  system.users.users.gluck.openssh.authorizedKeys.keys == [
+    ''from="100.110.114.109" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHWaA4qBDb7Qlfgc4hkEbLyz+qhzWIksB1lekb3RGIQ4 sor''
+  ];
+assert noSorKeys.users.users.gluck.openssh.authorizedKeys.keys == [ ];
+assert lib.hasInfix "  AuthorizedKeysFile /etc/ssh/authorized_keys.d/%u"
+  noSorKeys.services.openssh.extraConfig;
 assert !(lib.hasInfix "PasswordAuthentication" system.services.openssh.extraConfig);
 assert !(lib.hasInfix "KbdInteractiveAuthentication" system.services.openssh.extraConfig);
 assert !(lib.hasInfix "PermitRootLogin" system.services.openssh.extraConfig);
@@ -274,10 +300,12 @@ assert builtins.elem "spain-1:9aBltrVUZU3rVBT7nWaUFAXoJjVcwfsVw0PdriywiSc="
 assert
   firewallRules system.networking.firewall.extraCommands == [
     "iptables -A nixos-fw -i tailscale0 -s 100.103.40.20 -p tcp --dport 2222 -j nixos-fw-accept"
+    "iptables -A nixos-fw -i tailscale0 -s 100.110.114.109 -p tcp --dport 2223 -j nixos-fw-accept"
   ];
 assert
   firewallRules system.networking.firewall.extraStopCommands == [
     "iptables -D nixos-fw -i tailscale0 -s 100.103.40.20 -p tcp --dport 2222 -j nixos-fw-accept 2>/dev/null || true"
+    "iptables -D nixos-fw -i tailscale0 -s 100.110.114.109 -p tcp --dport 2223 -j nixos-fw-accept 2>/dev/null || true"
   ];
 assert system.networking.firewall.allowedTCPPorts == [ ];
 assert system.systemd.services.nix-daemon.serviceConfig.CPUWeight == 20;

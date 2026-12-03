@@ -7,6 +7,7 @@ mnt=${MERLIN_MNT:-/mnt}
 mapper=merlin
 merlin_address=100.92.208.109
 spain_builder=100.103.40.20
+sor_client=100.110.114.109
 install_tools=$HOME/.local/state/merlin-backup/install-tools
 backup_keys=$HOME/.local/state/merlin-backup
 
@@ -357,9 +358,13 @@ phase_merlin_up() {
   if [ "$(systemctl show -P ActiveState sshd.service)" = active ]; then ok "sshd active"; else bad "sshd not active"; fi
   if getent passwd nixremote >/dev/null; then ok "user nixremote"; else bad "no user nixremote"; fi
   listening=$(ss -Hltn 2>/dev/null | awk '{print $4}')
-  if [ "$(printf '%s\n' "$listening" | grep -E ':(22|2222)$' | sort -u)" = "$merlin_address:2222" ]; then
-    ok "sshd listens on $merlin_address:2222 alone, nothing in the kernel on 22"
-  else bad "sshd is not alone on $merlin_address:2222: $(printf '%s\n' "$listening" | grep -E ':(22|2222)$' | sort -u | paste -sd' ')"; fi
+  if [ "$(printf '%s\n' "$listening" | grep -E ':(22|2222|2223)$' | sort -u)" = "$(printf '%s\n' "$merlin_address:2222" "$merlin_address:2223")" ]; then
+    ok "sshd listens on $merlin_address:2222 and :2223 alone, nothing in the kernel on 22"
+  else bad "sshd is not alone on $merlin_address:2222 and :2223: $(printf '%s\n' "$listening" | grep -E ':(22|2222|2223)$' | sort -u | paste -sd' ')"; fi
+  if [ "$(grep -c . /etc/ssh/authorized_keys.d/gluck 2>/dev/null)" = 1 ] &&
+    grep -q "^from=\"$sor_client\" ssh-ed25519 " /etc/ssh/authorized_keys.d/gluck; then
+    ok "gluck admits one key on 2223, from $sor_client"
+  else bad "gluck's authorized key is not one key restricted to $sor_client"; fi
 
   heading "K4: approvals"
   line=$(systemctl --user cat figaro-approvals.service 2>/dev/null) || line=
@@ -406,7 +411,7 @@ phase_merlin_up() {
     "sudo journalctl -b -u home-manager-gluck | grep 'will be moved'" \
     "sudo sshd -T | grep -E '^(passwordauthentication|kbdinteractiveauthentication|permitrootlogin|allowusers) '" \
     "sudo iptables -S nixos-fw | grep -- '--dport 22'"
-  printf 'Expect: no line from journalctl; sshd -T says no, no, no, nixremote; one iptables rule, -i tailscale0 -s %s --dport 2222.\n' "$spain_builder"
+  printf 'Expect: no line from journalctl; sshd -T says no, no, no, nixremote; two iptables rules, -i tailscale0 -s %s --dport 2222 and -s %s --dport 2223.\n' "$spain_builder" "$sor_client"
   printf 'Then: unlock hush; %s fleet-up\n' "$0"
   finish
 }

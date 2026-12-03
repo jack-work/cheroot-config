@@ -96,6 +96,14 @@ needs no re-auth. The policy's ssh rule (check mode, a user's own devices)
 decides who may reach it. The host key is the one gluck's sshd had, so
 spain's pinned key still matches.
 
+When Tailscale SSH cannot be used (the control plane is down, or check mode
+cannot be approved), the same sshd answers on 2223 for `gluck` from sor's
+address alone, by public key only: `Match LocalPort 2223` admits that user
+and nobody else, reads only `/etc/ssh/authorized_keys.d/gluck`, and the one
+key there carries `from=` sor's address. Port 2223 opens on `tailscale0` to
+sor's address only, and the tailnet policy's own-devices grant already lets
+sor reach it.
+
 Spain's side is a spain-flake change, not in this repo: spain-flake
 `feat/remote-builder` (360af29) carried onto master, with
 

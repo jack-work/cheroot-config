@@ -140,6 +140,14 @@ in
           clientAddress = "100.103.40.20";
           clientSigningKey = "spain-1:9aBltrVUZU3rVBT7nWaUFAXoJjVcwfsVw0PdriywiSc=";
         };
+        fallback = {
+          user = config.my.workstation.user;
+          port = 2223;
+          clientAddress = "100.110.114.109";
+          clientKeys = [
+            "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHWaA4qBDb7Qlfgc4hkEbLyz+qhzWIksB1lekb3RGIQ4 sor"
+          ];
+        };
       };
       services.openssh = {
         enable = true;

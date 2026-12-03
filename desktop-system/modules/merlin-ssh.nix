@@ -5,6 +5,7 @@
     let
       cfg = config.my.merlinSsh;
       builder = cfg.builder;
+      fallback = cfg.fallback;
       tailscale = "${config.services.tailscale.package}/bin/tailscale";
       builderKeyLine = ''restrict,from="${builder.clientAddress}",command="${builder.daemon} --stdio" ${builder.clientKey}'';
     in
@@ -48,6 +49,24 @@
             default = 20;
           };
         };
+        fallback = {
+          user = lib.mkOption {
+            type = lib.types.str;
+            description = "The account that logs in through openssh when Tailscale SSH cannot be used.";
+          };
+          port = lib.mkOption {
+            type = lib.types.port;
+            description = "The fallback's port on the tailnet address.";
+          };
+          clientAddress = lib.mkOption {
+            type = lib.types.str;
+            description = "The one address the account may connect from.";
+          };
+          clientKeys = lib.mkOption {
+            type = lib.types.listOf lib.types.str;
+            description = "Public key lines (type, key, comment) the account logs in with. While empty, sshd admits nobody as the account.";
+          };
+        };
       };
 
       config = lib.mkMerge [
@@ -55,6 +74,11 @@
           inherit config;
           from = [ builder.clientAddress ];
           port = builder.port;
+        })
+        (inputs.charter.lib.tailnetAllow {
+          inherit config;
+          from = [ fallback.clientAddress ];
+          port = fallback.port;
         })
         {
           users.groups.${builder.user} = { };
@@ -76,8 +100,22 @@
                 addr = cfg.listenAddress;
                 port = builder.port;
               }
+              {
+                addr = cfg.listenAddress;
+                port = fallback.port;
+              }
             ];
+            extraConfig = lib.mkAfter ''
+              Match LocalPort ${toString fallback.port}
+                AllowUsers ${fallback.user}@${fallback.clientAddress}
+                DenyUsers ${builder.user}
+                AuthenticationMethods publickey
+                AuthorizedKeysFile /etc/ssh/authorized_keys.d/%u
+            '';
           };
+          users.users.${fallback.user}.openssh.authorizedKeys.keys = map (
+            key: ''from="${fallback.clientAddress}" ${key}''
+          ) fallback.clientKeys;
           services.tailscale.extraSetFlags = [ "--ssh" ];
           systemd.services.sshd = {
             wants = [ "tailscaled.service" ];
