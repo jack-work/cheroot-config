@@ -42,6 +42,7 @@ let
         fi
         failed=0
         cycled=
+        left=
 
         say() { echo "$tag: $*"; }
 
@@ -59,7 +60,7 @@ let
           fi
         }
 
-        trap 'if [ -n "$cycled" ]; then put 1 "$cycled/authorized" || true; fi' EXIT
+        trap 'for left in $cycled; do put 1 "$left/authorized" || true; done' EXIT
 
         find_cards() {
           local dp4 card
@@ -142,8 +143,8 @@ let
         }
 
         usb() {
-          local hubs name bus root where hubnames="" status=0
-          local buses=()
+          local hubs name bus where what target hubnames="" status=0
+          local buses=() targets=()
           local -A busset=()
           hubs=$(find_hubs)
           if [ -n "$hubs" ]; then
@@ -168,32 +169,43 @@ let
             return 0
           fi
           bus=''${buses[0]}
-          root=$usb_devices/usb$bus
-          if [ ! -e "$root/authorized" ]; then
-            say "usb: skipped, usb$bus has no authorized switch"
-            return 0
-          fi
           if [ -n "$hubnames" ]; then
+            for name in $hubnames; do
+              targets+=("$usb_devices/$name")
+            done
             where="hub$hubnames"
+            what=''${hubnames# }
           else
-            where="$where usb$bus"
+            targets=("$usb_devices/usb$bus")
+            where="hub last seen on usb$bus"
+            what=usb$bus
           fi
+          for target in "''${targets[@]}"; do
+            if [ ! -e "$target/authorized" ]; then
+              say "usb: skipped, ''${target##*/} has no authorized switch"
+              return 0
+            fi
+          done
 
-          cycled=$root
-          put 0 "$root/authorized" || status=1
+          cycled="''${targets[*]}"
+          for target in "''${targets[@]}"; do
+            put 0 "$target/authorized" || status=1
+          done
           pause 1
-          if put 1 "$root/authorized" || { pause 1; put 1 "$root/authorized"; }; then
-            cycled=
-          else
-            status=1
-          fi
+          cycled=
+          for target in "''${targets[@]}"; do
+            if ! put 1 "$target/authorized" && ! { pause 1; put 1 "$target/authorized"; }; then
+              cycled="$cycled $target"
+              status=1
+            fi
+          done
 
           if [ "$status" != 0 ]; then
-            say "usb: failed, usb$bus authorized write refused ($where)"
+            say "usb: failed, $what authorized write refused ($where)"
             return 1
           fi
           if [ -n "$dry" ]; then
-            say "usb: ok, usb$bus would be cycled ($where)"
+            say "usb: ok, $what would be cycled ($where)"
             return 0
           fi
           hubs=
@@ -209,9 +221,9 @@ let
             while read -r name _; do
               hubnames="$hubnames $name"
             done <<< "$hubs"
-            say "usb: ok, usb$bus cycled, hub$hubnames back"
+            say "usb: ok, $what cycled, hub$hubnames back"
           else
-            say "usb: ok, usb$bus cycled, hub ${hubVendor}:${hubProduct} not back yet"
+            say "usb: ok, $what cycled, hub ${hubVendor}:${hubProduct} not back yet"
           fi
         }
 
@@ -305,7 +317,10 @@ in
             echo 1000
           '')
           (pkgs.writeShellScriptBin "sleep" ''
-            cat "$MERLIN_KVM_SYS/bus/usb/devices/usb3/authorized" >> "$SLEEPS"
+            for f in "$MERLIN_KVM_SYS"/bus/usb/devices/*/authorized; do
+              d=''${f%/authorized}
+              echo "''${d##*/} $(cat "$f" 2> /dev/null)" >> "$SLEEPS"
+            done
             if [ -n "''${TERM_ON_SLEEP:-}" ]; then
               kill -TERM "$PPID"
             fi
@@ -409,7 +424,7 @@ in
             actions=$(grep -o 'msg action [a-z-]*' ${recoverForReal}/bin/merlin-kvm-recover | sort -u)
             [ "$actions" = "msg action power-on-monitors" ]
             writes=$(grep -o "put [a-z0-9]* \"[^\"]*\"" ${recoverForReal}/bin/merlin-kvm-recover | sed 's/put [a-z0-9]* //' | sort -u)
-            [ "$writes" = "$(printf '%s\n' '"$cycled/authorized"' '"$dir/status"' '"$root/authorized"')" ]
+            [ "$writes" = "$(printf '%s\n' '"$dir/status"' '"$left/authorized"' '"$target/authorized"')" ]
 
             export MERLIN_KVM_SYS=$PWD/sys MERLIN_KVM_RUN=$PWD/run
             export SLEEPS=$PWD/sleeps PRIVS=$PWD/privs NIRIS=$PWD/niris JOURNAL=$PWD/journal
@@ -420,6 +435,7 @@ in
               echo "$2" > "$MERLIN_KVM_SYS/bus/usb/devices/$1/idVendor"
               echo "$3" > "$MERLIN_KVM_SYS/bus/usb/devices/$1/idProduct"
               echo "$4" > "$MERLIN_KVM_SYS/bus/usb/devices/$1/busnum"
+              echo 1 > "$MERLIN_KVM_SYS/bus/usb/devices/$1/authorized"
             }
             world() {
               rm -rf sys run sleeps privs niris journal
@@ -466,15 +482,15 @@ in
             run $recover
             expect_status 0
             expect "merlin-kvm-recover: probe: ok, card1 DP-1 DP-2 DP-3 DP-4 DP-5
-            merlin-kvm-recover: usb: ok, usb3 cycled, hub 3-1 back
+            merlin-kvm-recover: usb: ok, 3-1 cycled, hub 3-1 back
             merlin-kvm-recover: niri: ok, power-on-monitors sent on $MERLIN_KVM_RUN/1000/niri.wayland-1.1944.sock"
             for n in 1 2 3 4 5; do [ "$(cat $MERLIN_KVM_SYS/class/drm/card1-DP-$n/status)" = detect ]; done
             [ "$(cat $MERLIN_KVM_SYS/class/drm/card1-HDMI-A-1/status)" = disconnected ]
             [ "$(cat $MERLIN_KVM_SYS/class/drm/card1-eDP-1/status)" = disconnected ]
             [ "$(cat $MERLIN_KVM_SYS/bus/usb/devices/usb3/authorized)" = 1 ]
             [ "$(cat $MERLIN_KVM_SYS/bus/usb/devices/usb1/authorized)" = 1 ]
-            [ "$(head -n 1 sleeps)" = 0 ]
-            [ "$(grep -c '^0$' sleeps)" = 1 ]
+            for d in 3-1 3-1.1 3-4 1-7; do [ "$(cat $MERLIN_KVM_SYS/bus/usb/devices/$d/authorized)" = 1 ]; done
+            [ "$(grep ' 0$' sleeps)" = "3-1 0" ]
             [ "$(cat privs)" = "--reuid=gluck --regid=gluck --init-groups -- env NIRI_SOCKET=$MERLIN_KVM_RUN/1000/niri.wayland-1.1944.sock ${stubTools}/bin/niri msg action power-on-monitors" ]
             [ "$(cat niris)" = "$MERLIN_KVM_RUN/1000/niri.wayland-1.1944.sock msg action power-on-monitors" ]
 
@@ -506,8 +522,9 @@ in
             expect "merlin-kvm-recover: probe: ok, card1 DP-1 DP-2 DP-3 DP-4 DP-5
             merlin-kvm-recover: usb: ok, usb3 cycled, hub ${hubVendor}:${hubProduct} not back yet
             merlin-kvm-recover: niri: ok, power-on-monitors sent on $MERLIN_KVM_RUN/1000/niri.wayland-1.1944.sock"
-            [ "$(head -n 1 sleeps)" = 0 ]
+            [ "$(grep ' 0$' sleeps)" = "usb3 0" ]
             [ "$(cat $MERLIN_KVM_SYS/bus/usb/devices/usb3/authorized)" = 1 ]
+            [ "$(cat $MERLIN_KVM_SYS/bus/usb/devices/3-4/authorized)" = 1 ]
 
             world
             rm -r "$MERLIN_KVM_SYS/bus/usb/devices/3-1"
@@ -551,7 +568,7 @@ in
             NIRI_STATUS=3 run $recover
             expect_status 1
             expect "merlin-kvm-recover: probe: failed, card1 write failed on DP-3 (probed DP-1 DP-2 DP-4 DP-5)
-            merlin-kvm-recover: usb: ok, usb3 cycled, hub 3-1 back
+            merlin-kvm-recover: usb: ok, 3-1 cycled, hub 3-1 back
             merlin-kvm-recover: niri: failed, status 3 on $MERLIN_KVM_RUN/1000/niri.wayland-1.1944.sock: "
             [ "$(cat $MERLIN_KVM_SYS/class/drm/card1-DP-5/status)" = detect ]
             [ "$(cat $MERLIN_KVM_SYS/bus/usb/devices/usb3/authorized)" = 1 ]
@@ -563,13 +580,31 @@ in
             case "$got" in *"niri: failed, no answer from $MERLIN_KVM_RUN/1000/niri.wayland-1.1944.sock in 10 s") ;; *) echo "$got" >&2; exit 1 ;; esac
 
             world
-            rm -r "$MERLIN_KVM_SYS/bus/usb/devices/usb3/authorized"
-            mkdir "$MERLIN_KVM_SYS/bus/usb/devices/usb3/authorized"
+            rm -r "$MERLIN_KVM_SYS/bus/usb/devices/3-1/authorized"
+            mkdir "$MERLIN_KVM_SYS/bus/usb/devices/3-1/authorized"
             run $recover
             expect_status 1
-            case "$got" in *"usb: failed, usb3 authorized write refused (hub 3-1)"*) ;; *) echo "$got" >&2; exit 1 ;; esac
+            case "$got" in *"usb: failed, 3-1 authorized write refused (hub 3-1)"*) ;; *) echo "$got" >&2; exit 1 ;; esac
             case "$got" in *"niri: ok"*) ;; *) echo "$got" >&2; exit 1 ;; esac
             [ "$(grep -c '^merlin-kvm-recover: ' <<< "$got")" = 3 ]
+
+            world
+            usbdev 3-2 ${hubVendor} ${hubProduct} 3
+            run $recover
+            expect_status 0
+            case "$got" in *"usb: ok, 3-1 3-2 cycled, hub 3-1 3-2 back"*) ;; *) echo "$got" >&2; exit 1 ;; esac
+            [ "$(grep -c ' 0$' sleeps)" = 2 ]
+            [ "$(cat $MERLIN_KVM_SYS/bus/usb/devices/3-1/authorized)$(cat $MERLIN_KVM_SYS/bus/usb/devices/3-2/authorized)" = 11 ]
+            [ "$(cat $MERLIN_KVM_SYS/bus/usb/devices/usb3/authorized)" = 1 ]
+
+            world
+            usbdev 3-2 ${hubVendor} ${hubProduct} 3
+            rm -r "$MERLIN_KVM_SYS/bus/usb/devices/3-2/authorized"
+            mkdir "$MERLIN_KVM_SYS/bus/usb/devices/3-2/authorized"
+            run $recover
+            expect_status 1
+            case "$got" in *"usb: failed, 3-1 3-2 authorized write refused (hub 3-1 3-2)"*) ;; *) echo "$got" >&2; exit 1 ;; esac
+            [ "$(cat $MERLIN_KVM_SYS/bus/usb/devices/3-1/authorized)" = 1 ]
 
             world
             rm "$MERLIN_KVM_RUN/1000/niri.wayland-1.1944.sock"
@@ -591,9 +626,24 @@ in
             world
             TERM_ON_SLEEP=1 run $recover
             expect_status 143
-            [ "$(cat $MERLIN_KVM_SYS/bus/usb/devices/usb3/authorized)" = 1 ]
-            [ "$(head -n 1 sleeps)" = 0 ]
+            [ "$(cat $MERLIN_KVM_SYS/bus/usb/devices/3-1/authorized)" = 1 ]
+            [ "$(grep ' 0$' sleeps)" = "3-1 0" ]
             [ ! -s niris ]
+
+            world
+            usbdev 3-2 ${hubVendor} ${hubProduct} 3
+            TERM_ON_SLEEP=1 run $recover
+            expect_status 143
+            [ "$(cat $MERLIN_KVM_SYS/bus/usb/devices/3-1/authorized)$(cat $MERLIN_KVM_SYS/bus/usb/devices/3-2/authorized)" = 11 ]
+            [ "$(grep -c ' 0$' sleeps)" = 2 ]
+
+            world
+            rm -r "$MERLIN_KVM_SYS/bus/usb/devices/3-1"
+            echo 'usb 3-1: New USB device found, idVendor=${hubVendor}, idProduct=${hubProduct}, bcdDevice= 1.11' > journal
+            TERM_ON_SLEEP=1 run $recover
+            expect_status 143
+            [ "$(cat $MERLIN_KVM_SYS/bus/usb/devices/usb3/authorized)" = 1 ]
+            [ "$(grep ' 0$' sleeps)" = "usb3 0" ]
 
             world
             before=$(snapshot)
@@ -609,9 +659,9 @@ in
             merlin-kvm-recover dry-run: would write detect to $MERLIN_KVM_SYS/class/drm/card1-DP-4/status
             merlin-kvm-recover dry-run: would write detect to $MERLIN_KVM_SYS/class/drm/card1-DP-5/status
             merlin-kvm-recover dry-run: probe: ok, card1 DP-1 DP-2 DP-3 DP-4 DP-5
-            merlin-kvm-recover dry-run: would write 0 to $MERLIN_KVM_SYS/bus/usb/devices/usb3/authorized
-            merlin-kvm-recover dry-run: would write 1 to $MERLIN_KVM_SYS/bus/usb/devices/usb3/authorized
-            merlin-kvm-recover dry-run: usb: ok, usb3 would be cycled (hub 3-1)
+            merlin-kvm-recover dry-run: would write 0 to $MERLIN_KVM_SYS/bus/usb/devices/3-1/authorized
+            merlin-kvm-recover dry-run: would write 1 to $MERLIN_KVM_SYS/bus/usb/devices/3-1/authorized
+            merlin-kvm-recover dry-run: usb: ok, 3-1 would be cycled (hub 3-1)
             merlin-kvm-recover dry-run: niri: ok, would run power-on-monitors as gluck on $MERLIN_KVM_RUN/1000/niri.wayland-1.1944.sock"
 
             touch $out
