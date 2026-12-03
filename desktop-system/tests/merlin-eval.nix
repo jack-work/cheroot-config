@@ -265,6 +265,10 @@ assert
       _: user: user.openssh.authorizedKeys.keys != [ ] || user.openssh.authorizedKeys.keyFiles != [ ]
     ) system.users.users
   ) == [ "nixremote" ];
+assert system.services.tailscale.enable && system.services.tailscale.authKeyFile == null;
+assert system.services.tailscale.extraSetFlags == [ "--ssh" ];
+assert system.systemd.services.tailscaled-set.script == "${tailscale} set --ssh\n";
+assert builtins.elem "multi-user.target" system.systemd.services.tailscaled-set.wantedBy;
 assert system.networking.firewall.allowedTCPPortRanges == [ ];
 assert builtins.all (i: i.allowedTCPPorts == [ ] && i.allowedTCPPortRanges == [ ]) (
   builtins.attrValues system.networking.firewall.interfaces

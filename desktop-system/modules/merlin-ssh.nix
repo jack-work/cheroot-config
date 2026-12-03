@@ -79,6 +79,7 @@
             ];
           };
           systemd.sockets.sshd.socketConfig.FreeBind = true;
+          services.tailscale.extraSetFlags = [ "--ssh" ];
         }
       ];
     };

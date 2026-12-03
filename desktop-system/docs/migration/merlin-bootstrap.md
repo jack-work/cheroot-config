@@ -92,8 +92,11 @@ runs for `nixremote` alone, socket-activated on Merlin's tailnet address at
 port 2222 and nowhere else, and port 2222 opens on `tailscale0` to spain's
 address only. The socket is free-bind, so it exists before tailscale0 has the
 address and no boot order can leave sshd unbound. Port 22 stays off sshd so
-Tailscale SSH can hold it. The host key is the one gluck's sshd had, so
-spain's pinned key still matches.
+Tailscale SSH can hold it: `tailscaled-set` runs `tailscale set --ssh` at
+every boot and on switch, which keeps the node's login and needs no re-auth.
+The tailnet policy's ssh rule (check mode, a user's own devices) decides who
+may reach it. The host key is the one gluck's sshd had, so spain's pinned key
+still matches.
 
 Spain's side is a spain-flake change, not in this repo: spain-flake
 `feat/remote-builder` (360af29) carried onto master, with
