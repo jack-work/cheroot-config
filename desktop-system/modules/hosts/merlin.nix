@@ -203,6 +203,7 @@ in
           ];
         };
       environment.systemPackages = [
+        pkgs.efibootmgr
         (pkgs.writeShellApplication {
           name = "merlin-diag";
           runtimeInputs = with pkgs; [

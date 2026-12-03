@@ -93,6 +93,7 @@ assert
   system.environment.etc
     ? "nvidia/nvidia-application-profiles-rc.d/50-limit-free-buffer-pool-in-wayland-compositors.json";
 assert builtins.any (p: lib.getName p == "merlin-diag") system.environment.systemPackages;
+assert builtins.any (p: lib.getName p == "efibootmgr") system.environment.systemPackages;
 assert !(builtins.elem "networkmanager" system.users.users.gluck.extraGroups);
 assert !system.systemd.services.systemd-hibernate.enable;
 assert !(integrated.systemd.user.services ? figaro-commander);
