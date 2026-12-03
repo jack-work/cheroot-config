@@ -1,19 +1,27 @@
 {
   flake.modules.homeManager.keel-sync =
-    { config, pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       notify = pkgs.writeShellApplication {
         name = "keel-sync-run";
-        runtimeInputs = with pkgs; [
-          coreutils
-          diffutils
-          gh
-          git
-          gnugrep
-          gnused
-          jq
-          openssh
-        ];
+        runtimeInputs =
+          with pkgs;
+          [
+            coreutils
+            diffutils
+            gh
+            git
+            gnugrep
+            gnused
+            jq
+            openssh
+          ]
+          ++ lib.optionals (config.my.platform.os == "nixos") [ pkgs.gawk ];
         text = ''
           bin=''${KEEL_SYNC_BIN:-$HOME/dev/spain-flake/master/bin/keel-sync}
           out=''${KEEL_SYNC_OUT:-$HOME/notes/spain/keel-sync}

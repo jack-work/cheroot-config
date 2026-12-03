@@ -14,6 +14,10 @@ let
   backup = integrated.systemd.user.services.home-backup;
   prune = integrated.systemd.user.services.home-backup-prune;
   figscope = integrated.systemd.user.services.figscope;
+  keelSync = integrated.systemd.user.services.keel-sync;
+  keelSyncPath = lib.findFirst (lib.hasPrefix "export PATH=") "" (
+    lib.splitString "\n" (builtins.readFile (lib.head (lib.toList keelSync.Service.ExecStart)))
+  );
   figscopePackage = integrated.my.figscope.package;
   figscopeLocked = (builtins.fromJSON (builtins.readFile ../flake.lock)).nodes.figscope.locked;
   resticCommand = builtins.fromTOML (
@@ -143,6 +147,7 @@ assert builtins.any (
 assert builtins.all (
   name: builtins.any (p: lib.getName p == name) (hm.home.packages ++ integrated.home.packages)
 ) cliTools;
+assert lib.hasInfix "-gawk-" keelSyncPath;
 assert
   (builtins.fromJSON (builtins.readFile ../flake.lock)).nodes.gws.locked.rev
   == "8e945eed02a8230af122ec6247cc218d28c1f1ce";
