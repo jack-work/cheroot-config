@@ -13,6 +13,9 @@ let
   approvals = integrated.systemd.user.services.figaro-approvals;
   backup = integrated.systemd.user.services.home-backup;
   prune = integrated.systemd.user.services.home-backup-prune;
+  figscope = integrated.systemd.user.services.figscope;
+  figscopePackage = integrated.my.figscope.package;
+  figscopeLocked = (builtins.fromJSON (builtins.readFile ../flake.lock)).nodes.figscope.locked;
   resticCommand = builtins.fromTOML (
     builtins.unsafeDiscardStringContext (
       builtins.readFile integrated.xdg.configFile."hush/commands/restic-gluck/command.toml".source
@@ -60,6 +63,7 @@ let
     && !(cfg.systemd.user.services ? figaro-approvals)
     && !(builtins.any (p: lib.getName p == "remote-builder-host-setup") cfg.home.packages)
     && !(cfg.systemd.user.services ? home-backup)
+    && !(cfg.systemd.user.services ? figscope)
     && !(builtins.any (p: builtins.elem (lib.getName p) cliTools) cfg.home.packages)
   ) oldHosts;
 in
@@ -145,6 +149,21 @@ assert
 assert
   (builtins.fromJSON (builtins.readFile ../flake.lock)).nodes.deploy-span-src.locked.rev
   == "4e686747bab1b98a56e2b309c70db09eba8c8c35";
+assert figscopeLocked.rev == "0346222ea96702ac9ec15a58f0d18c60c3b9b4ba";
+assert figscopeLocked.ref == "refs/tags/v0.7.1" && figscopeLocked.allRefs;
+assert figscopePackage.version == "0.7.1";
+assert
+  figscope.Service.ExecStart == [
+    "${figscopePackage}/bin/figscope -listen 127.0.0.1:4380 -otlp-http 127.0.0.1:4318 -otlp-grpc 127.0.0.1:4317 -tail %h/.local/state/figaro -tail-signals traces -forward https://scope-ingest.kelliher.info -forward-token-cmd '%h/go/bin/hush oauth get figscope-drop' -pager-alert-cmd \"%h/.nix-profile/bin/figaro send -f --id @ee927149 --stdin\""
+  ];
+assert figscope.Service.Environment == [ "STATE_DIRECTORY=%h/.local/state/figscope" ];
+assert figscope.Service.Restart == "on-failure" && figscope.Service.RestartSec == 5;
+assert figscope.Service.MemoryMax == "512M" && figscope.Service.Nice == 5;
+assert figscope.Install.WantedBy == [ "default.target" ];
+assert hm.systemd.user.services.figscope.Service.ExecStart == figscope.Service.ExecStart;
+assert
+  !(builtins.any (p: lib.getName p == "figscope") (hm.home.packages ++ integrated.home.packages));
+assert builtins.elem integrated.programs.figaro.package integrated.home.packages;
 assert system.programs.nix-ld.enable && system.services.envfs.enable;
 assert
   system.services.gnome.gcr-ssh-agent.enable
@@ -168,7 +187,8 @@ assert
   == [ "/usr/bin/tailscale serve --bg --https=7445 unix:%t/figaro/web.sock" ];
 assert webServe.serviceConfig.Type == "oneshot" && webServe.serviceConfig.RemainAfterExit;
 assert
-  webServe.serviceConfig.ExecStart == "${tailscale} serve --bg --https=7445 unix:/run/user/1000/figaro/web.sock";
+  webServe.serviceConfig.ExecStart
+  == "${tailscale} serve --bg --https=7445 unix:/run/user/1000/figaro/web.sock";
 assert webServe.serviceConfig.ExecStop == "${tailscale} serve --https=7445 off";
 assert webServe.serviceConfig.ExecStartPre == "${tailscale} wait --timeout=60s";
 assert webServe.serviceConfig.TimeoutStartSec == "90s";

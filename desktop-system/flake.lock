@@ -223,6 +223,31 @@
         "type": "github"
       }
     },
+    "figscope": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "zanni": "zanni"
+      },
+      "locked": {
+        "allRefs": true,
+        "lastModified": 1795844490,
+        "narHash": "sha256-51yvXlXs51Mt0WxuiMs39+F16CFdEMOWz52MlCkL+Tg=",
+        "ref": "refs/tags/v0.7.1",
+        "rev": "0346222ea96702ac9ec15a58f0d18c60c3b9b4ba",
+        "revCount": 107,
+        "type": "git",
+        "url": "ssh://git@spain/jack/figscope.git"
+      },
+      "original": {
+        "allRefs": true,
+        "ref": "refs/tags/v0.7.1",
+        "rev": "0346222ea96702ac9ec15a58f0d18c60c3b9b4ba",
+        "type": "git",
+        "url": "ssh://git@spain/jack/figscope.git"
+      }
+    },
     "flake-parts": {
       "inputs": {
         "nixpkgs-lib": [
@@ -282,6 +307,24 @@
         "type": "github"
       }
     },
+    "flake-utils_2": {
+      "inputs": {
+        "systems": "systems_2"
+      },
+      "locked": {
+        "lastModified": 1731533236,
+        "narHash": "sha256-l0KFg5HjrsfsO/JpG+r7fRrqm12kzFHyUHqHCVpMMbI=",
+        "owner": "numtide",
+        "repo": "flake-utils",
+        "rev": "11707dc2f618dd54ca8739b309ec4fc024de578b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "numtide",
+        "repo": "flake-utils",
+        "type": "github"
+      }
+    },
     "gluck-service-lib": {
       "inputs": {
         "nixpkgs": [
@@ -305,7 +348,7 @@
     },
     "gws": {
       "inputs": {
-        "flake-utils": "flake-utils",
+        "flake-utils": "flake-utils_2",
         "nixpkgs": [
           "nixpkgs"
         ]
@@ -441,7 +484,7 @@
         "nixpkgs": [
           "nixpkgs"
         ],
-        "systems": "systems_2",
+        "systems": "systems_3",
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
@@ -578,6 +621,7 @@
         "ebac": "ebac",
         "figaro": "figaro",
         "figaro-approvals": "figaro-approvals",
+        "figscope": "figscope",
         "flake-parts": "flake-parts",
         "gws": "gws",
         "home-manager": "home-manager",
@@ -632,6 +676,21 @@
       }
     },
     "systems_2": {
+      "locked": {
+        "lastModified": 1681028828,
+        "narHash": "sha256-Vy1rq5AaRuLzOxct8nz4T6wlgyUR7zLU309k9mBC768=",
+        "owner": "nix-systems",
+        "repo": "default",
+        "rev": "da67096a3b9bf56a91d16901293e51ba5b49a27e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-systems",
+        "repo": "default",
+        "type": "github"
+      }
+    },
+    "systems_3": {
       "locked": {
         "lastModified": 1791244623,
         "narHash": "sha256-uuanbkFk8a313Zfrxdcz8Us/yQtaxNnKJtX8v0ZPpd8=",
@@ -708,6 +767,29 @@
         "owner": "nix-community",
         "repo": "nix-wrapper-modules",
         "type": "github"
+      }
+    },
+    "zanni": {
+      "inputs": {
+        "flake-utils": "flake-utils",
+        "nixpkgs": [
+          "figscope",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795843939,
+        "narHash": "sha256-oXVEhHL9CKm5PjcrbuOxHcDcWih/5hyA9JTd8fISiiY=",
+        "ref": "refs/tags/usage-v2-serif",
+        "rev": "59e0458298789f2f0dddb4a983fad6bade2b40da",
+        "revCount": 97,
+        "type": "git",
+        "url": "ssh://git@spain/jack/zanni.git"
+      },
+      "original": {
+        "ref": "refs/tags/usage-v2-serif",
+        "type": "git",
+        "url": "ssh://git@spain/jack/zanni.git"
       }
     }
   },

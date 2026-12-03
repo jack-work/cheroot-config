@@ -41,6 +41,7 @@ let
         "roster"
         "ayugram"
         "merlin-cli-tools"
+        "figscope"
       ];
       my.kingdom.mode = "apply";
       my.hush.package = null;
