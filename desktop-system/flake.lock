@@ -508,11 +508,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796171142,
-        "narHash": "sha256-EIysVoHfOqzv5B2sPUzDS7ohGrPgM0HZy07ll/av34M=",
+        "lastModified": 1796215456,
+        "narHash": "sha256-m9DDumbSKb83dsgltqqvuIHcVIlIzrM4YRfaZZADZb0=",
         "owner": "jack-work",
         "repo": "figaro",
-        "rev": "cb3f828bd1ca224ca752854225f4d171e84393d1",
+        "rev": "2a675a6739db3ca85492d59d31b6add2f05f05f1",
         "type": "github"
       },
       "original": {

@@ -79,7 +79,7 @@ assert
   (builtins.fromJSON (builtins.readFile ../flake.lock)).nodes.merlin-figaro.original.ref == "release";
 assert hm.home.username == "gluck" && hm.home.homeDirectory == "/home/gluck";
 assert integrated.home.username == "gluck" && integrated.home.homeDirectory == "/home/gluck";
-assert lib.versionAtLeast hm.programs.figaro.package.version "0.100.0";
+assert lib.versionAtLeast hm.programs.figaro.package.version "0.101.1";
 assert !hm.programs.figaro.restartOnSwitch && !integrated.programs.figaro.restartOnSwitch;
 assert integrated.programs.figaro.package.outPath == hm.programs.figaro.package.outPath;
 assert !system.services.figaro.enable;
