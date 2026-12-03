@@ -259,6 +259,10 @@ assert !(lib.hasInfix "PermitRootLogin" system.services.openssh.extraConfig);
 assert
   system.systemd.services.sshd.serviceConfig.ExecStartPre == [ "${tailscale} wait --timeout=60s" ];
 assert builtins.elem "tailscaled.service" system.systemd.services.sshd.after;
+assert system.services.tailscale.enable && system.services.tailscale.authKeyFile == null;
+assert system.services.tailscale.extraSetFlags == [ "--ssh" ];
+assert system.systemd.services.tailscaled-set.script == "${tailscale} set --ssh\n";
+assert builtins.elem "multi-user.target" system.systemd.services.tailscaled-set.wantedBy;
 assert system.users.users.nixremote.isSystemUser;
 assert
   system.users.users.nixremote.openssh.authorizedKeys.keys == [

@@ -78,6 +78,7 @@
               }
             ];
           };
+          services.tailscale.extraSetFlags = [ "--ssh" ];
           systemd.services.sshd = {
             wants = [ "tailscaled.service" ];
             after = [ "tailscaled.service" ];

@@ -90,8 +90,11 @@ spain's daemon key, accepted only from spain's tailnet address
 trusted user; paths spain signs with `spain-1` are accepted as inputs. sshd
 runs for `nixremote` alone, listening on Merlin's tailnet address on port
 2222 and nowhere else, and port 2222 opens on `tailscale0` to spain's address
-only. Port 22 stays off sshd so Tailscale SSH can hold it. The host key is the
-one gluck's sshd had, so spain's pinned key still matches.
+only. Port 22 stays off sshd so Tailscale SSH can hold it: `tailscaled-set`
+runs `tailscale set --ssh` at every boot, which keeps the node's login and
+needs no re-auth. The policy's ssh rule (check mode, a user's own devices)
+decides who may reach it. The host key is the one gluck's sshd had, so
+spain's pinned key still matches.
 
 Spain's side is a spain-flake change, not in this repo: spain-flake
 `feat/remote-builder` (360af29) carried onto master, with

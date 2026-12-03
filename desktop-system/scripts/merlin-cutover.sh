@@ -388,9 +388,9 @@ phase_merlin_up() {
   if tailscale ip -4 2>/dev/null | grep -qx "$merlin_address"; then ok "tailscale answers as $merlin_address"; else bad "tailscale is not $merlin_address"; fi
   line=$(tailscale debug prefs 2>/dev/null) || line=
   case "$line" in
-    "") note "cannot read tailscale prefs; check by hand that Tailscale SSH is off" ;;
-    *'"RunSSH": true'*) bad "Tailscale SSH is on: it takes port 22 from sshd" ;;
-    *) ok "Tailscale SSH off" ;;
+    "") note "cannot read tailscale prefs; check by hand that Tailscale SSH is on" ;;
+    *'"RunSSH": true'*) ok "Tailscale SSH on" ;;
+    *) bad "Tailscale SSH is off: tailscaled-set has not run, or failed" ;;
   esac
 
   heading "fleet units"
