@@ -108,6 +108,11 @@
             printf '%s\n' "$summary" > $out
           '';
 
+      checks.merlin-ssh-bind = import ../tests/merlin-ssh-bind.nix {
+        inherit pkgs;
+        merlinSsh = config.flake.modules.nixos.merlin-ssh;
+      };
+
       checks.kingdom-one-apply-host =
         assert lib.assertMsg (applyHosts == [ "gluck@merlin" ])
           "kingdom apply mode belongs to gluck@merlin alone, found: ${toString applyHosts}";
