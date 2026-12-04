@@ -75,6 +75,29 @@ let
           FIGARO_NO_SELF_SPAWN = "1";
         };
       };
+      systemd.user.services."1password" = {
+        Unit = {
+          Description = "1Password in the tray";
+          PartOf = [ "graphical-session.target" ];
+          After = [
+            "graphical-session.target"
+            "waybar.service"
+          ];
+          Requisite = [ "graphical-session.target" ];
+        };
+        Service = {
+          ExecStart = "/run/current-system/sw/bin/1password --silent";
+          Restart = "on-failure";
+          RestartSec = 2;
+        };
+        Install.WantedBy = [ "graphical-session.target" ];
+      };
+      home.activation.dropOptOnePasswordAutostart = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+        stale="$HOME/.config/autostart/1password.desktop"
+        if [ -f "$stale" ] && [ ! -L "$stale" ] && ${pkgs.gnugrep}/bin/grep -q '^Exec=/opt/1Password/' "$stale"; then
+          run rm -f "$stale"
+        fi
+      '';
       my.niri.extra = ''
         output "Dell Inc. DELL U2719D DDZQJS2" {
             mode "2560x1440@59.951"
@@ -183,6 +206,7 @@ in
       boot.extraModprobeConfig = "options mt7921e disable_aspm=1";
       services.xserver.videoDrivers = [ "nvidia" ];
       hardware.graphics.enable32Bit = true;
+      programs._1password.enable = true;
       hardware.bluetooth = {
         enable = true;
         powerOnBoot = true;

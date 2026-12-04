@@ -166,6 +166,27 @@ assert
 assert builtins.any (p: lib.getName p == "merlin-diag") system.environment.systemPackages;
 assert builtins.any (p: lib.getName p == "efibootmgr") system.environment.systemPackages;
 assert system.hardware.bluetooth.enable && system.hardware.bluetooth.powerOnBoot;
+assert installed.programs._1password.enable && installed.programs._1password-gui.enable;
+assert builtins.elem "gluck" installed.programs._1password-gui.polkitPolicyOwners;
+assert installed.nixpkgs.config.allowUnfree;
+assert installed.security.wrappers ? op;
+assert lib.all
+  (
+    h:
+    let
+      u = h.systemd.user.services."1password";
+    in
+    u.Unit.PartOf == [ "graphical-session.target" ]
+    && u.Install.WantedBy == [ "graphical-session.target" ]
+    && lib.toList u.Service.ExecStart == [ "/run/current-system/sw/bin/1password --silent" ]
+  )
+  [
+    hm
+    integrated
+  ];
+assert hm.home.activation ? dropOptOnePasswordAutostart;
+assert builtins.elem installed.programs._1password-gui.package installed.environment.systemPackages;
+assert !(lib.any (lib.hasInfix "/opt/") (lib.toList hm.systemd.user.services."1password".Service.ExecStart));
 assert installed.hardware.enableRedistributableFirmware;
 assert builtins.any (p: lib.getName p == "bluez") system.environment.systemPackages;
 assert system.systemd.services ? bluetooth;
