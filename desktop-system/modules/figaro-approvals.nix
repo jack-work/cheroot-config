@@ -82,6 +82,7 @@
               "figaro-approvals.service"
             ];
             Requires = [ "figaro-approvals.service" ];
+            PartOf = [ "figaro-approvals.service" ];
             StartLimitIntervalSec = 0;
           };
           Service = {
@@ -89,7 +90,7 @@
             Restart = "always";
             RestartSec = 10;
           };
-          Install.WantedBy = [ "default.target" ];
+          Install.WantedBy = [ "figaro-approvals.service" ];
         };
       };
     };

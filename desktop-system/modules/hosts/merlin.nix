@@ -42,6 +42,7 @@ let
         "ayugram"
         "merlin-cli-tools"
         "merlin-unit-commands"
+        "merlin-tunnels"
         "figscope"
       ];
       my.kingdom.mode = "apply";
