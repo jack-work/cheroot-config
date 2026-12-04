@@ -136,11 +136,11 @@ assert installed.boot.loader.systemd-boot.enable && !installed.boot.loader.efi.c
 assert installed.fileSystems."/home".neededForBoot;
 assert merlinFigaroLocked.url == "ssh://git@spain/jack/figaro.git";
 assert merlinFigaroLocked.ref == "refs/heads/release" && merlinFigaroLocked.allRefs;
-assert merlinFigaroLocked.rev == "2a675a6739db3ca85492d59d31b6add2f05f05f1";
-assert merlinFigaroLocked.narHash == "sha256-m9DDumbSKb83dsgltqqvuIHcVIlIzrM4YRfaZZADZb0=";
+assert merlinFigaroLocked.rev == "cf7d9a9f1e5ada6a33b65d12448060ba05280d94";
+assert merlinFigaroLocked.narHash == "sha256-FlhTDLqzZRcXUQC0Ghgo3/KVOqYYNb5bZPYAmEDVd7A=";
 assert hm.home.username == "gluck" && hm.home.homeDirectory == "/home/gluck";
 assert integrated.home.username == "gluck" && integrated.home.homeDirectory == "/home/gluck";
-assert lib.versionAtLeast hm.programs.figaro.package.version "0.101.1";
+assert lib.versionAtLeast hm.programs.figaro.package.version "0.102.0";
 assert !hm.programs.figaro.restartOnSwitch && !integrated.programs.figaro.restartOnSwitch;
 assert integrated.programs.figaro.package.outPath == hm.programs.figaro.package.outPath;
 assert !system.services.figaro.enable;
