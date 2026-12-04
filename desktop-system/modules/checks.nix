@@ -113,6 +113,12 @@
         merlinSsh = config.flake.modules.nixos.merlin-ssh;
       };
 
+      checks.merlin-tunnels-vm = import ../tests/merlin-tunnels-vm.nix {
+        inherit pkgs;
+        homeManager = inputs.home-manager;
+        homeModules = config.flake.modules.homeManager;
+      };
+
       checks.kingdom-one-apply-host =
         assert lib.assertMsg (applyHosts == [ "gluck@merlin" ])
           "kingdom apply mode belongs to gluck@merlin alone, found: ${toString applyHosts}";
