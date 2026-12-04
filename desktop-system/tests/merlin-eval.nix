@@ -66,6 +66,55 @@ let
       value = flake.homeConfigurations.${name}.activationPackage.drvPath;
     }) oldHosts
   );
+  execText = u: lib.concatStringsSep " " (map toString (lib.toList (u.Service.ExecStart or [ ])));
+  isTunnel =
+    name: u:
+    lib.hasSuffix "tunnel" name || builtins.match ".*/bin/ssh .* -[RLD] .*" (execText u) != null;
+  tunnelsOf = lib.filterAttrs isTunnel;
+  listed =
+    u: section: key:
+    lib.toList (u.${section}.${key} or [ ]);
+  followsItsService =
+    units: name: u:
+    let
+      partOf = listed u "Unit" "PartOf";
+      owner = service: units.${lib.removeSuffix ".service" service} or null;
+      required = builtins.filter (lib.hasSuffix ".service") (
+        listed u "Unit" "Requires" ++ listed u "Unit" "BindsTo"
+      );
+      dependsOnTunnel =
+        service:
+        builtins.elem "${name}.service" (
+          lib.concatMap (key: listed (owner service) "Unit" key) [
+            "Requires"
+            "Wants"
+            "BindsTo"
+            "Requisite"
+            "Upholds"
+          ]
+          ++ listed (owner service) "Install" "WantedBy"
+        );
+    in
+    partOf != [ ]
+    && builtins.all (
+      service:
+      lib.hasSuffix ".service" service
+      && owner service != null
+      && builtins.elem service (listed u "Install" "WantedBy")
+      && !(dependsOnTunnel service)
+    ) partOf
+    && builtins.all (service: builtins.elem service partOf) required;
+  uncoupledTunnels =
+    units:
+    builtins.attrNames (lib.filterAttrs (name: u: !followsItsService units name u) (tunnelsOf units));
+  homeUnits = integrated.systemd.user.services;
+  withoutUnitKey =
+    key: u:
+    u
+    // {
+      Unit = removeAttrs u.Unit [ key ];
+    };
+  canaryExec = "/nix/store/canary-openssh/bin/ssh -N -R 127.0.0.1:9:127.0.0.1:9 spain";
   cleanOldHosts = builtins.all (
     name:
     let
@@ -211,6 +260,62 @@ assert builtins.all (name: integrated.systemd.user.services ? ${name}) [
   "figaro-approvals"
   "figaro-approvals-tunnel"
 ];
+assert tunnelsOf homeUnits != { };
+assert lib.assertMsg (
+  uncoupledTunnels homeUnits == [ ]
+) "tunnels that do not follow their service: ${toString (uncoupledTunnels homeUnits)}";
+assert lib.assertMsg (uncoupledTunnels hm.systemd.user.services == [ ])
+  "standalone home: tunnels that do not follow their service: ${toString (uncoupledTunnels hm.systemd.user.services)}";
+assert builtins.all (
+  name:
+  let
+    u = homeUnits.${name};
+  in
+  uncoupledTunnels (homeUnits // { ${name} = withoutUnitKey "PartOf" u; }) == [ name ]
+  &&
+    uncoupledTunnels (
+      homeUnits
+      // {
+        ${name} = u // {
+          Install.WantedBy = [ "default.target" ];
+        };
+      }
+    ) == [ name ]
+) (builtins.attrNames (tunnelsOf homeUnits));
+assert
+  uncoupledTunnels (
+    homeUnits
+    // {
+      figaro-canary-tunnel = {
+        Unit.After = [ "network-online.target" ];
+        Service.ExecStart = canaryExec;
+        Install.WantedBy = [ "default.target" ];
+      };
+      figaro-canary-forward = {
+        Service.ExecStart = canaryExec;
+        Install.WantedBy = [ "default.target" ];
+      };
+      figaro-canary-relay-tunnel = {
+        Service.ExecStart = "/nix/store/canary-autossh/bin/autossh";
+        Install.WantedBy = [ "default.target" ];
+      };
+    }
+  ) == [
+    "figaro-canary-forward"
+    "figaro-canary-relay-tunnel"
+    "figaro-canary-tunnel"
+  ];
+assert
+  uncoupledTunnels (
+    homeUnits
+    // {
+      figaro-approvals = homeUnits.figaro-approvals // {
+        Unit = homeUnits.figaro-approvals.Unit // {
+          Wants = [ "figaro-approvals-tunnel.service" ];
+        };
+      };
+    }
+  ) == [ "figaro-approvals-tunnel" ];
 assert !(integrated.systemd.user.services ? figaro-web-serve);
 assert !(hm.systemd.user.services ? figaro-web-serve);
 assert
