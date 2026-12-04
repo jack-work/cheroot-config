@@ -339,9 +339,9 @@ assert builtins.all (e: builtins.elem e ebacd.Service.Environment) [
 ];
 assert lib.hasSuffix "-90911b2" integrated.my.ebac.package.name;
 assert approvalsLocked.url == "ssh://git@spain/jack/figaro.git";
-assert approvalsLocked.rev == "d7be445a6f7eb2e3321281efc72f287658744784";
+assert approvalsLocked.rev == "83e490b29af9342187f1021490ed7c29c26e9a7c";
 assert approvalsLocked.ref == "refs/heads/lane/approvals-release" && approvalsLocked.allRefs;
-assert lib.versionAtLeast integrated.my.figaroApprovals.package.version "0.101.1";
+assert lib.versionAtLeast integrated.my.figaroApprovals.package.version "0.102.0";
 assert lib.hasPrefix
   "${integrated.my.figaroApprovals.package}/bin/figaro approvals serve --listen 127.0.0.1:7482 "
   (builtins.head approvals.Service.ExecStart);
