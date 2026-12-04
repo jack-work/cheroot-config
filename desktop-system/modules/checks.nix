@@ -97,7 +97,7 @@
         assert merlinSystem.networking.hostName == "merlin";
         assert !merlinSystem.services.figaro.enable;
         assert lib.versionAtLeast merlinSystem.home-manager.users.gluck.programs.figaro.package.version
-          "0.101.1";
+          "0.102.0";
         pkgs.runCommand "desktop-hosts-eval"
           {
             summary = builtins.toJSON {
