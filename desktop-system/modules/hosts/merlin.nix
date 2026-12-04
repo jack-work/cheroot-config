@@ -182,6 +182,10 @@ in
       boot.extraModprobeConfig = "options mt7921e disable_aspm=1";
       services.xserver.videoDrivers = [ "nvidia" ];
       hardware.graphics.enable32Bit = true;
+      hardware.bluetooth = {
+        enable = true;
+        powerOnBoot = true;
+      };
       hardware.nvidia = {
         modesetting.enable = true;
         open = true;

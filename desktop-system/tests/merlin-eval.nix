@@ -116,6 +116,10 @@ assert
     ? "nvidia/nvidia-application-profiles-rc.d/50-limit-free-buffer-pool-in-wayland-compositors.json";
 assert builtins.any (p: lib.getName p == "merlin-diag") system.environment.systemPackages;
 assert builtins.any (p: lib.getName p == "efibootmgr") system.environment.systemPackages;
+assert system.hardware.bluetooth.enable && system.hardware.bluetooth.powerOnBoot;
+assert installed.hardware.enableRedistributableFirmware;
+assert builtins.any (p: lib.getName p == "bluez") system.environment.systemPackages;
+assert system.systemd.services ? bluetooth;
 assert bootorder.serviceConfig.Type == "oneshot" && bootorder.wantedBy == [ "multi-user.target" ];
 assert bootorder.unitConfig.RequiresMountsFor == "/boot";
 assert bootorder.unitConfig.ConditionPathIsMountPoint == "/sys/firmware/efi/efivars";
