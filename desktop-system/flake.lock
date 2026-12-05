@@ -101,20 +101,22 @@
         "nvim-gluck": "nvim-gluck"
       },
       "locked": {
+        "allRefs": true,
         "dir": "charter",
-        "lastModified": 1796234248,
-        "narHash": "sha256-VJqzf3ar1PfaSsUHdDFP9YXyhpLHIBHMl3B60jXD5eU=",
-        "owner": "jack-work",
-        "repo": "cheroot-config",
-        "rev": "4948f6920aeac4e57d08e1e76fde26bc05b68253",
-        "type": "github"
+        "lastModified": 1796433412,
+        "narHash": "sha256-pe6qV6E9ZiAaGkt6KSBk4i2gU/ZgDeNJ0SYs1FS7xYE=",
+        "ref": "refs/heads/main",
+        "rev": "252eba64342800920c638d7a5b27a00f4753163f",
+        "revCount": 343,
+        "type": "git",
+        "url": "ssh://git@spain/jack/cheroot-config.git"
       },
       "original": {
+        "allRefs": true,
         "dir": "charter",
-        "owner": "jack-work",
-        "repo": "cheroot-config",
-        "rev": "4948f6920aeac4e57d08e1e76fde26bc05b68253",
-        "type": "github"
+        "rev": "252eba64342800920c638d7a5b27a00f4753163f",
+        "type": "git",
+        "url": "ssh://git@spain/jack/cheroot-config.git"
       }
     },
     "deploy-span-src": {
