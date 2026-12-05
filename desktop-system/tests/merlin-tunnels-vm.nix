@@ -37,52 +37,31 @@ let
     "figaro-forms-bridge"
     "figaro"
   ];
-in
-pkgs.testers.runNixOSTest {
-  name = "merlin-tunnels";
-
-  nodes.machine =
-    { config, ... }:
-    {
-      imports = [ homeManager.nixosModules.home-manager ];
-
-      users.users.gluck = {
-        isNormalUser = true;
-        uid = 1000;
-        linger = true;
-      };
-
-      systemd.tmpfiles.rules = [
-        "d /home/gluck/.config 0755 gluck users -"
-        "d /home/gluck/.config/figaro-approvals 0700 gluck users -"
-        "f /home/gluck/.config/figaro-approvals/edge-token 0600 gluck users - 0123456789abcdef0123456789abcdef"
-        "d /home/gluck/.config/figaro-forms-bridge 0700 gluck users -"
-        "f /home/gluck/.config/figaro-forms-bridge/edge-token 0600 gluck users - 0123456789abcdef0123456789abcdef"
-        "d /home/gluck/.local 0755 gluck users -"
-        "d /home/gluck/.local/state 0755 gluck users -"
-        "d /home/gluck/.local/state/figaro-approvals 0700 gluck users -"
-      ];
-
-      home-manager = {
-        useGlobalPkgs = true;
-        users.gluck =
-          { lib, ... }:
+  home =
+    build:
+    (homeManager.lib.homeManagerConfiguration {
+      pkgs = stubbed;
+      modules =
+        map (name: homeModules.${name}) [
+          "platform"
+          "figaro-approvals"
+          "figaro-door"
+          "figaro-forms-bridge"
+          "merlin-tunnels"
+        ]
+        ++ [
           {
-            _module.args.pkgs = lib.mkForce stubbed;
-            imports = map (name: homeModules.${name}) [
-              "platform"
-              "figaro-approvals"
-              "figaro-door"
-              "figaro-forms-bridge"
-              "merlin-tunnels"
-            ];
-            home.stateVersion = "26.11";
+            home = {
+              username = "gluck";
+              homeDirectory = "/home/gluck";
+              stateVersion = "26.11";
+            };
             my.figaroApprovals = {
-              package = figaroBuilds.first;
+              package = figaroBuilds.${build};
               spa = pkgs.emptyDirectory;
             };
             my.figaroFormsBridge = {
-              package = bridgeBuilds.first;
+              package = bridgeBuilds.${build};
               tunnel = "spain";
               driftCommand = "true";
             };
@@ -91,22 +70,47 @@ pkgs.testers.runNixOSTest {
               Service.ExecStart = lib.getExe (sleeper "figaro-daemon");
               Install.WantedBy = [ "default.target" ];
             };
-          };
-      };
+          }
+        ];
+    }).activationPackage;
+  homes = lib.genAttrs [
+    "first"
+    "second"
+  ] home;
+in
+pkgs.testers.runNixOSTest {
+  name = "merlin-tunnels";
 
-      specialisation.rebuilt.configuration = {
-        home-manager.users.gluck =
-          { lib, ... }:
-          {
-            my.figaroApprovals.package = lib.mkForce figaroBuilds.second;
-            my.figaroFormsBridge.package = lib.mkForce bridgeBuilds.second;
-          };
-      };
+  nodes.machine = {
+    users.users.gluck = {
+      isNormalUser = true;
+      uid = 1000;
+      linger = true;
     };
 
+    systemd.tmpfiles.rules = [
+      "d /home/gluck/.config 0755 gluck users -"
+      "d /home/gluck/.config/figaro-approvals 0700 gluck users -"
+      "f /home/gluck/.config/figaro-approvals/edge-token 0600 gluck users - 0123456789abcdef0123456789abcdef"
+      "d /home/gluck/.config/figaro-forms-bridge 0700 gluck users -"
+      "f /home/gluck/.config/figaro-forms-bridge/edge-token 0600 gluck users - 0123456789abcdef0123456789abcdef"
+      "d /home/gluck/.local 0755 gluck users -"
+      "d /home/gluck/.local/state 0755 gluck users -"
+      "d /home/gluck/.local/state/figaro-approvals 0700 gluck users -"
+      "d /home/gluck/.local/state/nix 0755 gluck users -"
+      "d /home/gluck/.local/state/nix/profiles 0755 gluck users -"
+    ];
+
+    system.extraDependencies = lib.attrValues homes;
+  };
+
   testScript = ''
+    import re
+
     tunnels = ${builtins.toJSON tunnels}
     services = ${builtins.toJSON services}
+    homes = ${builtins.toJSON homes}
+    profile = "/home/gluck/.local/state/nix/profiles/home-manager"
 
     def user(command):
         return machine.succeed(f"runuser -u gluck -- env XDG_RUNTIME_DIR=/run/user/1000 {command}")
@@ -127,8 +131,16 @@ pkgs.testers.runNixOSTest {
                 timeout=30,
             )
 
+    def switch(generation):
+        return user(
+            f"sh -c 'nix-env --profile {profile} --set {generation} && {generation}/activate --driver-version 1' 2>&1"
+        )
+
     machine.wait_for_unit("user@1000.service")
-    wait_all_active(services + tunnels)
+
+    with subtest("the first home-manager switch starts every service and tunnel"):
+        switch(homes["first"])
+        wait_all_active(services + tunnels)
 
     with subtest("stopping a service and starting it again brings its tunnel back"):
         user("systemctl --user stop figaro-approvals.service")
@@ -142,11 +154,11 @@ pkgs.testers.runNixOSTest {
         wait_all_active(["figaro", "figaro-door-tunnel"])
         assert entered("figaro-door-tunnel") != before
 
-    with subtest("a switch that changes two services leaves every tunnel running"):
+    with subtest("a home-manager switch that changes two services leaves every tunnel running"):
         before = {t: entered(t) for t in tunnels}
-        machine.succeed("/run/current-system/specialisation/rebuilt/bin/switch-to-configuration test")
-        machine.succeed("journalctl -u home-manager-gluck.service | grep 'Stopping units: .*figaro-approvals.service'")
-        machine.succeed("journalctl -u home-manager-gluck.service | grep 'Starting units: .*figaro-approvals.service'")
+        output = switch(homes["second"])
+        assert re.search(r"Stopping units: .*figaro-approvals\.service", output), output
+        assert re.search(r"Starting units: .*figaro-approvals\.service", output), output
         wait_all_active(services + tunnels)
         for tunnel in ["figaro-approvals-tunnel", "figaro-forms-bridge-tunnel"]:
             assert entered(tunnel) != before[tunnel], tunnel
@@ -156,5 +168,11 @@ pkgs.testers.runNixOSTest {
             user(f"systemctl --user stop {tunnel}.service")
             assert active(service), service
             user(f"systemctl --user start {tunnel}.service")
+
+    with subtest("home-manager switch --rollback returns to the first generation"):
+        user(f"nix-env --profile {profile} --rollback")
+        assert user(f"readlink -f {profile}").strip() == homes["first"]
+        user(f"{profile}/activate --driver-version 1")
+        wait_all_active(services + tunnels)
   '';
 }
