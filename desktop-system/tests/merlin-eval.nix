@@ -129,9 +129,71 @@ let
     && !(cfg.systemd.user.services ? figscope)
     && !(builtins.any (p: builtins.elem (lib.getName p) cliTools) cfg.home.packages)
   ) oldHosts;
+  niriText = cfg: cfg.xdg.configFile."niri/config.kdl".text;
+  niriRules =
+    text:
+    flake.inputs.charter.lib.niriWindowRules {
+      appId = "^keel-open$";
+      inherit text;
+    };
+  niriHomes = lib.filterAttrs (
+    _: h: h.config.xdg.configFile ? "niri/config.kdl"
+  ) flake.homeConfigurations;
+  niriRulesByHome = lib.mapAttrs (_: h: niriRules (niriText h.config)) niriHomes;
+  merlinNiriRules = [
+    niriRulesByHome."gluck@merlin"
+    (niriRules (niriText integrated))
+  ];
+  otherNiriRules = lib.attrValues (removeAttrs niriRulesByHome [ "gluck@merlin" ]);
+  keelOpenOutput = [ ''open-on-output "DP-5"'' ];
+  genericKeelOpenRule = ''
+    window-rule {
+        match app-id=r#"^keel-open$"#
+        open-focused false
+    }
+  '';
+  withoutGenericRule = text: builtins.replaceStrings [ genericKeelOpenRule ] [ "" ] text;
+  withOutputInGenericRule =
+    text:
+    builtins.replaceStrings
+      [ genericKeelOpenRule ]
+      [
+        ''
+          window-rule {
+              match app-id=r#"^keel-open$"#
+              open-focused false
+              open-on-output "DP-5"
+          }
+        ''
+      ]
+      text;
 in
 assert cleanOldHosts;
 assert installedFailures == [ ];
+assert
+  builtins.attrNames niriHomes == [
+    "cig@gluck"
+    "gluck@gluck"
+    "gluck@merlin"
+    "marlowe@cheroot"
+  ];
+assert niriText hm == niriText integrated;
+assert builtins.all (r: r.openFocused == [ "open-focused false" ]) (
+  merlinNiriRules ++ otherNiriRules
+);
+assert builtins.all (
+  r:
+  r.openOnOutput == keelOpenOutput
+  && r.anyOpenOnOutput == keelOpenOutput
+  && r.anyOpenFocused == [ "open-focused false" ]
+) merlinNiriRules;
+assert builtins.all (r: r.openOnOutput == [ ] && r.anyOpenOnOutput == [ ]) otherNiriRules;
+assert builtins.all (h: (niriRules (withoutGenericRule (niriText h.config))).openFocused == [ ]) (
+  lib.attrValues niriHomes
+);
+assert builtins.all (
+  h: (niriRules (withOutputInGenericRule (niriText h.config))).anyOpenOnOutput != [ ]
+) (lib.attrValues niriHomes);
 assert installed.boot.loader.systemd-boot.enable && !installed.boot.loader.efi.canTouchEfiVariables;
 assert installed.fileSystems."/home".neededForBoot;
 assert merlinFigaroLocked.url == "ssh://git@spain/jack/figaro.git";
