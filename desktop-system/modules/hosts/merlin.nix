@@ -45,6 +45,15 @@ let
         "merlin-tunnels"
         "figscope"
       ];
+      home.uid = 1000;
+      nix.package = pkgs.nix;
+      i18n.glibcLocales = pkgs.glibcLocales.override {
+        allLocales = false;
+        locales = [
+          "C.UTF-8/UTF-8"
+          "en_US.UTF-8/UTF-8"
+        ];
+      };
       my.kingdom.mode = "apply";
       my.hush.package = null;
       my.figaroFormsBridge = {
@@ -296,8 +305,5 @@ in
       services.gnome.gnome-keyring.enable = true;
       services.gnome.gcr-ssh-agent.enable = true;
       security.pam.services.greetd.enableGnomeKeyring = true;
-      home-manager.useUserPackages = lib.mkForce false;
-      home-manager.backupFileExtension = "from-gluck";
-      home-manager.users.gluck = merlinHome;
     };
 }

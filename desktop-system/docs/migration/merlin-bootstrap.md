@@ -13,11 +13,10 @@ copy a store.
   DHCP on r8169, Intel Wi-Fi blacklisted), `merlin-diag`, and the two
   screens, on top of `modules.nixos.workstation`.
 - `modules.nixos.workstation`: the uid 1000 account named by
-  `my.workstation.user`, integrated Home Manager, charter's `system-desktop`
-  (greetd, niri, PipeWire, fonts, tailscaled, browsers, 1Password).
-- `homeConfigurations."gluck@merlin"`: the same home for isolated evaluation.
-  Use the integrated Home Manager on the installed host, not a second
-  standalone activation.
+  `my.workstation.user` and charter's `system-desktop` (greetd, niri,
+  PipeWire, fonts, tailscaled, browsers, 1Password). It carries no home.
+- `homeConfigurations."gluck@merlin"`: Merlin's one home, switched as gluck
+  with `home-manager switch --flake .#gluck@merlin`, no sudo.
 - No `nixosConfigurations.merlin` is exported until the hardware and boot
   files are in the repo (below).
 

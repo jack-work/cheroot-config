@@ -28,7 +28,6 @@ in
     in
     {
       imports = [
-        inputs.home-manager.nixosModules.home-manager
         inputs.merlin-figaro.nixosModules.default
         nixosModules.system-base
         nixosModules.system-desktop
@@ -60,11 +59,6 @@ in
         systemd.services.systemd-hibernate.enable = false;
         systemd.services.systemd-hybrid-sleep.enable = false;
         systemd.services.systemd-suspend-then-hibernate.enable = false;
-        home-manager = {
-          useGlobalPkgs = true;
-          useUserPackages = true;
-          users.${user} = homeModules.workstation;
-        };
         system.stateVersion = lib.mkDefault "26.11";
       };
     };

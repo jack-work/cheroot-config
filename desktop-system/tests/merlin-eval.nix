@@ -13,18 +13,17 @@ let
       lib.splitString "\n" system.services.openssh.extraConfig
     );
   firewallRules = text: builtins.filter (lib.hasPrefix "iptables -") (lib.splitString "\n" text);
-  integrated = system.home-manager.users.gluck;
-  unit = integrated.systemd.user.services.figaro;
-  ebacd = integrated.systemd.user.services.ebacd;
-  approvals = integrated.systemd.user.services.figaro-approvals;
-  backup = integrated.systemd.user.services.home-backup;
-  prune = integrated.systemd.user.services.home-backup-prune;
-  figscope = integrated.systemd.user.services.figscope;
-  keelSync = integrated.systemd.user.services.keel-sync;
+  unit = hm.systemd.user.services.figaro;
+  ebacd = hm.systemd.user.services.ebacd;
+  approvals = hm.systemd.user.services.figaro-approvals;
+  backup = hm.systemd.user.services.home-backup;
+  prune = hm.systemd.user.services.home-backup-prune;
+  figscope = hm.systemd.user.services.figscope;
+  keelSync = hm.systemd.user.services.keel-sync;
   keelSyncPath = lib.findFirst (lib.hasPrefix "export PATH=") "" (
     lib.splitString "\n" (builtins.readFile (lib.head (lib.toList keelSync.Service.ExecStart)))
   );
-  figscopePackage = integrated.my.figscope.package;
+  figscopePackage = hm.my.figscope.package;
   figscopeLocked = (builtins.fromJSON (builtins.readFile ../flake.lock)).nodes.figscope.locked;
   merlinFigaroLocked =
     (builtins.fromJSON (builtins.readFile ../flake.lock)).nodes.merlin-figaro.locked;
@@ -32,7 +31,7 @@ let
     (builtins.fromJSON (builtins.readFile ../flake.lock)).nodes.figaro-approvals.locked;
   resticCommand = builtins.fromTOML (
     builtins.unsafeDiscardStringContext (
-      builtins.readFile integrated.xdg.configFile."hush/commands/restic-gluck/command.toml".source
+      builtins.readFile hm.xdg.configFile."hush/commands/restic-gluck/command.toml".source
     )
   );
   daemonPath = lib.findFirst (lib.hasPrefix "PATH=") null (
@@ -107,7 +106,7 @@ let
   uncoupledTunnels =
     units:
     builtins.attrNames (lib.filterAttrs (name: u: !followsItsService units name u) (tunnelsOf units));
-  homeUnits = integrated.systemd.user.services;
+  homeUnits = hm.systemd.user.services;
   withoutUnitKey =
     key: u:
     u
@@ -142,7 +141,6 @@ let
   niriRulesByHome = lib.mapAttrs (_: h: niriRules (niriText h.config)) niriHomes;
   merlinNiriRules = [
     niriRulesByHome."gluck@merlin"
-    (niriRules (niriText integrated))
   ];
   otherNiriRules = lib.attrValues (removeAttrs niriRulesByHome [ "gluck@merlin" ]);
   keelOpenOutput = [ ''open-on-output "DP-5"'' ];
@@ -177,7 +175,6 @@ assert
     "gluck@merlin"
     "marlowe@cheroot"
   ];
-assert niriText hm == niriText integrated;
 assert builtins.all (r: r.openFocused == [ "open-focused false" ]) (
   merlinNiriRules ++ otherNiriRules
 );
@@ -201,10 +198,8 @@ assert merlinFigaroLocked.ref == "refs/heads/release" && merlinFigaroLocked.allR
 assert merlinFigaroLocked.rev == "cf7d9a9f1e5ada6a33b65d12448060ba05280d94";
 assert merlinFigaroLocked.narHash == "sha256-FlhTDLqzZRcXUQC0Ghgo3/KVOqYYNb5bZPYAmEDVd7A=";
 assert hm.home.username == "gluck" && hm.home.homeDirectory == "/home/gluck";
-assert integrated.home.username == "gluck" && integrated.home.homeDirectory == "/home/gluck";
 assert lib.versionAtLeast hm.programs.figaro.package.version "0.102.0";
-assert !hm.programs.figaro.restartOnSwitch && !integrated.programs.figaro.restartOnSwitch;
-assert integrated.programs.figaro.package.outPath == hm.programs.figaro.package.outPath;
+assert !hm.programs.figaro.restartOnSwitch;
 assert !system.services.figaro.enable;
 assert !(system.systemd.services ? figaro);
 assert system.networking.hostName == "merlin";
@@ -232,20 +227,13 @@ assert installed.programs._1password.enable && installed.programs._1password-gui
 assert builtins.elem "gluck" installed.programs._1password-gui.polkitPolicyOwners;
 assert installed.nixpkgs.config.allowUnfree;
 assert installed.security.wrappers ? op;
-assert lib.all
-  (
-    h:
-    let
-      u = h.systemd.user.services."1password";
-    in
-    u.Unit.PartOf == [ "graphical-session.target" ]
-    && u.Install.WantedBy == [ "graphical-session.target" ]
-    && lib.toList u.Service.ExecStart == [ "/run/current-system/sw/bin/1password --silent" ]
-  )
-  [
-    hm
-    integrated
-  ];
+assert
+  let
+    u = hm.systemd.user.services."1password";
+  in
+  u.Unit.PartOf == [ "graphical-session.target" ]
+  && u.Install.WantedBy == [ "graphical-session.target" ]
+  && lib.toList u.Service.ExecStart == [ "/run/current-system/sw/bin/1password --silent" ];
 assert hm.home.activation ? dropOptOnePasswordAutostart;
 assert builtins.elem installed.programs._1password-gui.package installed.environment.systemPackages;
 assert !(lib.any (lib.hasInfix "/opt/") (lib.toList hm.systemd.user.services."1password".Service.ExecStart));
@@ -277,34 +265,24 @@ assert lib.hasInfix ''
 '' installed.services.udev.extraRules;
 assert !(builtins.elem "networkmanager" system.users.users.gluck.extraGroups);
 assert !system.systemd.services.systemd-hibernate.enable;
-assert !(integrated.systemd.user.services ? figaro-commander);
-assert builtins.all (name: !(integrated.home.sessionVariables ? ${name})) [
+assert !(hm.systemd.user.services ? figaro-commander);
+assert builtins.all (name: !(hm.home.sessionVariables ? ${name})) [
   "FIGARO_STATE_DIR"
   "FIGARO_CONFIG_DIR"
   "FIGARO_CACHE_DIR"
   "FIGARO_RUNTIME_DIR"
 ];
-assert integrated.home.sessionVariables.FIGARO_NO_SELF_SPAWN == "1";
-assert unit.Service.ExecStart == [ "${integrated.programs.figaro.package}/bin/figaro --angelus" ];
+assert hm.home.sessionVariables.FIGARO_NO_SELF_SPAWN == "1";
+assert unit.Service.ExecStart == [ "${hm.programs.figaro.package}/bin/figaro --angelus" ];
 assert unit.Unit.X-SwitchMethod == "keep-old";
-assert integrated.systemd.user.sockets ? figaro;
+assert hm.systemd.user.sockets ? figaro;
 assert builtins.any (lib.hasInfix "SSH_AUTH_SOCK=%t/gcr/ssh") unit.Service.Environment;
 assert builtins.any (
   e: lib.hasInfix "PATH=%h/.local/state/hush/bin:" e && lib.hasInfix ":/run/current-system/sw/bin" e
 ) unit.Service.Environment;
-assert builtins.all (
-  name: builtins.any (p: lib.getName p == name) (hm.home.packages ++ integrated.home.packages)
-) cliTools;
-assert builtins.all
-  (
-    homePackages:
-    builtins.any (p: lib.getName p == "bind" && p.outputName == "dnsutils") homePackages
-    && builtins.any (p: lib.getName p == "libnotify") homePackages
-  )
-  [
-    hm.home.packages
-    integrated.home.packages
-  ];
+assert builtins.all (name: builtins.any (p: lib.getName p == name) hm.home.packages) cliTools;
+assert builtins.any (p: lib.getName p == "bind" && p.outputName == "dnsutils") hm.home.packages;
+assert builtins.any (p: lib.getName p == "libnotify") hm.home.packages;
 assert lib.hasInfix "-gawk-" keelSyncPath;
 assert
   (builtins.fromJSON (builtins.readFile ../flake.lock)).nodes.gws.locked.rev
@@ -323,17 +301,20 @@ assert figscope.Service.Environment == [ "STATE_DIRECTORY=%h/.local/state/figsco
 assert figscope.Service.Restart == "on-failure" && figscope.Service.RestartSec == 5;
 assert figscope.Service.MemoryMax == "512M" && figscope.Service.Nice == 5;
 assert figscope.Install.WantedBy == [ "default.target" ];
-assert hm.systemd.user.services.figscope.Service.ExecStart == figscope.Service.ExecStart;
-assert
-  !(builtins.any (p: lib.getName p == "figscope") (hm.home.packages ++ integrated.home.packages));
-assert builtins.elem integrated.programs.figaro.package integrated.home.packages;
+assert !(builtins.any (p: lib.getName p == "figscope") hm.home.packages);
+assert builtins.elem hm.programs.figaro.package hm.home.packages;
 assert system.programs.nix-ld.enable && system.services.envfs.enable;
 assert
   system.services.gnome.gcr-ssh-agent.enable
   && system.security.pam.services.greetd.enableGnomeKeyring;
-assert !system.home-manager.useUserPackages;
-assert system.home-manager.backupFileExtension == "from-gluck";
-assert builtins.all (name: integrated.systemd.user.services ? ${name}) [
+assert !(system ? home-manager) && !(installed ? home-manager);
+assert !(installed.systemd.services ? home-manager-gluck);
+assert !hm.submoduleSupport.enable;
+assert builtins.any (p: lib.getName p == "home-manager") hm.home.packages;
+assert hm.home.uid == installed.users.users.gluck.uid;
+assert hm.nix.package.outPath == installed.nix.package.outPath;
+assert hm.i18n.glibcLocales.outPath == installed.i18n.glibcLocales.outPath;
+assert builtins.all (name: hm.systemd.user.services ? ${name}) [
   "figaro-door-tunnel"
   "figaro-forms-bridge"
   "figaro-forms-bridge-tunnel"
@@ -347,8 +328,6 @@ assert tunnelsOf homeUnits != { };
 assert lib.assertMsg (
   uncoupledTunnels homeUnits == [ ]
 ) "tunnels that do not follow their service: ${toString (uncoupledTunnels homeUnits)}";
-assert lib.assertMsg (uncoupledTunnels hm.systemd.user.services == [ ])
-  "standalone home: tunnels that do not follow their service: ${toString (uncoupledTunnels hm.systemd.user.services)}";
 assert builtins.all (
   name:
   let
@@ -399,7 +378,6 @@ assert
       };
     }
   ) == [ "figaro-approvals-tunnel" ];
-assert !(integrated.systemd.user.services ? figaro-web-serve);
 assert !(hm.systemd.user.services ? figaro-web-serve);
 assert
   flake.homeConfigurations."gluck@gluck".config.systemd.user.services.figaro-web-serve.Service.ExecStart
@@ -413,31 +391,30 @@ assert webServe.serviceConfig.ExecStartPre == "${tailscale} wait --timeout=60s";
 assert webServe.serviceConfig.TimeoutStartSec == "90s";
 assert webServe.requires == [ "tailscaled.service" ] && webServe.after == [ "tailscaled.service" ];
 assert webServe.wantedBy == [ "multi-user.target" ];
-assert ebacd.Service.ExecStart == [ "${integrated.my.ebac.package}/bin/ebac daemon" ];
+assert ebacd.Service.ExecStart == [ "${hm.my.ebac.package}/bin/ebac daemon" ];
 assert ebacd.Service.Restart == "always";
 assert daemonPath != null && builtins.elem daemonPath ebacd.Service.Environment;
 assert builtins.all (e: builtins.elem e ebacd.Service.Environment) [
   "SSH_AUTH_SOCK=%t/gcr/ssh"
   "FIGARO_NO_SELF_SPAWN=1"
 ];
-assert lib.hasSuffix "-90911b2" integrated.my.ebac.package.name;
+assert lib.hasSuffix "-90911b2" hm.my.ebac.package.name;
 assert approvalsLocked.url == "ssh://git@spain/jack/figaro.git";
 assert approvalsLocked.rev == "d7be445a6f7eb2e3321281efc72f287658744784";
 assert approvalsLocked.ref == "refs/heads/lane/approvals-release" && approvalsLocked.allRefs;
-assert lib.versionAtLeast integrated.my.figaroApprovals.package.version "0.101.1";
+assert lib.versionAtLeast hm.my.figaroApprovals.package.version "0.101.1";
 assert lib.hasPrefix
-  "${integrated.my.figaroApprovals.package}/bin/figaro approvals serve --listen 127.0.0.1:7482 "
+  "${hm.my.figaroApprovals.package}/bin/figaro approvals serve --listen 127.0.0.1:7482 "
   (builtins.head approvals.Service.ExecStart);
 assert lib.hasInfix "--forms @96447061 " (builtins.head approvals.Service.ExecStart);
 assert lib.hasSuffix "--spa-dir ${flake.inputs.placet}" (builtins.head approvals.Service.ExecStart);
 assert approvals.Service.LoadCredential == "edge:%h/.config/figaro-approvals/edge-token";
 assert lib.hasSuffix "-R 127.0.0.1:7482:127.0.0.1:7482 spain" (
-  builtins.head integrated.systemd.user.services.figaro-approvals-tunnel.Service.ExecStart
+  builtins.head hm.systemd.user.services.figaro-approvals-tunnel.Service.ExecStart
 );
 assert builtins.all (
-  name:
-  !(lib.hasInfix "/usr/bin/" (toString integrated.systemd.user.services.${name}.Service.ExecStart))
-) (builtins.attrNames integrated.systemd.user.services);
+  name: !(lib.hasInfix "/usr/bin/" (toString hm.systemd.user.services.${name}.Service.ExecStart))
+) (builtins.attrNames hm.systemd.user.services);
 assert
   system.services.openssh.enable
   && !system.services.openssh.openFirewall
@@ -498,9 +475,9 @@ assert lib.hasInfix "-i /home/gluck/.ssh/fleet_ed25519 -o IdentitiesOnly=yes -o 
 assert lib.hasInfix
   " forget --host merlin --tag home --retry-lock 30m --keep-daily 7 --keep-weekly 4 --prune"
   (builtins.head prune.Service.ExecStart);
-assert integrated.systemd.user.timers.home-backup.Timer.OnCalendar == "*-*-* 02:30";
-assert integrated.systemd.user.timers.home-backup.Timer.Persistent;
-assert integrated.systemd.user.timers.home-backup-prune.Timer.OnCalendar == "Sun 04:00";
+assert hm.systemd.user.timers.home-backup.Timer.OnCalendar == "*-*-* 02:30";
+assert hm.systemd.user.timers.home-backup.Timer.Persistent;
+assert hm.systemd.user.timers.home-backup-prune.Timer.OnCalendar == "Sun 04:00";
 assert backup.Unit.OnFailure == [ "home-backup-failed@%n.service" ];
 assert system.virtualisation.docker.enable && !system.virtualisation.docker.enableOnBoot;
 assert system.virtualisation.podman.enable && !system.virtualisation.podman.dockerCompat;

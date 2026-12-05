@@ -96,8 +96,10 @@
         assert !(builtins.elem "captains-log" cherootPkgNames);
         assert merlinSystem.networking.hostName == "merlin";
         assert !merlinSystem.services.figaro.enable;
-        assert lib.versionAtLeast merlinSystem.home-manager.users.gluck.programs.figaro.package.version
-          "0.102.0";
+        assert lib.versionAtLeast merlinCfg.programs.figaro.package.version "0.102.0";
+        assert !(merlinSystem ? home-manager);
+        assert !(merlinSystem.systemd.services ? home-manager-gluck);
+        assert builtins.elem "home-manager" (map lib.getName merlinCfg.home.packages);
         pkgs.runCommand "desktop-hosts-eval"
           {
             summary = builtins.toJSON {
@@ -124,9 +126,7 @@
           "kingdom apply mode belongs to gluck@merlin alone, found: ${toString applyHosts}";
         assert lib.assertMsg (roleFiles gluckCfg == [ ])
           "gluck@gluck renders role files: ${toString (roleFiles gluckCfg)}";
-        assert lib.assertMsg (
-          roleFiles merlinCfg != [ ] && roleFiles merlinSystem.home-manager.users.gluck != [ ]
-        ) "Merlin renders no role files";
+        assert lib.assertMsg (roleFiles merlinCfg != [ ]) "Merlin renders no role files";
         assert lib.assertMsg (
           outfitSources merlinCfg == outfitSources gluckAsApplyHost
           && manifest merlinCfg == manifest gluckAsApplyHost
