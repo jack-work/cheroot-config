@@ -19,6 +19,14 @@ ALLOWED = [
 ]
 
 
+class KeepRedirects(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+OPENER = urllib.request.build_opener(KeepRedirects)
+
+
 def token():
     out = subprocess.run(TOKEN_COMMAND, capture_output=True, text=True,
                          timeout=20)
@@ -58,7 +66,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 "Authorization": "Bearer " + token(),
                 "User-Agent": "ebac-keel-door/1",
             })
-            with urllib.request.urlopen(req, timeout=UPSTREAM_TIMEOUT) as r:
+            with OPENER.open(req, timeout=UPSTREAM_TIMEOUT) as r:
                 code = r.status
                 ctype = r.headers.get("Content-Type", "application/json")
                 body = r.read()

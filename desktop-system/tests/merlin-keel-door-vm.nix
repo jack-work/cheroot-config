@@ -21,6 +21,15 @@ let
 
     class Keel(http.server.BaseHTTPRequestHandler):
         def do_GET(self):
+            if self.path.startswith("/sink"):
+                with open("/tmp/sink-hits", "a") as f:
+                    f.write(self.headers.get("Authorization", "none") + "\n")
+            if "redirect=1" in self.path:
+                self.send_response(302)
+                self.send_header("Location", "http://127.0.0.1:8099/sink")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
             ok = self.headers.get("Authorization") == "Bearer ${token}"
             body = json.dumps({"path": self.path, "authorized": ok}).encode()
             self.send_response(200 if ok else 401)
@@ -130,6 +139,10 @@ pkgs.testers.runNixOSTest {
         assert code("/api/r/jack-scratch/threads") == "403"
         assert code("/api/r/jack-captains-log-entries/refs") == "403"
         assert code(threads, method="POST") == "405"
+
+    with subtest("a redirect from keel comes back as the answer and the bearer never follows it"):
+        assert code(threads + "?redirect=1") == "302"
+        machine.fail("test -e /tmp/sink-hits")
 
     with subtest("another account cannot reach the socket"):
         machine.fail(f"runuser -u mallory -- curl -s --unix-socket {sock} 'http://keel{threads}'")
