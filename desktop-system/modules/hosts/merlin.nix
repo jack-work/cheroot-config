@@ -24,6 +24,7 @@ let
         "audio"
         "zig"
         "ebac"
+        "keel-door"
         "keel-sync"
         "keel"
         "captains-log"
@@ -84,6 +85,14 @@ let
           FIGARO_NO_SELF_SPAWN = "1";
         };
       };
+      my.keelDoor = {
+        repos = [
+          "jack-cs7641-notes"
+          "jack-scratch"
+          "jack-captains-log-entries"
+        ];
+        environment.PATH = fleetPath;
+      };
       systemd.user.services."1password" = {
         Unit = {
           Description = "1Password in the tray";
@@ -129,6 +138,7 @@ let
   figaroWebServe = config.flake.modules.nixos.figaro-web-serve;
   merlinBootorder = config.flake.modules.nixos.merlin-bootorder;
   merlinKvm = config.flake.modules.nixos.merlin-kvm;
+  keelDoor = config.flake.modules.nixos.keel-door;
   workstationHome = config.flake.modules.homeManager.workstation;
 in
 {
@@ -167,9 +177,11 @@ in
         figaroWebServe
         merlinBootorder
         merlinKvm
+        keelDoor
       ];
       my.workstation.user = "gluck";
       my.figaroWebServe.user = config.my.workstation.user;
+      my.keelDoor.user = config.my.workstation.user;
       my.merlinSsh = {
         listenAddress = "100.92.208.109";
         builder = {

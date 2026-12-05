@@ -15,6 +15,7 @@ let
   firewallRules = text: builtins.filter (lib.hasPrefix "iptables -") (lib.splitString "\n" text);
   unit = hm.systemd.user.services.figaro;
   ebacd = hm.systemd.user.services.ebacd;
+  keelDoor = hm.systemd.user.services.keel-door;
   approvals = hm.systemd.user.services.figaro-approvals;
   backup = hm.systemd.user.services.home-backup;
   prune = hm.systemd.user.services.home-backup-prune;
@@ -324,6 +325,20 @@ assert builtins.all (name: hm.systemd.user.services ? ${name}) [
   "figaro-approvals"
   "figaro-approvals-tunnel"
 ];
+assert
+  keelDoor.Service.Environment == [
+    "KEEL_DOOR_SOCKET=/run/kweb-ebac/threads.sock"
+    "KEEL_DOOR_BASE=https://keel.kelliher.info"
+    "\"KEEL_DOOR_TOKEN_COMMAND=%h/go/bin/hush oauth get ebac\""
+    "KEEL_DOOR_REPOS=jack-cs7641-notes,jack-scratch,jack-captains-log-entries"
+    daemonPath
+  ];
+assert keelDoor.Service.ExecStart == [ "${hm.my.keelDoor.package}/bin/keel-door" ];
+assert keelDoor.Service.UMask == "0077" && keelDoor.Service.NoNewPrivileges;
+assert keelDoor.Install.WantedBy == [ "default.target" ];
+assert dirOf hm.my.keelDoor.socket == installed.my.keelDoor.directory;
+assert builtins.elem "d /run/kweb-ebac 0700 gluck gluck -" installed.systemd.tmpfiles.rules;
+assert !(builtins.any (lib.hasPrefix "EBAC_KEEL_SOCKET=") ebacd.Service.Environment);
 assert tunnelsOf homeUnits != { };
 assert lib.assertMsg (
   uncoupledTunnels homeUnits == [ ]
