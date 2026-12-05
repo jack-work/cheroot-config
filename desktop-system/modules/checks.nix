@@ -121,6 +121,13 @@
         homeModules = config.flake.modules.homeManager;
       };
 
+      checks.merlin-keel-door-vm = import ../tests/merlin-keel-door-vm.nix {
+        inherit pkgs;
+        homeManager = inputs.home-manager;
+        homeModules = config.flake.modules.homeManager;
+        nixosModules = config.flake.modules.nixos;
+      };
+
       checks.kingdom-one-apply-host =
         assert lib.assertMsg (applyHosts == [ "gluck@merlin" ])
           "kingdom apply mode belongs to gluck@merlin alone, found: ${toString applyHosts}";
