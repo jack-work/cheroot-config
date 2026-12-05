@@ -107,6 +107,11 @@ let
             mode "2560x1440@59.951"
             position x=0 y=1440
         }
+
+        window-rule {
+            match app-id=r#"^keel-open$"#
+            open-on-output "DP-5"
+        }
       '';
     };
 
