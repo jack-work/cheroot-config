@@ -156,6 +156,38 @@
         assert !(builtins.elem "ayugram-desktop" (names nixHome));
         pkgs.runCommand "charter-ayugram" { } "touch $out";
 
+      checks.charter-keel-open =
+        let
+          rulesOf =
+            home:
+            config.flake.lib.niriWindowRules {
+              appId = "^keel-open$";
+              text = home.xdg.configFile."niri/config.kdl".text;
+            };
+          canary =
+            home:
+            config.flake.lib.niriWindowRules {
+              appId = "^keel-open$";
+              text =
+                builtins.replaceStrings [ "open-focused false" ] [ "open-focused false\nopen-on-output \"DP-5\"" ]
+                  home.xdg.configFile."niri/config.kdl".text;
+            };
+        in
+        assert builtins.all (home: (rulesOf home).openFocused == [ "open-focused false" ]) [
+          nixHome
+          archHome
+        ];
+        assert builtins.all (home: (rulesOf home).openOnOutput == [ ]) [
+          nixHome
+          archHome
+        ];
+        assert builtins.all (home: (rulesOf home).anyOpenOnOutput == [ ]) [
+          nixHome
+          archHome
+        ];
+        assert (canary nixHome).openOnOutput == [ ''open-on-output "DP-5"'' ];
+        pkgs.runCommand "charter-keel-open" { } "touch $out";
+
       checks.charter-nixos-desktop =
         assert lib.assertMsg (
           archLeaks nixHome == [ ]
