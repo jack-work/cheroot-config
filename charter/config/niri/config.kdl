@@ -137,6 +137,7 @@ window-rule {
 window-rule {
     match app-id=r#"^keel-open$"#
     open-focused false
+    open-on-output "DP-5"
 }
 
 // Corner radius for all windows
