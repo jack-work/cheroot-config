@@ -42,7 +42,7 @@ touch "$repo/cyc/a1" "$repo/cyc/a2"
 base_path=$work/fake:$gen/home-path/bin:/usr/local/bin:/usr/bin:/bin:$HOME/.nix-profile/bin
 start() {
     T new-session -d -x 200 -y 50 -s "$1" -c "$repo" \
-        "env -u SSH_CONNECTION -u FIGARO_NO_BIND -u FIGARO_ARIA -u WAYLAND_DISPLAY ${3-} HOME=$home STARSHIP_CONFIG=$home/.config/starship.toml PATH=$base_path NIRI_SOCKET=$work/niri.sock TERM=tmux-256color ${2:-/usr/bin/bash -i}"
+        "env -u SSH_CONNECTION -u FIGARO_NO_BIND -u FIGARO_ARIA -u WAYLAND_DISPLAY ${3-} HOME=$home PATH=$base_path NIRI_SOCKET=$work/niri.sock TERM=tmux-256color ${2:-/usr/bin/bash -i}"
 }
 
 pass=0
