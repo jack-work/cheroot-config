@@ -107,18 +107,18 @@
       "locked": {
         "allRefs": true,
         "dir": "charter",
-        "lastModified": 1796545610,
-        "narHash": "sha256-1+8T6L/g+H7nOvN0k4MPzTRXbiXKqrbAgR1zgofPvco=",
+        "lastModified": 1796547595,
+        "narHash": "sha256-QTg482sfL8MNR291pdYWNx1RPUornspRqjcIUYN5vwQ=",
         "ref": "refs/heads/main",
-        "rev": "637950dca8033d26c2b5eab7807ef8f380aebc5d",
-        "revCount": 366,
+        "rev": "e4310627bb8ffbaf00b906a12a1c1f95aae11900",
+        "revCount": 370,
         "type": "git",
         "url": "ssh://git@spain/jack/cheroot-config.git"
       },
       "original": {
         "allRefs": true,
         "dir": "charter",
-        "rev": "637950dca8033d26c2b5eab7807ef8f380aebc5d",
+        "rev": "e4310627bb8ffbaf00b906a12a1c1f95aae11900",
         "type": "git",
         "url": "ssh://git@spain/jack/cheroot-config.git"
       }

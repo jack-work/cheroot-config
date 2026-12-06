@@ -249,6 +249,32 @@ assert
   && lib.hasInfix ''eval "$(direnv hook bash)"'' bashInit
   && !lib.hasInfix "/bin/starship init" bashInit
   && !lib.hasInfix "/bin/direnv hook" bashInit;
+assert
+  let
+    pkgs = flake.inputs.nixpkgs.legacyPackages.x86_64-linux;
+    installedPackages = map (p: p.outPath) hm.home.packages;
+    wrapped = name: (flake.inputs.charter.lib.wrapApp name pkgs).outPath;
+  in
+  builtins.all (p: builtins.elem p installedPackages) [
+    (wrapped "alacritty")
+    (wrapped "rofi")
+    (wrapped "mako")
+    flake.inputs.charter.packages.x86_64-linux.mako-term.outPath
+  ]
+  && !builtins.any (p: builtins.elem p.outPath installedPackages) [
+    pkgs.alacritty
+    pkgs.rofi
+    pkgs.mako
+  ]
+  && !(hm.xdg.configFile ? "alacritty/alacritty.toml")
+  && !(hm.xdg.configFile ? "rofi/config.rasi")
+  && !(hm.xdg.configFile ? "rofi/kanagawa.rasi")
+  && !(hm.xdg.configFile ? "mako/config")
+  && hm.home.file.".config/mako/mako-term.sh".executable
+  && !(hm.systemd.user.services ? mako)
+  && lib.hasInfix "spawn-at-startup \"mako\"" hm.xdg.configFile."niri/config.kdl".text
+  && lib.hasInfix "spawn \"rofi\"" hm.xdg.configFile."niri/config.kdl".text
+  && lib.hasInfix "spawn \"alacritty\"" hm.xdg.configFile."niri/config.kdl".text;
 assert lib.versionAtLeast hm.programs.figaro.package.version "0.102.2";
 assert !hm.programs.figaro.restartOnSwitch;
 assert !system.services.figaro.enable;
