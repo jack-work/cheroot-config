@@ -11,9 +11,14 @@
   };
 
   config = {
-    flake.lib.wrapApp =
-      name: pkgs:
-      (inputs.wrappers.lib.evalModule config.flake.wrapperModules.${name}).config.wrap { inherit pkgs; };
+    flake.lib.wrapAppWith =
+      name: pkgs: overrides:
+      (inputs.wrappers.lib.evalModule config.flake.wrapperModules.${name}).config.wrap {
+        imports = [ overrides ];
+        inherit pkgs;
+      };
+
+    flake.lib.wrapApp = name: pkgs: config.flake.lib.wrapAppWith name pkgs { };
 
     perSystem =
       { pkgs, ... }:
