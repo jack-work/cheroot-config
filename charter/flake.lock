@@ -141,7 +141,9 @@
         ],
         "plugins-tree-bear": "plugins-tree-bear",
         "plugins-vimaro": "plugins-vimaro",
-        "wrappers": "wrappers"
+        "wrappers": [
+          "wrappers"
+        ]
       },
       "locked": {
         "lastModified": 1796234170,
@@ -199,13 +201,13 @@
         "hush": "hush",
         "import-tree": "import-tree",
         "nixpkgs": "nixpkgs",
-        "nvim-gluck": "nvim-gluck"
+        "nvim-gluck": "nvim-gluck",
+        "wrappers": "wrappers"
       }
     },
     "wrappers": {
       "inputs": {
         "nixpkgs": [
-          "nvim-gluck",
           "nixpkgs"
         ]
       },
@@ -220,6 +222,7 @@
       "original": {
         "owner": "nix-community",
         "repo": "nix-wrapper-modules",
+        "rev": "435c4e34a9408a7d07dc9704f92ebea82b17862f",
         "type": "github"
       }
     }

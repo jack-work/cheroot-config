@@ -26,9 +26,15 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    wrappers = {
+      url = "github:nix-community/nix-wrapper-modules/435c4e34a9408a7d07dc9704f92ebea82b17862f";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     nvim-gluck = {
       url = "github:jack-work/nvim-gluck/6c44f0fc32deea9d783042ce679475aabd280537";
       inputs.nixpkgs.follows = "nixpkgs";
+      inputs.wrappers.follows = "wrappers";
     };
 
     figaro-forms = {
