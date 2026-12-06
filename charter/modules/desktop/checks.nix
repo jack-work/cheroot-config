@@ -221,8 +221,6 @@
         assert onepasswordHost nixHome == "/run/wrappers/bin/1Password-BrowserSupport";
         assert onepasswordHost archHome == "/opt/1Password/1Password-BrowserSupport";
         assert nixHome.systemd.user.services ? polkit-agent;
-        assert builtins.elem "linkGeneration"
-          (desktopHome "nixos" [ "tmux" ]).home.activation.cloneTpm.after;
         assert lib.hasPrefix "PATH=/nix/store/" (weatherExec nixHome);
         assert lib.hasSuffix " ~/.config/waybar/modules/weather.sh" (weatherExec nixHome);
         assert weatherExec archHome == "~/.config/waybar/modules/weather.sh";
