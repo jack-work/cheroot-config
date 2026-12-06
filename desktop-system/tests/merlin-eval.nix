@@ -413,7 +413,7 @@ assert builtins.all (e: builtins.elem e ebacd.Service.Environment) [
   "SSH_AUTH_SOCK=%t/gcr/ssh"
   "FIGARO_NO_SELF_SPAWN=1"
 ];
-assert lib.hasSuffix "-90911b2" hm.my.ebac.package.name;
+assert lib.hasSuffix "-273ed3b" hm.my.ebac.package.name;
 assert approvalsLocked.url == "ssh://git@spain/jack/figaro.git";
 assert approvalsLocked.rev == "d7be445a6f7eb2e3321281efc72f287658744784";
 assert approvalsLocked.ref == "refs/heads/lane/approvals-release" && approvalsLocked.allRefs;
