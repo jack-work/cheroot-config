@@ -211,6 +211,45 @@ assert
   && !(hm.xdg.configFile ? "tmux/tmux.conf")
   && !(hm.home.activation ? cloneTpm);
 assert lib.versionAtLeast hm.programs.figaro.package.version "0.102.3";
+assert
+  let
+    pkgs = flake.inputs.nixpkgs.legacyPackages.x86_64-linux;
+    installedPackages = map (p: p.outPath) hm.home.packages;
+    bashInit = hm.programs.bash.initExtra;
+    gitWithIdentity = flake.inputs.charter.lib.wrapAppWith "git" pkgs {
+      settings = {
+        user = {
+          name = "gluck";
+          email = "gluck@kelliher.info";
+        };
+        init.defaultBranch = "master";
+      };
+    };
+  in
+  builtins.all (p: builtins.elem p.outPath installedPackages) [
+    (flake.inputs.charter.lib.wrapApp "starship" pkgs)
+    (flake.inputs.charter.lib.wrapApp "direnv" pkgs)
+    gitWithIdentity
+    pkgs.delta
+  ]
+  && hm.my.git.package.outPath == gitWithIdentity.outPath
+  && !builtins.any (p: builtins.elem p.outPath installedPackages) [
+    pkgs.starship
+    pkgs.git
+    pkgs.direnv
+  ]
+  && !hm.programs.starship.enable
+  && !hm.programs.git.enable
+  && !hm.programs.delta.enable
+  && !hm.programs.direnv.enable
+  && !(hm.xdg.configFile ? "starship.toml")
+  && !(hm.xdg.configFile ? "git/config")
+  && !(hm.xdg.configFile ? "direnv/lib/hm-nix-direnv.sh")
+  && lib.hasInfix ''eval "$(starship init bash --print-full-init)"'' bashInit
+  && lib.hasInfix ''eval "$(direnv hook bash)"'' bashInit
+  && !lib.hasInfix "/bin/starship init" bashInit
+  && !lib.hasInfix "/bin/direnv hook" bashInit;
+assert lib.versionAtLeast hm.programs.figaro.package.version "0.102.2";
 assert !hm.programs.figaro.restartOnSwitch;
 assert !system.services.figaro.enable;
 assert !(system.systemd.services ? figaro);
