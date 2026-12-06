@@ -21,6 +21,7 @@ in
             map (n: flake.modules.homeManager.${n}) [
               "base"
               "platform"
+              "tmux"
               "mako"
             ]
             ++ [
@@ -92,6 +93,9 @@ in
           [ "nixos" ] ++ pacmanOses
         )) "mako-term stays installed on every home";
         assert lib.assertMsg (
+          makoTerm != (pkgs.callPackage ../../pkgs/mako-term.nix { }).outPath
+        ) "mako-term opens panes with the wrapped tmux, not a bare one";
+        assert lib.assertMsg (
           let
             home = homeConfig "nixos" { my.mako.package = null; };
           in
@@ -117,7 +121,9 @@ in
       config = lib.mkMerge [
         {
           home.packages = [
-            (pkgs.callPackage ../../pkgs/mako-term.nix { })
+            (pkgs.callPackage ../../pkgs/mako-term.nix {
+              tmux = if config.my.tmux.package or null != null then config.my.tmux.package else pkgs.tmux;
+            })
           ]
           ++ lib.optional (config.my.mako.package != null) config.my.mako.package;
 
