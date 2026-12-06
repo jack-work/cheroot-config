@@ -202,7 +202,61 @@
         "import-tree": "import-tree",
         "nixpkgs": "nixpkgs",
         "nvim-gluck": "nvim-gluck",
+        "tmux-menus": "tmux-menus",
+        "tmux-notify": "tmux-notify",
+        "tmux-search": "tmux-search",
         "wrappers": "wrappers"
+      }
+    },
+    "tmux-menus": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1752696538,
+        "narHash": "sha256-VWpTM9ptAoRp+HF+GOgKzgH5uPuwIQ6aNtvOu91CVgU=",
+        "owner": "jaclu",
+        "repo": "tmux-menus",
+        "rev": "dbe4a3c06df10db2e01142137022f393ff3fdd81",
+        "type": "github"
+      },
+      "original": {
+        "owner": "jaclu",
+        "repo": "tmux-menus",
+        "rev": "dbe4a3c06df10db2e01142137022f393ff3fdd81",
+        "type": "github"
+      }
+    },
+    "tmux-notify": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1737883839,
+        "narHash": "sha256-wOmq2stWXAFmYrRuIqf9IPATYXJ+OFoYXnJdHUnJQxY=",
+        "owner": "rickstaa",
+        "repo": "tmux-notify",
+        "rev": "b713320af05837c3b44e4d51167ff3062dbeae4b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "rickstaa",
+        "repo": "tmux-notify",
+        "rev": "b713320af05837c3b44e4d51167ff3062dbeae4b",
+        "type": "github"
+      }
+    },
+    "tmux-search": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1787878167,
+        "narHash": "sha256-lRidkNEN36nVAlm9z9w4BEm1pqX8aT8Oq98MBt9/Zrg=",
+        "owner": "jack-work",
+        "repo": "tmux-search",
+        "rev": "0de64323e7c33245f902a0b678206ee6cf5ade26",
+        "type": "github"
+      },
+      "original": {
+        "owner": "jack-work",
+        "repo": "tmux-search",
+        "rev": "0de64323e7c33245f902a0b678206ee6cf5ade26",
+        "type": "github"
       }
     },
     "wrappers": {

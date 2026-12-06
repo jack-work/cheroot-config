@@ -37,6 +37,21 @@
       inputs.wrappers.follows = "wrappers";
     };
 
+    tmux-menus = {
+      url = "github:jaclu/tmux-menus/dbe4a3c06df10db2e01142137022f393ff3fdd81";
+      flake = false;
+    };
+
+    tmux-notify = {
+      url = "github:rickstaa/tmux-notify/b713320af05837c3b44e4d51167ff3062dbeae4b";
+      flake = false;
+    };
+
+    tmux-search = {
+      url = "github:jack-work/tmux-search/0de64323e7c33245f902a0b678206ee6cf5ade26";
+      flake = false;
+    };
+
     figaro-forms = {
       url = "github:jack-work/figaro-forms/v0.2.0";
       inputs.nixpkgs.follows = "nixpkgs";
