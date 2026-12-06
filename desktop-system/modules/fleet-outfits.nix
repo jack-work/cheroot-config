@@ -49,6 +49,11 @@
         "via-rou2"
       ];
       "model/sonn5-kic2".system.model = "anthropic-kic-2/claude-sonnet-5-5";
+      "model/neon".layers = [
+        "house"
+        "via-rou2"
+      ];
+      "model/neon".system.model = "gemini/gemini-4-neon";
       "model/review-sonnet".layers = [
         "house"
         "via-rou2"
