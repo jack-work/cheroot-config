@@ -87,6 +87,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    jeez = {
+      url = "git+ssh://git@spain/jack/jeez.git?ref=refs/scratch/strategist/jeez-units-g1b&allRefs=1&rev=bac8665d05b1fe51bb86b04bbee8c54302ef3c0e";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.gluck-service-lib.follows = "rou2/gluck-service-lib";
+    };
+
     keel = {
       url = "git+ssh://git@spain/jack/keel.git?ref=refs/heads/master&rev=489ee34a9d0b72e92c89ba5872e5ada2a7921062";
       inputs.nixpkgs.follows = "nixpkgs";

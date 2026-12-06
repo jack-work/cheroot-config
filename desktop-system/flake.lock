@@ -528,6 +528,34 @@
         "type": "github"
       }
     },
+    "jeez": {
+      "inputs": {
+        "gluck-service-lib": [
+          "rou2",
+          "gluck-service-lib"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "allRefs": true,
+        "lastModified": 1796603311,
+        "narHash": "sha256-xW4rMtWf73r10wHZZCdWUiOuCq2jrk4VHkxPTAVIR64=",
+        "ref": "refs/scratch/strategist/jeez-units-g1b",
+        "rev": "bac8665d05b1fe51bb86b04bbee8c54302ef3c0e",
+        "revCount": 53,
+        "type": "git",
+        "url": "ssh://git@spain/jack/jeez.git"
+      },
+      "original": {
+        "allRefs": true,
+        "ref": "refs/scratch/strategist/jeez-units-g1b",
+        "rev": "bac8665d05b1fe51bb86b04bbee8c54302ef3c0e",
+        "type": "git",
+        "url": "ssh://git@spain/jack/jeez.git"
+      }
+    },
     "keel": {
       "inputs": {
         "nixpkgs": [
@@ -751,6 +779,7 @@
         "hush": "hush",
         "hush-system": "hush-system",
         "import-tree": "import-tree",
+        "jeez": "jeez",
         "keel": "keel",
         "kingdom": "kingdom",
         "llm-agents": "llm-agents",

@@ -36,20 +36,40 @@
         }) hmHosts
       );
 
+      merlinStub = {
+        boot.loader.grub.enable = false;
+        fileSystems."/" = {
+          device = "none";
+          fsType = "tmpfs";
+        };
+      };
+
       merlinSystem =
         (inputs.nixpkgs.lib.nixosSystem {
           inherit system;
           modules = [
             config.flake.nixosModules.merlin
+            merlinStub
+          ];
+        }).config;
+
+      merlinJeez =
+        (inputs.nixpkgs.lib.nixosSystem {
+          inherit system;
+          modules = [
+            config.flake.nixosModules.merlin
+            merlinStub
             {
-              boot.loader.grub.enable = false;
-              fileSystems."/" = {
-                device = "none";
-                fsType = "tmpfs";
+              services.jeez = {
+                enable = lib.mkForce true;
+                package = pkgs.writeShellScriptBin "jeez" "exit 1";
               };
             }
           ];
         }).config;
+      jeezFailed = map (a: a.message) (lib.filter (a: !a.assertion) merlinJeez.assertions);
+      jeezUnit = merlinJeez.systemd.services.jeez;
+      jeezRender = lib.head (lib.splitString " " jeezUnit.serviceConfig.ExecStartPre);
 
       merlinDrv = builtins.unsafeDiscardStringContext merlinSystem.system.build.toplevel.drvPath;
       cherootCfg = config.flake.homeConfigurations."marlowe@cheroot".config;
@@ -89,6 +109,10 @@
         assert !(merlinCfg.systemd.user.services ? keel-door);
         assert !merlinSystem.services.figaro.enable;
         assert lib.versionAtLeast merlinCfg.programs.figaro.package.version "0.106.0";
+        assert !merlinSystem.services.jeez.enable;
+        assert !merlinSystem.services.jeez-proxy.enable;
+        assert !(merlinSystem.systemd.services ? jeez);
+        assert !(merlinSystem.systemd.services ? jeez-cert);
         assert !(merlinSystem ? home-manager);
         assert !(merlinSystem.systemd.services ? home-manager-gluck);
         assert builtins.elem "home-manager" (map lib.getName merlinCfg.home.packages);
@@ -106,6 +130,31 @@
         inherit lib pkgs;
         hm = merlinCfg;
       };
+      checks.merlin-jeez-standby =
+        assert lib.assertMsg (jeezFailed == [ ]) "jeez on Merlin fails: ${toString jeezFailed}";
+        assert lib.assertMsg (jeezUnit.wantedBy == [ "multi-user.target" ]) "the standby must serve too";
+        assert lib.assertMsg (jeezUnit.requires == [ ])
+          "the standby requires ${toString jeezUnit.requires}";
+        assert lib.assertMsg (lib.elem "jeez-cert.service" jeezUnit.after) "jeez starts before its certificate";
+        assert lib.assertMsg (!(jeezUnit.serviceConfig ? PrivateUsers))
+          "PrivateUsers hides callers' uids from SO_PEERCRED";
+        assert lib.assertMsg (
+          jeezUnit.serviceConfig.LoadCredential == [
+            "pgpass:/var/lib/jeez-pg/pgpass"
+            "root.crt:/var/lib/jeez-pg/root.crt"
+            "tailnet-admin-cert:/var/lib/jeez-cert/fullchain.pem"
+            "tailnet-admin-key:/var/lib/jeez-cert/private.key"
+          ]
+        ) "credentials: ${toString jeezUnit.serviceConfig.LoadCredential}";
+        assert lib.assertMsg (!merlinJeez.services.postgresql.enable) "the standby runs its own database";
+        pkgs.runCommand "merlin-jeez-standby" { nativeBuildInputs = [ pkgs.jq ]; } ''
+          set -euo pipefail
+          CREDENTIALS_DIRECTORY=/creds ${jeezRender} config.json
+          jq -e '.standby == true' config.json
+          jq -e '.postgres == "host=100.103.40.20 port=5432 dbname=jeez user=jeez_merlin channel_binding=require passfile=/creds/pgpass sslrootcert=/creds/root.crt sslmode=verify-full"' config.json
+          jq -e '[.listeners[] | {name, auth, serve}] == [{"name": "tailnet-admin", "auth": "oidc", "serve": ["freeze"]}]' config.json
+          echo "standby: runs, Q4-limited, remote database by channel-bound SCRAM, freeze only on the tailnet" > $out
+        '';
 
       checks.merlin-ssh-bind = import ../tests/merlin-ssh-bind.nix {
         inherit pkgs;

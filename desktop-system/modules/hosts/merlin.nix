@@ -240,6 +240,7 @@ let
   keelDoor = config.flake.modules.nixos.keel-door;
   bootMenu = config.flake.modules.nixos.merlin-boot-menu;
   merlinInfra = config.flake.modules.nixos.merlin-infra;
+  jeez = config.flake.modules.nixos.jeez;
   workstationHome = config.flake.modules.homeManager.workstation;
 in
 {
@@ -281,6 +282,7 @@ in
         keelDoor
         bootMenu
         merlinInfra
+        jeez
       ];
       assertions = [
         {
@@ -302,6 +304,90 @@ in
         };
       };
       my.merlinInfra.owner = config.my.workstation.user;
+      services.jeez = {
+        enable = false;
+        standby = true;
+        database = {
+          units = [ ];
+          dsn = "host=100.103.40.20 port=5432 dbname=jeez user=jeez_merlin channel_binding=require";
+          passfile = "/var/lib/jeez-pg/pgpass";
+          rootCert = "/var/lib/jeez-pg/root.crt";
+        };
+        execDevices = [ "merlin" ];
+        svid.trustDomain = "kelliher";
+        owners = [ "user:admin" ];
+        oidc = {
+          issuer = "https://auth.kelliher.info";
+          personClients = [ "rou2" ];
+          ownerClients = [ "jeez-admin" ];
+        };
+        listeners = {
+          decide = {
+            unix = "/run/jeez/decide.sock";
+            auth = "peercred";
+            serve = [
+              "decide"
+              "requests"
+            ];
+          };
+          tailnet-admin = {
+            tcp = "100.92.208.109:9119";
+            auth = "oidc";
+            serve = [ "freeze" ];
+            tls = {
+              certFile = "/var/lib/jeez-cert/fullchain.pem";
+              keyFile = "/var/lib/jeez-cert/private.key";
+            };
+          };
+        };
+      };
+      systemd.services = lib.mkIf config.services.jeez.enable {
+        jeez = {
+          after = [ "jeez-cert.service" ];
+          wants = [ "jeez-cert.service" ];
+        };
+        jeez-cert = {
+          description = "Mint or renew the tailnet certificate jeez serves on merlin.tail34d120.ts.net";
+          after = [
+            "tailscaled.service"
+            "network-online.target"
+          ];
+          wants = [
+            "tailscaled.service"
+            "network-online.target"
+          ];
+          path = [
+            config.services.tailscale.package
+            pkgs.openssl
+          ];
+          serviceConfig = {
+            Type = "oneshot";
+            Restart = "on-failure";
+            RestartSec = "30s";
+          };
+          unitConfig.StartLimitIntervalSec = 0;
+          script = ''
+            install -d -m 0700 /var/lib/jeez-cert
+            before=$(sha256sum /var/lib/jeez-cert/fullchain.pem 2>/dev/null || true)
+            tailscale cert --cert-file /var/lib/jeez-cert/fullchain.pem --key-file /var/lib/jeez-cert/private.key merlin.tail34d120.ts.net
+            chmod 0400 /var/lib/jeez-cert/private.key
+            openssl x509 -noout -checkend 1209600 -in /var/lib/jeez-cert/fullchain.pem
+            if [ "$before" != "$(sha256sum /var/lib/jeez-cert/fullchain.pem)" ]; then
+              systemctl --no-block try-restart jeez.service
+            fi
+          '';
+        };
+      };
+      systemd.timers = lib.mkIf config.services.jeez.enable {
+        jeez-cert = {
+          wantedBy = [ "timers.target" ];
+          timerConfig = {
+            OnCalendar = "daily";
+            RandomizedDelaySec = "1h";
+            Persistent = true;
+          };
+        };
+      };
       my.merlinSsh = {
         listenAddress = "100.92.208.109";
         builder = {
