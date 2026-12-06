@@ -44,6 +44,11 @@
         "via-rou2"
       ];
       "model/opus5-kic2".system.model = "anthropic-kic-2/claude-opus-5-5";
+      "model/sonn5-kic2".layers = [
+        "house"
+        "via-rou2"
+      ];
+      "model/sonn5-kic2".system.model = "anthropic-kic-2/claude-sonnet-5-5";
       "model/review-sonnet".layers = [
         "house"
         "via-rou2"
