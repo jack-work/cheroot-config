@@ -53,7 +53,7 @@ let
             stateVersion = "26.11";
           };
           my.keelDoor = {
-            repos = [ "jack-captains-log-entries" ];
+            repos = [ "jack-example-notes" ];
             base = "http://127.0.0.1:8099";
             tokenCommand = "${lib.getExe hush} oauth get ebac";
           };
@@ -101,8 +101,8 @@ pkgs.testers.runNixOSTest {
 
     sock = "/run/kweb-ebac/threads.sock"
     profile = "/home/gluck/.local/state/nix/profiles/home-manager"
-    threads = "/api/r/jack-captains-log-entries/threads"
-    events = "/api/v1/r/jack-captains-log-entries/events?after=0&limit=500"
+    threads = "/api/r/jack-example-notes/threads"
+    events = "/api/v1/r/jack-example-notes/events?after=0&limit=500"
 
     def user(command, who="gluck"):
         return machine.succeed(f"runuser -u {who} -- env XDG_RUNTIME_DIR=/run/user/1000 {command}")
@@ -136,8 +136,8 @@ pkgs.testers.runNixOSTest {
         assert body == {"path": events, "authorized": True}, body
 
     with subtest("an unlisted repo, another path and any write are refused"):
-        assert code("/api/r/jack-scratch/threads") == "403"
-        assert code("/api/r/jack-captains-log-entries/refs") == "403"
+        assert code("/api/r/jack-example-scratch/threads") == "403"
+        assert code("/api/r/jack-example-notes/refs") == "403"
         assert code(threads, method="POST") == "405"
 
     with subtest("a redirect from keel comes back as the answer and the bearer never follows it"):
