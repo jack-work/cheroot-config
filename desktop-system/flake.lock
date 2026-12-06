@@ -98,23 +98,27 @@
         "nixpkgs": [
           "nixpkgs"
         ],
-        "nvim-gluck": "nvim-gluck"
+        "nvim-gluck": "nvim-gluck",
+        "tmux-menus": "tmux-menus",
+        "tmux-notify": "tmux-notify",
+        "tmux-search": "tmux-search",
+        "wrappers": "wrappers"
       },
       "locked": {
         "allRefs": true,
         "dir": "charter",
-        "lastModified": 1796433412,
-        "narHash": "sha256-pe6qV6E9ZiAaGkt6KSBk4i2gU/ZgDeNJ0SYs1FS7xYE=",
+        "lastModified": 1796542639,
+        "narHash": "sha256-v6QFVMF+QGoHwiz8tbM9e95NlQuLhjBz8iC+Kzl40r8=",
         "ref": "refs/heads/main",
-        "rev": "252eba64342800920c638d7a5b27a00f4753163f",
-        "revCount": 343,
+        "rev": "64476e3504a4dcaf136f7ba964fed797dde75852",
+        "revCount": 361,
         "type": "git",
         "url": "ssh://git@spain/jack/cheroot-config.git"
       },
       "original": {
         "allRefs": true,
         "dir": "charter",
-        "rev": "252eba64342800920c638d7a5b27a00f4753163f",
+        "rev": "64476e3504a4dcaf136f7ba964fed797dde75852",
         "type": "git",
         "url": "ssh://git@spain/jack/cheroot-config.git"
       }
@@ -554,7 +558,10 @@
         ],
         "plugins-tree-bear": "plugins-tree-bear",
         "plugins-vimaro": "plugins-vimaro",
-        "wrappers": "wrappers"
+        "wrappers": [
+          "charter",
+          "wrappers"
+        ]
       },
       "locked": {
         "lastModified": 1796234170,
@@ -713,6 +720,57 @@
         "type": "github"
       }
     },
+    "tmux-menus": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1752696538,
+        "narHash": "sha256-VWpTM9ptAoRp+HF+GOgKzgH5uPuwIQ6aNtvOu91CVgU=",
+        "owner": "jaclu",
+        "repo": "tmux-menus",
+        "rev": "dbe4a3c06df10db2e01142137022f393ff3fdd81",
+        "type": "github"
+      },
+      "original": {
+        "owner": "jaclu",
+        "repo": "tmux-menus",
+        "rev": "dbe4a3c06df10db2e01142137022f393ff3fdd81",
+        "type": "github"
+      }
+    },
+    "tmux-notify": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1737883839,
+        "narHash": "sha256-wOmq2stWXAFmYrRuIqf9IPATYXJ+OFoYXnJdHUnJQxY=",
+        "owner": "rickstaa",
+        "repo": "tmux-notify",
+        "rev": "b713320af05837c3b44e4d51167ff3062dbeae4b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "rickstaa",
+        "repo": "tmux-notify",
+        "rev": "b713320af05837c3b44e4d51167ff3062dbeae4b",
+        "type": "github"
+      }
+    },
+    "tmux-search": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1787878167,
+        "narHash": "sha256-lRidkNEN36nVAlm9z9w4BEm1pqX8aT8Oq98MBt9/Zrg=",
+        "owner": "jack-work",
+        "repo": "tmux-search",
+        "rev": "0de64323e7c33245f902a0b678206ee6cf5ade26",
+        "type": "github"
+      },
+      "original": {
+        "owner": "jack-work",
+        "repo": "tmux-search",
+        "rev": "0de64323e7c33245f902a0b678206ee6cf5ade26",
+        "type": "github"
+      }
+    },
     "treefmt-nix": {
       "inputs": {
         "nixpkgs": [
@@ -759,7 +817,6 @@
       "inputs": {
         "nixpkgs": [
           "charter",
-          "nvim-gluck",
           "nixpkgs"
         ]
       },
@@ -774,6 +831,7 @@
       "original": {
         "owner": "nix-community",
         "repo": "nix-wrapper-modules",
+        "rev": "435c4e34a9408a7d07dc9704f92ebea82b17862f",
         "type": "github"
       }
     },

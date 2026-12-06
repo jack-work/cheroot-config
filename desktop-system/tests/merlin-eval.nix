@@ -199,6 +199,17 @@ assert merlinFigaroLocked.ref == "refs/heads/release" && merlinFigaroLocked.allR
 assert merlinFigaroLocked.rev == "615af1db5f9bdfd96cc9f0235b18f097968481fc";
 assert merlinFigaroLocked.narHash == "sha256-HnA7iRYWRy9EtilbBlfW+8i/KYtOWsXjAjH9yjxJCII=";
 assert hm.home.username == "gluck" && hm.home.homeDirectory == "/home/gluck";
+assert
+  let
+    pkgs = flake.inputs.nixpkgs.legacyPackages.x86_64-linux;
+    wrappedTmux = flake.inputs.charter.lib.wrapApp "tmux" pkgs;
+    plainTmux = pkgs.tmux;
+    installedPackages = map (p: p.outPath) hm.home.packages;
+  in
+  builtins.elem wrappedTmux.outPath installedPackages
+  && !builtins.elem plainTmux.outPath installedPackages
+  && !(hm.xdg.configFile ? "tmux/tmux.conf")
+  && !(hm.home.activation ? cloneTpm);
 assert lib.versionAtLeast hm.programs.figaro.package.version "0.102.2";
 assert !hm.programs.figaro.restartOnSwitch;
 assert !system.services.figaro.enable;
