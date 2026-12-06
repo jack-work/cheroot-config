@@ -414,12 +414,12 @@ assert builtins.all (e: builtins.elem e ebacd.Service.Environment) [
   "FIGARO_NO_SELF_SPAWN=1"
 ];
 assert lib.hasSuffix "-273ed3b" hm.my.ebac.package.name;
-assert approvalsLocked.url == "ssh://git@spain/jack/figaro.git";
-assert approvalsLocked.rev == "d7be445a6f7eb2e3321281efc72f287658744784";
-assert approvalsLocked.ref == "refs/heads/lane/approvals-release" && approvalsLocked.allRefs;
-assert lib.versionAtLeast hm.my.figaroApprovals.package.version "0.101.1";
+assert approvalsLocked.url == "ssh://git@spain/jack/approvals.git";
+assert approvalsLocked.rev == "5b994b53716414dd43b32eb74248c28f4b8ea17f";
+assert approvalsLocked.ref == "refs/heads/main" && approvalsLocked.allRefs;
+assert lib.versionAtLeast hm.my.figaroApprovals.package.version "0.1.0";
 assert lib.hasPrefix
-  "${hm.my.figaroApprovals.package}/bin/figaro approvals serve --listen 127.0.0.1:7482 "
+  "${hm.my.figaroApprovals.package}/bin/figaro-approvals serve --listen 127.0.0.1:7482 "
   (builtins.head approvals.Service.ExecStart);
 assert lib.hasInfix "--forms @96447061 " (builtins.head approvals.Service.ExecStart);
 assert lib.hasSuffix "--spa-dir ${flake.inputs.placet}" (builtins.head approvals.Service.ExecStart);
