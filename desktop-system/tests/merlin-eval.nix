@@ -196,8 +196,8 @@ assert installed.boot.loader.systemd-boot.enable && !installed.boot.loader.efi.c
 assert installed.fileSystems."/home".neededForBoot;
 assert merlinFigaroLocked.url == "ssh://git@spain/jack/figaro.git";
 assert merlinFigaroLocked.ref == "refs/heads/release" && merlinFigaroLocked.allRefs;
-assert merlinFigaroLocked.rev == "615af1db5f9bdfd96cc9f0235b18f097968481fc";
-assert merlinFigaroLocked.narHash == "sha256-HnA7iRYWRy9EtilbBlfW+8i/KYtOWsXjAjH9yjxJCII=";
+assert merlinFigaroLocked.rev == "07dc30635b47c199b034f5c8908ed3bda50eaa05";
+assert merlinFigaroLocked.narHash == "sha256-BY4cmCNYetXOWYK7uYKI9UZtasXD5ow13o3ZxSPjYGE=";
 assert hm.home.username == "gluck" && hm.home.homeDirectory == "/home/gluck";
 assert
   let
@@ -210,7 +210,7 @@ assert
   && !builtins.elem plainTmux.outPath installedPackages
   && !(hm.xdg.configFile ? "tmux/tmux.conf")
   && !(hm.home.activation ? cloneTpm);
-assert lib.versionAtLeast hm.programs.figaro.package.version "0.102.2";
+assert lib.versionAtLeast hm.programs.figaro.package.version "0.102.3";
 assert !hm.programs.figaro.restartOnSwitch;
 assert !system.services.figaro.enable;
 assert !(system.systemd.services ? figaro);
