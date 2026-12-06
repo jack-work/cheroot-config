@@ -37,7 +37,7 @@
     };
 
     figaro-approvals = {
-      url = "git+ssh://git@spain/jack/figaro.git?ref=refs/heads/lane/approvals-release&allRefs=1&rev=d7be445a6f7eb2e3321281efc72f287658744784";
+      url = "git+ssh://git@spain/jack/approvals.git?ref=refs/heads/main&rev=3217c816ae77f58844e4dde7eb5b20dc91c7d09c";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

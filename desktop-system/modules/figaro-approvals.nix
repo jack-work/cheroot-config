@@ -13,7 +13,7 @@
       options.my.figaroApprovals = {
         package = lib.mkOption {
           type = lib.types.package;
-          description = "A figaro build that has `approvals serve`.";
+          description = "The figaro-approvals binary (keel jack/approvals).";
         };
         spa = lib.mkOption {
           type = lib.types.path;
@@ -50,7 +50,7 @@
           Unit.Description = "figaro owner approvals page (acts as the owner)";
           Service = {
             ExecStart = lib.concatStringsSep " " [
-              "${lib.getExe cfg.package} approvals serve"
+              "${lib.getExe cfg.package} serve"
               "--listen 127.0.0.1:${toString cfg.port}"
               "--peer 127.0.0.1"
               "--forms ${lib.concatStringsSep "," cfg.forms}"

@@ -74,7 +74,7 @@ let
         hush = "%h/go/bin/hush";
       };
       my.figaroApprovals = {
-        package = inputs.figaro-approvals.packages.${pkgs.stdenv.hostPlatform.system}.figaro;
+        package = inputs.figaro-approvals.packages.${pkgs.stdenv.hostPlatform.system}.figaro-approvals;
         spa = inputs.placet;
       };
       my.ebac.daemon = {
