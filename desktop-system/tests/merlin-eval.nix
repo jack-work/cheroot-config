@@ -30,6 +30,7 @@ let
     (builtins.fromJSON (builtins.readFile ../flake.lock)).nodes.merlin-figaro.locked;
   approvalsLocked =
     (builtins.fromJSON (builtins.readFile ../flake.lock)).nodes.figaro-approvals.locked;
+  ebacLocked = (builtins.fromJSON (builtins.readFile ../flake.lock)).nodes.ebac.locked;
   resticCommand = builtins.fromTOML (
     builtins.unsafeDiscardStringContext (
       builtins.readFile hm.xdg.configFile."hush/commands/restic-gluck/command.toml".source
@@ -489,7 +490,13 @@ assert builtins.all (e: builtins.elem e ebacd.Service.Environment) [
   "SSH_AUTH_SOCK=%t/gcr/ssh"
   "FIGARO_NO_SELF_SPAWN=1"
 ];
-assert lib.hasSuffix "-273ed3b" hm.my.ebac.package.name;
+assert
+  ebacLocked.url == "ssh://git@spain/jack/ebac.git"
+  && ebacLocked.ref == "master"
+  && ebacLocked.allRefs;
+assert ebacLocked.rev == "7f1ac8b6f2bef4163c66847a104a1f5614dcb1bd";
+assert ebacLocked.narHash == "sha256-JE+9N8SLPnG1nfXpg5FA6xIMDubf9w67XQL5ic634+c=";
+assert lib.hasSuffix "-7f1ac8b" hm.my.ebac.package.name;
 assert approvalsLocked.url == "ssh://git@spain/jack/approvals.git";
 assert approvalsLocked.rev == "5b994b53716414dd43b32eb74248c28f4b8ea17f";
 assert approvalsLocked.ref == "refs/heads/main" && approvalsLocked.allRefs;
