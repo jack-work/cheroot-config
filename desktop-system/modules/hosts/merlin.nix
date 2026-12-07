@@ -236,6 +236,7 @@ let
   merlinBootorder = config.flake.modules.nixos.merlin-bootorder;
   merlinKvm = config.flake.modules.nixos.merlin-kvm;
   keelDoor = config.flake.modules.nixos.keel-door;
+  bootMenu = config.flake.modules.nixos.merlin-boot-menu;
   workstationHome = config.flake.modules.homeManager.workstation;
 in
 {
@@ -275,6 +276,7 @@ in
         merlinBootorder
         merlinKvm
         keelDoor
+        bootMenu
       ];
       my.workstation.user = "gluck";
       my.figaroWebServe.user = config.my.workstation.user;
