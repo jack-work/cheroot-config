@@ -282,6 +282,16 @@ in
         bootMenu
         merlinInfra
       ];
+      assertions = [
+        {
+          assertion =
+            !(builtins.any (lib.hasPrefix "spain-1:") (
+              (config.nix.settings.trusted-public-keys or [ ])
+              ++ (config.nix.settings.extra-trusted-public-keys or [ ])
+            ));
+          message = "Merlin trusts no spain-1 signature until Spain builds for it again (s63d).";
+        }
+      ];
       my.workstation.user = "gluck";
       my.figaroWebServe.user = config.my.workstation.user;
       my.keelDoor = {
@@ -298,7 +308,6 @@ in
           port = 2222;
           clientKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIH5ozXOcnYVTNKRnp6bO7ywYhsuimKYDOg+3yOND2qC spain nix-daemon -> gluck nixremote";
           clientAddress = "100.103.40.20";
-          clientSigningKey = "spain-1:9aBltrVUZU3rVBT7nWaUFAXoJjVcwfsVw0PdriywiSc=";
         };
       };
       services.openssh = {

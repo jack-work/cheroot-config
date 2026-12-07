@@ -27,8 +27,9 @@
             description = "The client's ssh public key line (type, key, comment).";
           };
           clientSigningKey = lib.mkOption {
-            type = lib.types.str;
-            description = "The client's nix signing public key. Its builds are accepted as inputs; the user stays untrusted.";
+            type = lib.types.nullOr lib.types.str;
+            default = null;
+            description = "The client's nix signing public key. Its builds are accepted as inputs; the user stays untrusted. Null trusts none of them.";
           };
           clientAddress = lib.mkOption {
             type = lib.types.str;
@@ -63,7 +64,9 @@
             shell = "/run/current-system/sw/bin/bash";
             openssh.authorizedKeys.keys = [ builderKeyLine ];
           };
-          nix.settings.extra-trusted-public-keys = [ builder.clientSigningKey ];
+          nix.settings.extra-trusted-public-keys = lib.optional (
+            builder.clientSigningKey != null
+          ) builder.clientSigningKey;
           systemd.services.nix-daemon.serviceConfig = {
             CPUWeight = builder.cpuWeight;
             IOWeight = builder.ioWeight;

@@ -745,8 +745,10 @@ assert
     ''restrict,from="100.103.40.20",command="/run/current-system/sw/bin/nix-daemon --stdio" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIH5ozXOcnYVTNKRnp6bO7ywYhsuimKYDOg+3yOND2qC spain nix-daemon -> gluck nixremote''
   ];
 assert !(builtins.elem "nixremote" system.nix.settings.trusted-users);
-assert builtins.elem "spain-1:9aBltrVUZU3rVBT7nWaUFAXoJjVcwfsVw0PdriywiSc="
-  system.nix.settings.extra-trusted-public-keys;
+assert
+  !(builtins.any (lib.hasPrefix "spain-1:") (
+    system.nix.settings.trusted-public-keys ++ system.nix.settings.extra-trusted-public-keys
+  ));
 assert
   firewallRules system.networking.firewall.extraCommands == [
     "iptables -A nixos-fw -i tailscale0 -s 100.103.40.20 -p tcp --dport 2222 -j nixos-fw-accept"
