@@ -549,6 +549,7 @@ assert
   && system.security.pam.services.greetd.enableGnomeKeyring;
 assert !(system ? home-manager) && !(installed ? home-manager);
 assert !(installed.systemd.services ? home-manager-gluck);
+assert !(installed.systemd.services ? hush);
 assert !hm.submoduleSupport.enable;
 assert builtins.any (p: lib.getName p == "home-manager") hm.home.packages;
 assert hm.home.uid == installed.users.users.gluck.uid;

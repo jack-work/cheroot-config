@@ -49,6 +49,10 @@
       url = "github:jack-work/hush/v0.15.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    hush-system = {
+      url = "git+ssh://git@spain/jack/hush.git?ref=refs/scratch/strategist/merlin-infra-units-hush&allRefs=1&rev=b34572e735c02c58ae490bd7b4a78f35dc142957";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     charter = {
       url = "git+ssh://git@spain/jack/cheroot-config.git?dir=charter&rev=f682a58eb3b6304152758f5add97bd659fabb370";

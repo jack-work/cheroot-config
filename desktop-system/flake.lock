@@ -489,6 +489,30 @@
         "type": "github"
       }
     },
+    "hush-system": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "allRefs": true,
+        "lastModified": 1796586504,
+        "narHash": "sha256-uXRIRVZkz8sYvYL2HMSVeMpAuV+xzs+QgsEifsMq5cE=",
+        "ref": "refs/scratch/strategist/merlin-infra-units-hush",
+        "rev": "b34572e735c02c58ae490bd7b4a78f35dc142957",
+        "revCount": 222,
+        "type": "git",
+        "url": "ssh://git@spain/jack/hush.git"
+      },
+      "original": {
+        "allRefs": true,
+        "ref": "refs/scratch/strategist/merlin-infra-units-hush",
+        "rev": "b34572e735c02c58ae490bd7b4a78f35dc142957",
+        "type": "git",
+        "url": "ssh://git@spain/jack/hush.git"
+      }
+    },
     "import-tree": {
       "locked": {
         "lastModified": 1788467110,
@@ -725,6 +749,7 @@
         "gws": "gws",
         "home-manager": "home-manager",
         "hush": "hush",
+        "hush-system": "hush-system",
         "import-tree": "import-tree",
         "keel": "keel",
         "kingdom": "kingdom",
