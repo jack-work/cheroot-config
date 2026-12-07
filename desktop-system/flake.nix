@@ -1,5 +1,5 @@
 {
-  description = "Desktop system flake (gluck, cheroot, merlin) consuming nixos-system-charter";
+  description = "Desktop system flake (merlin, cheroot, wsl) consuming nixos-system-charter";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";

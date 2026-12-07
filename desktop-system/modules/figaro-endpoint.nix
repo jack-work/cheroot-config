@@ -1,39 +1,8 @@
 {
   flake.modules.homeManager.figaro-endpoint =
+    { lib, pkgs, ... }:
     {
-      config,
-      lib,
-      pkgs,
-      ...
-    }:
-    let
-      cfg = config.my.figaroEndpoint;
-      onArch = config.my.platform.os == "arch";
-    in
-    {
-      options.my.figaroEndpoint = {
-        ssh = lib.mkOption {
-          type = lib.types.str;
-          default = if onArch then "/usr/bin/ssh" else lib.getExe' pkgs.openssh "ssh";
-        };
-        tailscale = lib.mkOption {
-          type = lib.types.str;
-          default = if onArch then "/usr/bin/tailscale" else "/run/current-system/sw/bin/tailscale";
-        };
-      };
-
-      config.systemd.user.services = {
-        figaro-web-serve = lib.mkIf (config.my.platform.os != "nixos") {
-          Unit.Description = "figaro's bearer web endpoint on the tailnet only: https 7445 -> the daemon's web.sock";
-          Service = {
-            Type = "oneshot";
-            RemainAfterExit = true;
-            ExecStart = "${cfg.tailscale} serve --bg --https=7445 unix:%t/figaro/web.sock";
-            ExecStop = "${cfg.tailscale} serve --https=7445 off";
-          };
-          Install.WantedBy = [ "default.target" ];
-        };
-
+      systemd.user.services = {
         figaro-endpoint-tunnel = {
           Unit = {
             Description = "Reverse tunnel: spain 127.0.0.1:7446 -> figaro's bearer web endpoint, for figaro-gateway";
@@ -41,7 +10,7 @@
             StartLimitIntervalSec = 0;
           };
           Service = {
-            ExecStart = "${cfg.ssh} -N -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o StreamLocalBindUnlink=yes -R 127.0.0.1:7446:%t/figaro/web.sock spain";
+            ExecStart = "${lib.getExe' pkgs.openssh "ssh"} -N -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o StreamLocalBindUnlink=yes -R 127.0.0.1:7446:%t/figaro/web.sock spain";
             Restart = "always";
             RestartSec = 10;
           };

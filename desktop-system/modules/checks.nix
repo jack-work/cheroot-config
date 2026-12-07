@@ -22,9 +22,7 @@
         );
 
       hmHosts = [
-        "gluck@gluck"
         "marlowe@cheroot"
-        "cig@gluck"
         "gluck@wsl"
         "gluck@merlin"
       ];
@@ -54,9 +52,7 @@
         }).config;
 
       merlinDrv = builtins.unsafeDiscardStringContext merlinSystem.system.build.toplevel.drvPath;
-      gluckCfg = config.flake.homeConfigurations."gluck@gluck".config;
       cherootCfg = config.flake.homeConfigurations."marlowe@cheroot".config;
-      gluckPkgNames = map lib.getName gluckCfg.home.packages;
       applyHosts = builtins.filter (
         name: (config.flake.homeConfigurations.${name}.config.my.kingdom.mode or null) == "apply"
       ) (builtins.attrNames config.flake.homeConfigurations);
@@ -67,24 +63,10 @@
         );
       cherootPkgNames = map lib.getName cherootCfg.home.packages;
       merlinCfg = config.flake.homeConfigurations."gluck@merlin".config;
-      gluckAsApplyHost =
-        (config.flake.homeConfigurations."gluck@gluck".extendModules {
-          modules = [
-            config.flake.modules.homeManager.kingdom
-            config.flake.modules.homeManager.roster
-            { my.kingdom.mode = "apply"; }
-          ];
-        }).config;
-      outfitSources =
-        hm:
-        lib.genAttrs (builtins.filter (n: n != "figaro/roles.json") (roleFiles hm)) (
-          n: builtins.unsafeDiscardStringContext (toString hm.xdg.configFile.${n}.source)
-        );
-      manifest =
-        hm:
-        builtins.removeAttrs (builtins.fromJSON (
-          builtins.unsafeDiscardStringContext hm.xdg.configFile."figaro/roles.json".text
-        )) [ "figaro" ];
+      merlinPkgNames = map lib.getName merlinCfg.home.packages;
+      roleRenderingHosts = builtins.filter (
+        name: roleFiles config.flake.homeConfigurations.${name}.config != [ ]
+      ) (builtins.attrNames config.flake.homeConfigurations);
     in
     {
       checks.desktop-hosts-eval =
@@ -93,10 +75,10 @@
         assert countRepo "home-manager" == 1;
         assert countRepo "import-tree" == 1;
         assert countRepo "hush" == 1;
-        assert builtins.elem "kc" gluckPkgNames;
-        assert builtins.elem "captains-log" gluckPkgNames;
-        assert builtins.elem "muse-code" gluckPkgNames;
-        assert builtins.elem "helium-exit" gluckPkgNames;
+        assert builtins.elem "kc" merlinPkgNames;
+        assert builtins.elem "captains-log" merlinPkgNames;
+        assert builtins.elem "muse-code" merlinPkgNames;
+        assert builtins.elem "helium-exit" merlinPkgNames;
         assert builtins.elem "muse-code" cherootPkgNames;
         assert builtins.elem "figaro" cherootPkgNames;
         assert builtins.elem "hush" cherootPkgNames;
@@ -144,13 +126,8 @@
       checks.kingdom-one-apply-host =
         assert lib.assertMsg (applyHosts == [ "gluck@merlin" ])
           "kingdom apply mode belongs to gluck@merlin alone, found: ${toString applyHosts}";
-        assert lib.assertMsg (roleFiles gluckCfg == [ ])
-          "gluck@gluck renders role files: ${toString (roleFiles gluckCfg)}";
-        assert lib.assertMsg (roleFiles merlinCfg != [ ]) "Merlin renders no role files";
-        assert lib.assertMsg (
-          outfitSources merlinCfg == outfitSources gluckAsApplyHost
-          && manifest merlinCfg == manifest gluckAsApplyHost
-        ) "Merlin's role render differs from gluck's";
+        assert lib.assertMsg (roleRenderingHosts == [ "gluck@merlin" ])
+          "role files belong to gluck@merlin alone, found: ${toString roleRenderingHosts}";
         pkgs.runCommand "kingdom-one-apply-host" { } ''
           echo "apply host: ${toString applyHosts}" > $out
         '';

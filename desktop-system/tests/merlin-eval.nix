@@ -124,7 +124,6 @@ let
     "deploy-span"
   ];
   oldHosts = [
-    "gluck@gluck"
     "marlowe@cheroot"
     "gluck@wsl"
   ];
@@ -239,8 +238,6 @@ assert cleanOldHosts;
 assert installedFailures == [ ];
 assert
   builtins.attrNames niriHomes == [
-    "cig@gluck"
-    "gluck@gluck"
     "gluck@merlin"
     "marlowe@cheroot"
   ];
@@ -627,9 +624,6 @@ assert
     }
   ) == [ "figaro-approvals-tunnel" ];
 assert !(hm.systemd.user.services ? figaro-web-serve);
-assert
-  flake.homeConfigurations."gluck@gluck".config.systemd.user.services.figaro-web-serve.Service.ExecStart
-  == [ "/usr/bin/tailscale serve --bg --https=7445 unix:%t/figaro/web.sock" ];
 assert webServe.serviceConfig.Type == "oneshot" && webServe.serviceConfig.RemainAfterExit;
 assert
   webServe.serviceConfig.ExecStart

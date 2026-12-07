@@ -10,7 +10,7 @@ This branch holds two flakes side by side:
 | dir | role | inputs |
 |---|---|---|
 | `charter/` | the shared charter. Exports `modules.{nixos,homeManager}.<aspect>` and `lib`. Builds no host. | `github:` only: nixpkgs, flake-parts, import-tree, home-manager, figaro v0.71.0, hush v0.15.0 |
-| `desktop-system/` | thin system flake: gluck, cheroot, cig, wsl (Home Manager), merlin (NixOS module + HM) | pins `charter` by rev with `follows` on all six shared inputs; adds cerrojo, llm-agents, merlin-figaro, and the two `git+ssh@spain` sources |
+| `desktop-system/` | thin system flake: cheroot, wsl (Home Manager), merlin (NixOS module + HM) | pins `charter` by rev with `follows` on all six shared inputs; adds cerrojo, llm-agents, merlin-figaro, and the two `git+ssh@spain` sources |
 
 `spain-flake` `proposal/charter-consumer` pins the same charter rev and wires its box-local inputs into it.
 
@@ -68,7 +68,7 @@ A WSL system flake can now lock the charter from GitHub alone.
 | `nixpkgs-2311` | nixos-wsl system flake (not ported) | glibc 2.38 for one band-work template; same rule: a system-local input, never charter |
 | spain's ~30 `git+ssh` inputs | `spain-flake` | box-local by construction |
 
-`muse-code` was in cheroot-config's `coreAspects`, so even `gluck@wsl` evaluated `llm-agents`. It is now a role every desktop host names explicitly; package sets are unchanged (`tests/legacy-eval.nix`).
+`muse-code` was in cheroot-config's `coreAspects`, so even `gluck@wsl` evaluated `llm-agents`. It is now a role every desktop host names explicitly; package sets are unchanged.
 
 ## 4. D-equal and lock-bump gates across systems
 
@@ -78,7 +78,6 @@ What this prototype measures:
 
 | system | gate | result |
 |---|---|---|
-| desktop | `tests/legacy-eval.nix` vs baseline 5f6c2d5 | package set, platform flags, shell aliases and git identity equal for gluck@gluck, marlowe@cheroot, gluck@wsl |
 | desktop | drvPath | **not equal**, on purpose: the charter pins figaro v0.71.0 and hush v0.15.0 (needed for `homeManagerModules` and `hush-cred`). A pure move would keep the old pins and must show D-equal; this branch bundles the bump |
 | merlin | `tests/merlin-eval.nix` | every assertion from the original branch passes on the charter |
 | spain | `charter-consumer-eval` | evaluates; drvPath differs from b96992c by design: `hush-chatgpt.nix` is replaced by the charter's `services.hush-cred`, the minter socket moves to `/run/hush-cred/cred.sock`, and `kc`, `cl serve`, `heavy.slice` and the roster unit are new |
@@ -109,12 +108,10 @@ Spain's `secrets-are-encrypted` and `secret-inventory` checks stay where the sec
 
 | target | before | after |
 |---|---|---|
-| gluck@gluck | `fdjn7cg0...-home-manager-generation.drv` (5f6c2d5) | `y17b7cgb...-home-manager-generation.drv` |
-| marlowe@cheroot | `cnvg0cql...` | `fnhpmr9j...` |
+| marlowe@cheroot | `cnvg0cql...-home-manager-generation.drv` (5f6c2d5) | `fnhpmr9j...-home-manager-generation.drv` |
 | gluck@wsl | `pdnrlgmy...` | `lcym3wlj...` |
-| cig@gluck | | `36azv3i5...` |
 | jack@merlin (HM) | | `pr4iiv48...` |
 | merlin (NixOS, test fs) | | `d3ncdah4...-nixos-system-merlin` |
 | spain toplevel | `vh4k9xba...-nixos-system-spain` (b96992c) | `9j4glm8i...-nixos-system-spain` |
 
-Checks green: `charter#checks.{lock-github-only,charter-zero-host-leaks,charter-eval-aspects}`, `desktop-system#checks.desktop-hosts-eval`, `desktop-system/tests/{legacy,merlin}-eval.nix`, `spain-flake#checks.charter-consumer-eval`.
+Checks green: `charter#checks.{lock-github-only,charter-zero-host-leaks,charter-eval-aspects}`, `desktop-system#checks.desktop-hosts-eval`, `desktop-system/tests/merlin-eval.nix`, `spain-flake#checks.charter-consumer-eval`.
