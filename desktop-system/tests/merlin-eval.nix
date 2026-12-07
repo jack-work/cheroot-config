@@ -50,7 +50,8 @@ let
   ebacdEnvNames = map (
     e: lib.head (lib.splitString "=" (lib.removePrefix "\"" e))
   ) ebacd.Service.Environment;
-  keelDoor = hm.systemd.user.services.keel-door;
+  keelDoor = system.systemd.services.keel-door;
+  keelDoorSocket = system.systemd.sockets.keel-door;
   approvals = hm.systemd.user.services.figaro-approvals;
   backup = hm.systemd.user.services.home-backup;
   prune = hm.systemd.user.services.home-backup-prune;
@@ -566,22 +567,27 @@ assert builtins.all (name: hm.systemd.user.services ? ${name}) [
   "figaro-approvals"
   "figaro-approvals-tunnel"
 ];
-assert
-  keelDoor.Service.Environment == [
-    "KEEL_DOOR_SOCKET=/run/kweb-ebac/threads.sock"
-    "KEEL_DOOR_BASE=https://keel.kelliher.info"
-    "\"KEEL_DOOR_TOKEN_COMMAND=%h/go/bin/hush oauth get ebac\""
-    "KEEL_DOOR_REPOS=jack-cs7641-notes,jack-scratch,jack-captains-log-entries,boxes-cs7641-notes,jack-figaro,jack-zanni,jack-hush,jack-kingdom,jack-cheroot-config"
-    daemonPath
-  ];
+assert !(hm.systemd.user.services ? keel-door);
+assert keelDoorSocket.listenStreams == [ "/run/kweb-ebac/threads.sock" ];
+assert keelDoorSocket.socketConfig.SocketUser == "keel-door" && keelDoorSocket.socketConfig.SocketMode == "0600";
+assert lib.hasSuffix "setfacl -m u:gluck:rw /run/kweb-ebac/threads.sock" keelDoorSocket.socketConfig.ExecStartPost;
+assert removeAttrs keelDoor.environment [ "PATH" ] == {
+  KEEL_DOOR_SOCKET = "/run/kweb-ebac/threads.sock";
+  KEEL_DOOR_BASE = "https://keel.kelliher.info";
+  KEEL_DOOR_CLIENT_ID = "ebac";
+  KEEL_DOOR_TOKEN_URL = "https://auth.kelliher.info/api/oidc/token";
+  KEEL_DOOR_REPOS = "jack-cs7641-notes,jack-scratch,jack-captains-log-entries,boxes-cs7641-notes,jack-figaro,jack-zanni,jack-hush,jack-kingdom,jack-cheroot-config";
+};
 assert lib.assertMsg (
-  !(builtins.elem "jack-spain-flake" hm.my.keelDoor.repos)
+  !(builtins.elem "jack-spain-flake" system.my.keelDoor.system.repos)
 ) "keel-door forwards jack-spain-flake: spain-flake stays out of ebac's keel reads";
-assert keelDoor.Service.ExecStart == [ "${hm.my.keelDoor.package}/bin/keel-door" ];
-assert keelDoor.Service.UMask == "0077" && keelDoor.Service.NoNewPrivileges;
-assert keelDoor.Install.WantedBy == [ "default.target" ];
+assert keelDoor.serviceConfig.User == "keel-door" && keelDoor.serviceConfig.UMask == "0077";
+assert keelDoor.serviceConfig.LoadCredentialEncrypted == [ "client-secret:/etc/credstore.encrypted/keel-door-client-secret" ];
 assert dirOf hm.my.keelDoor.socket == installed.my.keelDoor.directory;
-assert builtins.elem "d /run/kweb-ebac 0700 gluck gluck -" installed.systemd.tmpfiles.rules;
+assert
+  builtins.filter (lib.hasInfix "/run/kweb-ebac") installed.systemd.tmpfiles.rules
+  == [ "d /run/kweb-ebac 0755 root root -" ];
+assert keelDoor.serviceConfig.LimitCORE == 0 && keelDoor.serviceConfig.MemoryMax == "512M";
 assert !(builtins.any (lib.hasPrefix "EBAC_KEEL_SOCKET=") ebacd.Service.Environment);
 assert tunnelsOf homeUnits != { };
 assert lib.assertMsg (

@@ -85,6 +85,8 @@
         assert !(builtins.elem "kc" cherootPkgNames);
         assert !(builtins.elem "captains-log" cherootPkgNames);
         assert merlinSystem.networking.hostName == "merlin";
+        assert merlinSystem.systemd.services.keel-door.serviceConfig.User == "keel-door";
+        assert !(merlinCfg.systemd.user.services ? keel-door);
         assert !merlinSystem.services.figaro.enable;
         assert lib.versionAtLeast merlinCfg.programs.figaro.package.version "0.106.0";
         assert !(merlinSystem ? home-manager);
@@ -121,6 +123,13 @@
         homeManager = inputs.home-manager;
         homeModules = config.flake.modules.homeManager;
         nixosModules = config.flake.modules.nixos;
+      };
+
+      checks.merlin-infra-vm = import ../tests/merlin-infra-vm.nix {
+        inherit pkgs;
+        nixosModules = config.flake.modules.nixos;
+        testIdentity = "${inputs.hush-system}/nix/cred-test-identity.txt";
+        testRecipient = "age1q420hq4mgxjlq2nw589e8hehfv3c6ld32z772qldwwlsvg89yqlqcgq8rd";
       };
 
       checks.kingdom-one-apply-host =

@@ -1,6 +1,17 @@
 { inputs, config, ... }:
 let
   homeModules = config.flake.modules.homeManager;
+  keelDoorRepos = [
+    "jack-cs7641-notes"
+    "jack-scratch"
+    "jack-captains-log-entries"
+    "boxes-cs7641-notes"
+    "jack-figaro"
+    "jack-zanni"
+    "jack-hush"
+    "jack-kingdom"
+    "jack-cheroot-config"
+  ];
 
   merlinHome =
     { lib, pkgs, ... }:
@@ -172,17 +183,8 @@ let
         trustedConfigSha256 = "c6351c163681c1f1b3eb705054dc96aae72ea7036aaa4ea7b312fc495c68b83f";
       };
       my.keelDoor = {
-        repos = [
-          "jack-cs7641-notes"
-          "jack-scratch"
-          "jack-captains-log-entries"
-          "boxes-cs7641-notes"
-          "jack-figaro"
-          "jack-zanni"
-          "jack-hush"
-          "jack-kingdom"
-          "jack-cheroot-config"
-        ];
+        userUnit = false;
+        repos = keelDoorRepos;
         environment.PATH = fleetPath;
       };
       systemd.user.services."1password" = {
@@ -237,6 +239,7 @@ let
   merlinKvm = config.flake.modules.nixos.merlin-kvm;
   keelDoor = config.flake.modules.nixos.keel-door;
   bootMenu = config.flake.modules.nixos.merlin-boot-menu;
+  merlinInfra = config.flake.modules.nixos.merlin-infra;
   workstationHome = config.flake.modules.homeManager.workstation;
 in
 {
@@ -277,10 +280,18 @@ in
         merlinKvm
         keelDoor
         bootMenu
+        merlinInfra
       ];
       my.workstation.user = "gluck";
       my.figaroWebServe.user = config.my.workstation.user;
-      my.keelDoor.user = config.my.workstation.user;
+      my.keelDoor = {
+        user = config.my.workstation.user;
+        system = {
+          enable = true;
+          repos = keelDoorRepos;
+        };
+      };
+      my.merlinInfra.owner = config.my.workstation.user;
       my.merlinSsh = {
         listenAddress = "100.92.208.109";
         builder = {
