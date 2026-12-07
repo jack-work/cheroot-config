@@ -6,8 +6,8 @@
 }:
 let
   lib = pkgs.lib;
-  clientSecret = "synthetic-ebac-secret-7Qm2";
-  bearer = "synthetic-ebac-bearer-k41";
+  clientSecret = "fake-secret-7Qm2";
+  bearer = "fake-bearer-k41";
   authority = pkgs.writers.writePython3 "fake-authority" { } ''
     import http.server
     import json
@@ -106,7 +106,10 @@ pkgs.testers.runNixOSTest {
       serviceConfig.ExecStart = keel;
     };
 
-    environment.systemPackages = [ pkgs.curl ];
+    environment.systemPackages = [
+      pkgs.curl
+      pkgs.acl
+    ];
   };
 
   testScript = ''
@@ -140,8 +143,9 @@ pkgs.testers.runNixOSTest {
         machine.wait_for_unit("hush.service")
         status = json.loads(as_user("hush", "curl -sf --unix-socket /run/hush/admin.sock http://hush/status"))
         assert "example-seat" in json.dumps(status), status
-        unit = machine.succeed("systemctl show hush.service -p LoadCredentialEncrypted -p LoadCredential")
-        assert "identity:/etc/credstore.encrypted/hush-identity" in unit, unit
+        unit = machine.succeed("systemctl cat hush.service")
+        assert "LoadCredentialEncrypted=identity:/etc/credstore.encrypted/hush-identity" in unit, unit
+        assert "LoadCredential=identity:" not in unit, unit
         assert machine.succeed("systemctl show hush.service -p BindReadOnlyPaths").count("/etc/hush/resolv.conf:/etc/resolv.conf") == 1
 
     with subtest("the fence resolver answers on 127.0.0.1 for the hush uid"):
@@ -157,8 +161,12 @@ pkgs.testers.runNixOSTest {
 
     with subtest("keel-door is the system's: its own account, socket-activated, the owner reaches it"):
         machine.wait_for_unit("keel-door.socket")
-        assert machine.succeed(f"stat -c '%U %a' {sock}").strip() == "keel-door 600"
-        assert machine.succeed("stat -c '%U %a' /run/kweb-ebac").strip() == "root 755"
+        owner = machine.succeed(f"stat -c '%U %G' {sock}").strip()
+        assert owner == "keel-door keel-door", owner
+        acl = machine.succeed(f"getfacl -cp {sock}").split()
+        assert sorted(acl) == sorted(["user::rw-", "user:gluck:rw-", "group::---", "mask::rw-", "other::---"]), acl
+        directory = machine.succeed("stat -c '%U %a' /run/kweb-ebac").strip()
+        assert directory == "root 755", directory
         machine.wait_for_open_port(8098)
         machine.wait_for_open_port(8099)
         body = json.loads(as_user("gluck", f"curl -sf --unix-socket {sock} 'http://keel{threads}'"))
