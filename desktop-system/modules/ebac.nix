@@ -44,7 +44,7 @@ let
         fi
 
         for arg in "$@"; do
-          if [[ $arg == --caller || $arg == --caller=* ]]; then
+          if [[ $arg =~ ^--?caller(=.*)?$ ]]; then
             log_call "$claim" "''${1:-}" refused-flag 2>/dev/null || true
             echo "ebac: --caller comes from FIGARO_ARIA only; refused" >&2
             exit 2

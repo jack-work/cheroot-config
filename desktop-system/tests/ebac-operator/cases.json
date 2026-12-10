@@ -111,6 +111,102 @@
       }
     },
     {
+      "name": "a one-dash -caller=<id> before the verb is refused from a seat",
+      "env": { "FIGARO_ARIA": "f00dfeedf00dfeedf00dfeedf00dfeed" },
+      "args": ["-caller=abad1deaabad1deaabad1deaabad1dea", "verdict"],
+      "want": {
+        "status": 2,
+        "argv": null,
+        "stderr": "--caller comes from FIGARO_ARIA only; refused",
+        "log": { "aria": "f00dfeedf00dfeedf00dfeedf00dfeed", "verb": "?", "result": "refused-flag" },
+        "log_excludes": ["abad1dea"]
+      }
+    },
+    {
+      "name": "a one-dash -caller=<id> before the verb is refused with no seat",
+      "env": {},
+      "args": ["-caller=abad1deaabad1deaabad1deaabad1dea", "verdict"],
+      "want": {
+        "status": 2,
+        "argv": null,
+        "stderr": "--caller comes from FIGARO_ARIA only; refused",
+        "log": { "aria": "-", "verb": "?", "result": "refused-flag" },
+        "log_excludes": ["abad1dea"]
+      }
+    },
+    {
+      "name": "a one-dash -caller=<id> after the verb is refused from a seat",
+      "env": { "FIGARO_ARIA": "f00dfeedf00dfeedf00dfeedf00dfeed" },
+      "args": ["verdict", "-caller=abad1deaabad1deaabad1deaabad1dea"],
+      "want": {
+        "status": 2,
+        "argv": null,
+        "stderr": "--caller comes from FIGARO_ARIA only; refused",
+        "log": { "aria": "f00dfeedf00dfeedf00dfeedf00dfeed", "verb": "verdict", "result": "refused-flag" },
+        "log_excludes": ["abad1dea"]
+      }
+    },
+    {
+      "name": "a one-dash -caller=<id> after the verb is refused with no seat",
+      "env": {},
+      "args": ["verdict", "-caller=abad1deaabad1deaabad1deaabad1dea"],
+      "want": {
+        "status": 2,
+        "argv": null,
+        "stderr": "--caller comes from FIGARO_ARIA only; refused",
+        "log": { "aria": "-", "verb": "verdict", "result": "refused-flag" },
+        "log_excludes": ["abad1dea"]
+      }
+    },
+    {
+      "name": "a one-dash -caller <id> before the verb is refused from a seat",
+      "env": { "FIGARO_ARIA": "f00dfeedf00dfeedf00dfeedf00dfeed" },
+      "args": ["-caller", "abad1deaabad1deaabad1deaabad1dea", "verdict"],
+      "want": {
+        "status": 2,
+        "argv": null,
+        "stderr": "--caller comes from FIGARO_ARIA only; refused",
+        "log": { "aria": "f00dfeedf00dfeedf00dfeedf00dfeed", "verb": "-caller", "result": "refused-flag" },
+        "log_excludes": ["abad1dea"]
+      }
+    },
+    {
+      "name": "a one-dash -caller <id> before the verb is refused with no seat",
+      "env": {},
+      "args": ["-caller", "abad1deaabad1deaabad1deaabad1dea", "verdict"],
+      "want": {
+        "status": 2,
+        "argv": null,
+        "stderr": "--caller comes from FIGARO_ARIA only; refused",
+        "log": { "aria": "-", "verb": "-caller", "result": "refused-flag" },
+        "log_excludes": ["abad1dea"]
+      }
+    },
+    {
+      "name": "a one-dash -caller <id> after the verb is refused from a seat",
+      "env": { "FIGARO_ARIA": "f00dfeedf00dfeedf00dfeedf00dfeed" },
+      "args": ["post", "-caller", "abad1deaabad1deaabad1deaabad1dea"],
+      "want": {
+        "status": 2,
+        "argv": null,
+        "stderr": "--caller comes from FIGARO_ARIA only; refused",
+        "log": { "aria": "f00dfeedf00dfeedf00dfeedf00dfeed", "verb": "post", "result": "refused-flag" },
+        "log_excludes": ["abad1dea"]
+      }
+    },
+    {
+      "name": "a one-dash -caller <id> after the verb is refused with no seat",
+      "env": {},
+      "args": ["post", "-caller", "abad1deaabad1deaabad1deaabad1dea"],
+      "want": {
+        "status": 2,
+        "argv": null,
+        "stderr": "--caller comes from FIGARO_ARIA only; refused",
+        "log": { "aria": "-", "verb": "post", "result": "refused-flag" },
+        "log_excludes": ["abad1dea"]
+      }
+    },
+    {
       "name": "the log keeps the verb only, never other args or environment values",
       "env": { "FIGARO_ARIA": "f00dfeedf00dfeedf00dfeedf00dfeed", "EBAC_PROBE": "probe-env-7" },
       "args": ["post", "--body", "probe-arg-9"],
