@@ -6,6 +6,7 @@ import socketserver
 import subprocess
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 
 BASE = os.environ["KEEL_DOOR_BASE"]
@@ -13,10 +14,29 @@ SOCKET = os.environ["KEEL_DOOR_SOCKET"]
 TOKEN_COMMAND = shlex.split(os.environ["KEEL_DOOR_TOKEN_COMMAND"])
 REPOS = set(filter(None, os.environ["KEEL_DOOR_REPOS"].split(",")))
 UPSTREAM_TIMEOUT = 90
+DOC_REV = re.compile(r"^/api/r/([A-Za-z0-9._-]+)/log"
+                     r"\?n=1&path=((?:[A-Za-z0-9._~+-]|%[0-9A-F]{2})+)"
+                     r"&rev=main$")
 ALLOWED = [
     re.compile(r"^/api/r/([A-Za-z0-9._-]+)/threads(\?.*)?$"),
     re.compile(r"^/api/v1/r/([A-Za-z0-9._-]+)/events(\?.*)?$"),
+    DOC_REV,
 ]
+
+
+def repo_relative(doc):
+    try:
+        parts = urllib.parse.unquote_plus(doc, errors="strict").split("/")
+    except UnicodeDecodeError:
+        return False
+    return all(p not in ("", ".", "..") and "\0" not in p for p in parts)
+
+
+def route(path):
+    m = next(filter(None, (r.match(path) for r in ALLOWED)), None)
+    if m and m.re is DOC_REV and not repo_relative(m.group(2)):
+        return None
+    return m
 
 
 class KeepRedirects(urllib.request.HTTPRedirectHandler):
@@ -56,9 +76,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.reply(code, "text/plain", msg.encode())
 
     def do_GET(self):
-        m = next(filter(None, (r.match(self.path) for r in ALLOWED)), None)
+        m = route(self.path)
         if not m:
-            return self.deny(403, "keel-door: only threads and events reads")
+            return self.deny(403, "keel-door: only threads, events and doc "
+                             "revision reads")
         if m.group(1) not in REPOS:
             return self.deny(403, "keel-door: repo not allowed")
         try:

@@ -1,4 +1,23 @@
+let
+  mkKeelDoor = pkgs: pkgs.writers.writePython3Bin "keel-door" { } (builtins.readFile ./keel-door.py);
+in
 {
+  perSystem =
+    { pkgs, ... }:
+    {
+      checks.keel-door =
+        pkgs.runCommand "keel-door"
+          {
+            nativeBuildInputs = [ pkgs.python3 ];
+            door = mkKeelDoor pkgs;
+            fixtures = ../../tests/keel-door;
+          }
+          ''
+            python3 "$fixtures/run.py" "$door/bin/keel-door" "$fixtures/cases.json"
+            touch $out
+          '';
+    };
+
   flake.modules.homeManager.keel-door =
     {
       config,
@@ -13,11 +32,11 @@
       options.my.keelDoor = {
         package = lib.mkOption {
           type = lib.types.package;
-          default = pkgs.writers.writePython3Bin "keel-door" { } (builtins.readFile ./keel-door.py);
+          default = mkKeelDoor pkgs;
         };
         repos = lib.mkOption {
           type = lib.types.nonEmptyListOf (lib.types.strMatching "[A-Za-z0-9._-]+");
-          description = "keel viewer ids (owner-name) whose threads and events the door forwards; every other repo gets 403.";
+          description = "keel viewer ids (owner-name) whose threads, events and doc revisions the door forwards; every other repo gets 403.";
         };
         socket = lib.mkOption {
           type = lib.types.str;
@@ -41,7 +60,7 @@
 
       config.systemd.user.services.keel-door = {
         Unit = {
-          Description = "keel door for ebac: read-only threads and events from ${cfg.base} on ${cfg.socket}";
+          Description = "keel door for ebac: read-only threads, events and doc revisions from ${cfg.base} on ${cfg.socket}";
           After = [ "network-online.target" ];
         };
         Service = {
