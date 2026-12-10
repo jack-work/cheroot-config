@@ -1,0 +1,183 @@
+{
+  "cases": [
+    {
+      "name": "a seat's aria goes first as --caller, the rest verbatim",
+      "env": { "FIGARO_ARIA": "f00dfeedf00dfeedf00dfeedf00dfeed" },
+      "args": ["verdict", "--note", "two words", "$(touch pwned)", "*", ""],
+      "want": {
+        "status": 0,
+        "argv": ["--caller=f00dfeedf00dfeedf00dfeedf00dfeed", "verdict", "--note", "two words", "$(touch pwned)", "*", ""],
+        "log": { "aria": "f00dfeedf00dfeedf00dfeedf00dfeed", "verb": "verdict", "result": "pass" }
+      }
+    },
+    {
+      "name": "no FIGARO_ARIA leaves argv unchanged",
+      "env": {},
+      "args": ["ls", "--json"],
+      "want": {
+        "status": 0,
+        "argv": ["ls", "--json"],
+        "log": { "aria": "-", "verb": "ls", "result": "pass" }
+      }
+    },
+    {
+      "name": "an empty FIGARO_ARIA counts as unset",
+      "env": { "FIGARO_ARIA": "" },
+      "args": ["show"],
+      "want": {
+        "status": 0,
+        "argv": ["show"],
+        "log": { "aria": "-", "verb": "show", "result": "pass" }
+      }
+    },
+    {
+      "name": "a malformed FIGARO_ARIA is refused before ebac runs",
+      "env": { "FIGARO_ARIA": "bad" },
+      "args": ["post"],
+      "want": {
+        "status": 2,
+        "argv": null,
+        "stderr": "FIGARO_ARIA is not a 32-hex aria id; refused",
+        "log": { "aria": "invalid", "verb": "post", "result": "refused-aria" }
+      }
+    },
+    {
+      "name": "upper-case hex is not an aria id",
+      "env": { "FIGARO_ARIA": "F00DFEEDF00DFEEDF00DFEEDF00DFEED" },
+      "args": ["post"],
+      "want": {
+        "status": 2,
+        "argv": null,
+        "stderr": "FIGARO_ARIA is not a 32-hex aria id; refused",
+        "log": { "aria": "invalid", "verb": "post", "result": "refused-aria" }
+      }
+    },
+    {
+      "name": "33 hex digits are not an aria id",
+      "env": { "FIGARO_ARIA": "f00dfeedf00dfeedf00dfeedf00dfeed0" },
+      "args": ["verdict"],
+      "want": {
+        "status": 2,
+        "argv": null,
+        "stderr": "FIGARO_ARIA is not a 32-hex aria id; refused",
+        "log": { "aria": "invalid", "verb": "verdict", "result": "refused-aria" }
+      }
+    },
+    {
+      "name": "a newline after a valid id is not an aria id",
+      "env": { "FIGARO_ARIA": "f00dfeedf00dfeedf00dfeedf00dfeed\nx" },
+      "args": ["verdict"],
+      "want": {
+        "status": 2,
+        "argv": null,
+        "stderr": "FIGARO_ARIA is not a 32-hex aria id; refused",
+        "log": { "aria": "invalid", "verb": "verdict", "result": "refused-aria" }
+      }
+    },
+    {
+      "name": "a typed --caller is refused from a seat",
+      "env": { "FIGARO_ARIA": "f00dfeedf00dfeedf00dfeedf00dfeed" },
+      "args": ["--caller=abad1deaabad1deaabad1deaabad1dea", "verdict"],
+      "want": {
+        "status": 2,
+        "argv": null,
+        "stderr": "--caller comes from FIGARO_ARIA only; refused",
+        "log": { "aria": "f00dfeedf00dfeedf00dfeedf00dfeed", "verb": "?", "result": "refused-flag" },
+        "log_excludes": ["abad1dea"]
+      }
+    },
+    {
+      "name": "a typed --caller is refused with no seat, not passed through",
+      "env": {},
+      "args": ["--caller=abad1deaabad1deaabad1deaabad1dea", "verdict"],
+      "want": {
+        "status": 2,
+        "argv": null,
+        "stderr": "--caller comes from FIGARO_ARIA only; refused",
+        "log": { "aria": "-", "verb": "?", "result": "refused-flag" },
+        "log_excludes": ["abad1dea"]
+      }
+    },
+    {
+      "name": "a bare --caller later in argv is refused",
+      "env": {},
+      "args": ["post", "--caller", "abad1deaabad1deaabad1deaabad1dea"],
+      "want": {
+        "status": 2,
+        "argv": null,
+        "stderr": "--caller comes from FIGARO_ARIA only; refused",
+        "log": { "aria": "-", "verb": "post", "result": "refused-flag" },
+        "log_excludes": ["abad1dea"]
+      }
+    },
+    {
+      "name": "the log keeps the verb only, never other args or environment values",
+      "env": { "FIGARO_ARIA": "f00dfeedf00dfeedf00dfeedf00dfeed", "EBAC_PROBE": "probe-env-7" },
+      "args": ["post", "--body", "probe-arg-9"],
+      "want": {
+        "status": 0,
+        "argv": ["--caller=f00dfeedf00dfeedf00dfeedf00dfeed", "post", "--body", "probe-arg-9"],
+        "log": { "aria": "f00dfeedf00dfeedf00dfeedf00dfeed", "verb": "post", "result": "pass" },
+        "log_excludes": ["probe-env-7", "probe-arg-9"]
+      }
+    },
+    {
+      "name": "a first argument that is not a verb is logged as ?",
+      "env": {},
+      "args": ["/tmp/a path/probe-path-3"],
+      "want": {
+        "status": 0,
+        "argv": ["/tmp/a path/probe-path-3"],
+        "log": { "aria": "-", "verb": "?", "result": "pass" },
+        "log_excludes": ["probe-path-3"]
+      }
+    },
+    {
+      "name": "with no XDG_STATE_HOME the log goes under HOME",
+      "state": "home",
+      "env": { "FIGARO_ARIA": "f00dfeedf00dfeedf00dfeedf00dfeed" },
+      "args": ["ls"],
+      "want": {
+        "status": 0,
+        "argv": ["--caller=f00dfeedf00dfeedf00dfeedf00dfeed", "ls"],
+        "log": { "aria": "f00dfeedf00dfeedf00dfeedf00dfeed", "verb": "ls", "result": "pass" }
+      }
+    },
+    {
+      "name": "an existing state dir is appended to and keeps its mode",
+      "state": "xdg-existing",
+      "env": { "FIGARO_ARIA": "f00dfeedf00dfeedf00dfeedf00dfeed" },
+      "args": ["ls"],
+      "want": {
+        "status": 0,
+        "argv": ["--caller=f00dfeedf00dfeedf00dfeedf00dfeed", "ls"],
+        "log": { "aria": "f00dfeedf00dfeedf00dfeedf00dfeed", "verb": "ls", "result": "pass" },
+        "log_dir_mode": "0o755"
+      }
+    },
+    {
+      "name": "a log that cannot be written does not block the call",
+      "state": "unwritable",
+      "env": { "FIGARO_ARIA": "f00dfeedf00dfeedf00dfeedf00dfeed" },
+      "args": ["ls"],
+      "want": {
+        "status": 0,
+        "argv": ["--caller=f00dfeedf00dfeedf00dfeedf00dfeed", "ls"],
+        "stderr_empty": true,
+        "log": null
+      }
+    },
+    {
+      "name": "with neither XDG_STATE_HOME nor HOME the call runs unlogged",
+      "state": "none",
+      "env": { "FIGARO_ARIA": "f00dfeedf00dfeedf00dfeedf00dfeed" },
+      "args": ["ls"],
+      "want": {
+        "status": 0,
+        "argv": ["--caller=f00dfeedf00dfeedf00dfeedf00dfeed", "ls"],
+        "stderr_empty": true,
+        "log": null
+      }
+    }
+  ]
+}

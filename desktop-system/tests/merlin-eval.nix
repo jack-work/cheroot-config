@@ -484,6 +484,13 @@ assert webServe.serviceConfig.TimeoutStartSec == "90s";
 assert webServe.requires == [ "tailscaled.service" ] && webServe.after == [ "tailscaled.service" ];
 assert webServe.wantedBy == [ "multi-user.target" ];
 assert ebacd.Service.ExecStart == [ "${hm.my.ebac.package}/bin/ebac daemon" ];
+assert hm.my.ebac.operator.outPath != hm.my.ebac.package.outPath;
+assert builtins.elem hm.my.ebac.operator hm.home.packages;
+assert !(builtins.elem hm.my.ebac.package hm.home.packages);
+assert lib.hasInfix "[[ $aria =~ ^[0-9a-f]{32}$ ]]" hm.my.ebac.operator.text;
+assert lib.hasInfix
+  (builtins.unsafeDiscardStringContext "exec ${lib.getExe hm.my.ebac.package} --caller=\"$claim\" \"$@\"")
+  (builtins.unsafeDiscardStringContext hm.my.ebac.operator.text);
 assert ebacd.Service.Restart == "always";
 assert daemonPath != null && builtins.elem daemonPath ebacd.Service.Environment;
 assert builtins.all (e: builtins.elem e ebacd.Service.Environment) [
