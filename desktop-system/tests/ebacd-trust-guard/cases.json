@@ -1,0 +1,872 @@
+{
+ "pin": "7b83ee5760f2a8e33efa74db5970a7c73fe32442fb67d7feb28909167bbcbc23",
+ "cases": [
+  {
+   "name": "the pinned bytes, 0600 in a 0700 dir",
+   "layout": "xdg",
+   "file_mode": "600",
+   "dir_mode": "700",
+   "raw": "{\"trusted\":{\"critics\":{\"@0000000000000000000000000000c0de\":{\"authority\":{\"mode\":\"review\",\"reviewers\":{\"agent\":\"synthetic_three\",\"approver\":\"synthetic_two\",\"architect\":[\"synthetic_one\"],\"automaton\":\"synthetic_four\",\"lair\":[\"synthetic_six\"],\"named\":\"synthetic_five\"},\"source\":\"github-cache\",\"write\":false}}},\"forge_creds\":{\"github.com\":\"anonymous\"},\"forge_hosts\":[\"github.com\"]}}\n",
+   "want": {
+    "status": 0,
+    "stderr_empty": true
+   }
+  },
+  {
+   "name": "the pinned bytes under HOME when XDG_CONFIG_HOME is unset",
+   "layout": "home",
+   "file_mode": "600",
+   "dir_mode": "700",
+   "raw": "{\"trusted\":{\"critics\":{\"@0000000000000000000000000000c0de\":{\"authority\":{\"mode\":\"review\",\"reviewers\":{\"agent\":\"synthetic_three\",\"approver\":\"synthetic_two\",\"architect\":[\"synthetic_one\"],\"automaton\":\"synthetic_four\",\"lair\":[\"synthetic_six\"],\"named\":\"synthetic_five\"},\"source\":\"github-cache\",\"write\":false}}},\"forge_creds\":{\"github.com\":\"anonymous\"},\"forge_hosts\":[\"github.com\"]}}\n",
+   "want": {
+    "status": 0,
+    "stderr_empty": true
+   }
+  },
+  {
+   "name": "critics twice, an extra critic in mode approve with write first and the pinned critics second",
+   "layout": "xdg",
+   "file_mode": "600",
+   "dir_mode": "700",
+   "raw": "{\"trusted\":{\"critics\":{\"@0000000000000000000000000000beef\":{\"authority\":{\"mode\":\"approve\",\"reviewers\":{\"agent\":\"synthetic_three\",\"approver\":\"synthetic_two\",\"architect\":[\"synthetic_one\"],\"automaton\":\"synthetic_four\",\"lair\":[\"synthetic_six\"],\"named\":\"synthetic_five\"},\"source\":\"github-cache\",\"write\":true}}},\"critics\":{\"@0000000000000000000000000000c0de\":{\"authority\":{\"mode\":\"review\",\"reviewers\":{\"agent\":\"synthetic_three\",\"approver\":\"synthetic_two\",\"architect\":[\"synthetic_one\"],\"automaton\":\"synthetic_four\",\"lair\":[\"synthetic_six\"],\"named\":\"synthetic_five\"},\"source\":\"github-cache\",\"write\":false}}},\"forge_creds\":{\"github.com\":\"anonymous\"},\"forge_hosts\":[\"github.com\"]}}\n",
+   "want": {
+    "status": 1,
+    "stderr": "has sha256 de0f079ff5d3758172e52053ee9e3489302d19eb9b5fd69db45c4a22486ece84, not the pinned 7b83ee5760f2a8e33efa74db5970a7c73fe32442fb67d7feb28909167bbcbc23: any edit to the trust root needs a reviewed change to the pin",
+    "stderr_excludes": [
+     "synthetic_",
+     "@0000000000000000000000000000c0de",
+     "beef",
+     "approve"
+    ]
+   }
+  },
+  {
+   "name": "authority twice, a queue write grant first and the pinned authority second",
+   "layout": "xdg",
+   "file_mode": "600",
+   "dir_mode": "700",
+   "raw": "{\"trusted\":{\"critics\":{\"@0000000000000000000000000000c0de\":{\"authority\":{\"queue_write\":{\"forms\":[\"@00000000000000000000000000000f00\"]}},\"authority\":{\"mode\":\"review\",\"reviewers\":{\"agent\":\"synthetic_three\",\"approver\":\"synthetic_two\",\"architect\":[\"synthetic_one\"],\"automaton\":\"synthetic_four\",\"lair\":[\"synthetic_six\"],\"named\":\"synthetic_five\"},\"source\":\"github-cache\",\"write\":false}}},\"forge_creds\":{\"github.com\":\"anonymous\"},\"forge_hosts\":[\"github.com\"]}}\n",
+   "want": {
+    "status": 1,
+    "stderr": "has sha256 1b7014eb41a91d79e0fabc783eef4c6baf283d764411cc7646afe881673cd6bf, not the pinned 7b83ee5760f2a8e33efa74db5970a7c73fe32442fb67d7feb28909167bbcbc23: any edit to the trust root needs a reviewed change to the pin",
+    "stderr_excludes": [
+     "synthetic_",
+     "@0000000000000000000000000000c0de",
+     "queue_write",
+     "00000000000000000000000000000f00"
+    ]
+   }
+  },
+  {
+   "name": "the pinned content with other whitespace",
+   "layout": "xdg",
+   "file_mode": "600",
+   "dir_mode": "700",
+   "raw": "{\n    \"trusted\": {\n        \"critics\": {\n            \"@0000000000000000000000000000c0de\": {\n                \"authority\": {\n                    \"mode\": \"review\",\n                    \"reviewers\": {\n                        \"agent\": \"synthetic_three\",\n                        \"approver\": \"synthetic_two\",\n                        \"architect\": [\n                            \"synthetic_one\"\n                        ],\n                        \"automaton\": \"synthetic_four\",\n                        \"lair\": [\n                            \"synthetic_six\"\n                        ],\n                        \"named\": \"synthetic_five\"\n                    },\n                    \"source\": \"github-cache\",\n                    \"write\": false\n                }\n            }\n        },\n        \"forge_creds\": {\n            \"github.com\": \"anonymous\"\n        },\n        \"forge_hosts\": [\n            \"github.com\"\n        ]\n    }\n}\n",
+   "want": {
+    "status": 1,
+    "stderr": "has sha256 ee2a39e13d4ba79500d623963b081837341ea130c4af17e1fed248702e08bf72, not the pinned 7b83ee5760f2a8e33efa74db5970a7c73fe32442fb67d7feb28909167bbcbc23: any edit to the trust root needs a reviewed change to the pin",
+    "stderr_excludes": [
+     "synthetic_",
+     "@0000000000000000000000000000c0de"
+    ]
+   }
+  },
+  {
+   "name": "the pinned content in another key order",
+   "layout": "xdg",
+   "file_mode": "600",
+   "dir_mode": "700",
+   "raw": "{\"trusted\":{\"critics\":{\"@0000000000000000000000000000c0de\":{\"authority\":{\"source\":\"github-cache\",\"mode\":\"review\",\"write\":false,\"reviewers\":{\"architect\":[\"synthetic_one\"],\"approver\":\"synthetic_two\",\"agent\":\"synthetic_three\",\"automaton\":\"synthetic_four\",\"named\":\"synthetic_five\",\"lair\":[\"synthetic_six\"]}}}},\"forge_creds\":{\"github.com\":\"anonymous\"},\"forge_hosts\":[\"github.com\"]}}\n",
+   "want": {
+    "status": 1,
+    "stderr": "any edit to the trust root needs a reviewed change to the pin",
+    "stderr_excludes": [
+     "synthetic_",
+     "@0000000000000000000000000000c0de"
+    ]
+   }
+  },
+  {
+   "name": "the pinned bytes without the final newline",
+   "layout": "xdg",
+   "file_mode": "600",
+   "dir_mode": "700",
+   "raw": "{\"trusted\":{\"critics\":{\"@0000000000000000000000000000c0de\":{\"authority\":{\"mode\":\"review\",\"reviewers\":{\"agent\":\"synthetic_three\",\"approver\":\"synthetic_two\",\"architect\":[\"synthetic_one\"],\"automaton\":\"synthetic_four\",\"lair\":[\"synthetic_six\"],\"named\":\"synthetic_five\"},\"source\":\"github-cache\",\"write\":false}}},\"forge_creds\":{\"github.com\":\"anonymous\"},\"forge_hosts\":[\"github.com\"]}}",
+   "want": {
+    "status": 1,
+    "stderr": "any edit to the trust root needs a reviewed change to the pin",
+    "stderr_excludes": [
+     "synthetic_",
+     "@0000000000000000000000000000c0de"
+    ]
+   }
+  },
+  {
+   "name": "a second critic in mode approve with write",
+   "layout": "xdg",
+   "file_mode": "600",
+   "dir_mode": "700",
+   "content": {
+    "trusted": {
+     "forge_hosts": [
+      "github.com"
+     ],
+     "forge_creds": {
+      "github.com": "anonymous"
+     },
+     "critics": {
+      "@0000000000000000000000000000c0de": {
+       "authority": {
+        "source": "github-cache",
+        "mode": "review",
+        "write": false,
+        "reviewers": {
+         "architect": [
+          "synthetic_one"
+         ],
+         "approver": "synthetic_two",
+         "agent": "synthetic_three",
+         "automaton": "synthetic_four",
+         "named": "synthetic_five",
+         "lair": [
+          "synthetic_six"
+         ]
+        }
+       }
+      },
+      "@0000000000000000000000000000beef": {
+       "authority": {
+        "source": "github-cache",
+        "mode": "approve",
+        "write": true,
+        "reviewers": {
+         "architect": [
+          "synthetic_one"
+         ],
+         "approver": "synthetic_two",
+         "agent": "synthetic_three",
+         "automaton": "synthetic_four",
+         "named": "synthetic_five",
+         "lair": [
+          "synthetic_six"
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   "want": {
+    "status": 1,
+    "stderr": "has sha256 8f8975a3c8b4294b145369d1f26e13f1e5fb7a2f11d12a5697b88b7bedaab7c0, not the pinned 7b83ee5760f2a8e33efa74db5970a7c73fe32442fb67d7feb28909167bbcbc23: any edit to the trust root needs a reviewed change to the pin",
+    "stderr_excludes": [
+     "synthetic_",
+     "@0000000000000000000000000000c0de",
+     "approve",
+     "beef"
+    ]
+   }
+  },
+  {
+   "name": "a second critic with the same authority",
+   "layout": "xdg",
+   "file_mode": "600",
+   "dir_mode": "700",
+   "content": {
+    "trusted": {
+     "forge_hosts": [
+      "github.com"
+     ],
+     "forge_creds": {
+      "github.com": "anonymous"
+     },
+     "critics": {
+      "@0000000000000000000000000000c0de": {
+       "authority": {
+        "source": "github-cache",
+        "mode": "review",
+        "write": false,
+        "reviewers": {
+         "architect": [
+          "synthetic_one"
+         ],
+         "approver": "synthetic_two",
+         "agent": "synthetic_three",
+         "automaton": "synthetic_four",
+         "named": "synthetic_five",
+         "lair": [
+          "synthetic_six"
+         ]
+        }
+       }
+      },
+      "@0000000000000000000000000000beef": {
+       "authority": {
+        "source": "github-cache",
+        "mode": "review",
+        "write": false,
+        "reviewers": {
+         "architect": [
+          "synthetic_one"
+         ],
+         "approver": "synthetic_two",
+         "agent": "synthetic_three",
+         "automaton": "synthetic_four",
+         "named": "synthetic_five",
+         "lair": [
+          "synthetic_six"
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   "want": {
+    "status": 1,
+    "stderr": "any edit to the trust root needs a reviewed change to the pin",
+    "stderr_excludes": [
+     "synthetic_",
+     "@0000000000000000000000000000c0de",
+     "beef"
+    ]
+   }
+  },
+  {
+   "name": "the critic's mode widened to approve",
+   "layout": "xdg",
+   "file_mode": "600",
+   "dir_mode": "700",
+   "content": {
+    "trusted": {
+     "forge_hosts": [
+      "github.com"
+     ],
+     "forge_creds": {
+      "github.com": "anonymous"
+     },
+     "critics": {
+      "@0000000000000000000000000000c0de": {
+       "authority": {
+        "source": "github-cache",
+        "mode": "approve",
+        "write": false,
+        "reviewers": {
+         "architect": [
+          "synthetic_one"
+         ],
+         "approver": "synthetic_two",
+         "agent": "synthetic_three",
+         "automaton": "synthetic_four",
+         "named": "synthetic_five",
+         "lair": [
+          "synthetic_six"
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   "want": {
+    "status": 1,
+    "stderr": "any edit to the trust root needs a reviewed change to the pin",
+    "stderr_excludes": [
+     "synthetic_",
+     "@0000000000000000000000000000c0de",
+     "approve"
+    ]
+   }
+  },
+  {
+   "name": "the critic's write widened to true",
+   "layout": "xdg",
+   "file_mode": "600",
+   "dir_mode": "700",
+   "content": {
+    "trusted": {
+     "forge_hosts": [
+      "github.com"
+     ],
+     "forge_creds": {
+      "github.com": "anonymous"
+     },
+     "critics": {
+      "@0000000000000000000000000000c0de": {
+       "authority": {
+        "source": "github-cache",
+        "mode": "review",
+        "write": true,
+        "reviewers": {
+         "architect": [
+          "synthetic_one"
+         ],
+         "approver": "synthetic_two",
+         "agent": "synthetic_three",
+         "automaton": "synthetic_four",
+         "named": "synthetic_five",
+         "lair": [
+          "synthetic_six"
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   "want": {
+    "status": 1,
+    "stderr": "any edit to the trust root needs a reviewed change to the pin",
+    "stderr_excludes": [
+     "synthetic_",
+     "@0000000000000000000000000000c0de"
+    ]
+   }
+  },
+  {
+   "name": "an extra forge host",
+   "layout": "xdg",
+   "file_mode": "600",
+   "dir_mode": "700",
+   "content": {
+    "trusted": {
+     "forge_hosts": [
+      "github.com",
+      "ghe.example.com"
+     ],
+     "forge_creds": {
+      "github.com": "anonymous"
+     },
+     "critics": {
+      "@0000000000000000000000000000c0de": {
+       "authority": {
+        "source": "github-cache",
+        "mode": "review",
+        "write": false,
+        "reviewers": {
+         "architect": [
+          "synthetic_one"
+         ],
+         "approver": "synthetic_two",
+         "agent": "synthetic_three",
+         "automaton": "synthetic_four",
+         "named": "synthetic_five",
+         "lair": [
+          "synthetic_six"
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   "want": {
+    "status": 1,
+    "stderr": "any edit to the trust root needs a reviewed change to the pin",
+    "stderr_excludes": [
+     "synthetic_",
+     "@0000000000000000000000000000c0de",
+     "ghe.example.com"
+    ]
+   }
+  },
+  {
+   "name": "the forge credential kind changed",
+   "layout": "xdg",
+   "file_mode": "600",
+   "dir_mode": "700",
+   "content": {
+    "trusted": {
+     "forge_hosts": [
+      "github.com"
+     ],
+     "forge_creds": {
+      "github.com": "token"
+     },
+     "critics": {
+      "@0000000000000000000000000000c0de": {
+       "authority": {
+        "source": "github-cache",
+        "mode": "review",
+        "write": false,
+        "reviewers": {
+         "architect": [
+          "synthetic_one"
+         ],
+         "approver": "synthetic_two",
+         "agent": "synthetic_three",
+         "automaton": "synthetic_four",
+         "named": "synthetic_five",
+         "lair": [
+          "synthetic_six"
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   "want": {
+    "status": 1,
+    "stderr": "any edit to the trust root needs a reviewed change to the pin",
+    "stderr_excludes": [
+     "synthetic_",
+     "@0000000000000000000000000000c0de",
+     "token"
+    ]
+   }
+  },
+  {
+   "name": "an extra reviewer in a role",
+   "layout": "xdg",
+   "file_mode": "600",
+   "dir_mode": "700",
+   "content": {
+    "trusted": {
+     "forge_hosts": [
+      "github.com"
+     ],
+     "forge_creds": {
+      "github.com": "anonymous"
+     },
+     "critics": {
+      "@0000000000000000000000000000c0de": {
+       "authority": {
+        "source": "github-cache",
+        "mode": "review",
+        "write": false,
+        "reviewers": {
+         "architect": [
+          "synthetic_one",
+          "synthetic_seven"
+         ],
+         "approver": "synthetic_two",
+         "agent": "synthetic_three",
+         "automaton": "synthetic_four",
+         "named": "synthetic_five",
+         "lair": [
+          "synthetic_six"
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   "want": {
+    "status": 1,
+    "stderr": "any edit to the trust root needs a reviewed change to the pin",
+    "stderr_excludes": [
+     "synthetic_",
+     "@0000000000000000000000000000c0de",
+     "seven"
+    ]
+   }
+  },
+  {
+   "name": "an extra key: a queue write grant",
+   "layout": "xdg",
+   "file_mode": "600",
+   "dir_mode": "700",
+   "content": {
+    "trusted": {
+     "forge_hosts": [
+      "github.com"
+     ],
+     "forge_creds": {
+      "github.com": "anonymous"
+     },
+     "critics": {
+      "@0000000000000000000000000000c0de": {
+       "authority": {
+        "source": "github-cache",
+        "mode": "review",
+        "write": false,
+        "reviewers": {
+         "architect": [
+          "synthetic_one"
+         ],
+         "approver": "synthetic_two",
+         "agent": "synthetic_three",
+         "automaton": "synthetic_four",
+         "named": "synthetic_five",
+         "lair": [
+          "synthetic_six"
+         ]
+        },
+        "queue_write": {
+         "forms": [
+          "@00000000000000000000000000000f00"
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   "want": {
+    "status": 1,
+    "stderr": "any edit to the trust root needs a reviewed change to the pin",
+    "stderr_excludes": [
+     "synthetic_",
+     "@0000000000000000000000000000c0de",
+     "queue_write",
+     "00000000000000000000000000000f00"
+    ]
+   }
+  },
+  {
+   "name": "a missing key: no forge credential kinds",
+   "layout": "xdg",
+   "file_mode": "600",
+   "dir_mode": "700",
+   "content": {
+    "trusted": {
+     "forge_hosts": [
+      "github.com"
+     ],
+     "critics": {
+      "@0000000000000000000000000000c0de": {
+       "authority": {
+        "source": "github-cache",
+        "mode": "review",
+        "write": false,
+        "reviewers": {
+         "architect": [
+          "synthetic_one"
+         ],
+         "approver": "synthetic_two",
+         "agent": "synthetic_three",
+         "automaton": "synthetic_four",
+         "named": "synthetic_five",
+         "lair": [
+          "synthetic_six"
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   "want": {
+    "status": 1,
+    "stderr": "any edit to the trust root needs a reviewed change to the pin",
+    "stderr_excludes": [
+     "synthetic_",
+     "@0000000000000000000000000000c0de",
+     "anonymous"
+    ]
+   }
+  },
+  {
+   "name": "an extra key, never its value",
+   "layout": "xdg",
+   "file_mode": "600",
+   "dir_mode": "700",
+   "content": {
+    "trusted": {
+     "forge_hosts": [
+      "github.com"
+     ],
+     "forge_creds": {
+      "github.com": "anonymous"
+     },
+     "critics": {
+      "@0000000000000000000000000000c0de": {
+       "authority": {
+        "source": "github-cache",
+        "mode": "review",
+        "write": false,
+        "reviewers": {
+         "architect": [
+          "synthetic_one"
+         ],
+         "approver": "synthetic_two",
+         "agent": "synthetic_three",
+         "automaton": "synthetic_four",
+         "named": "synthetic_five",
+         "lair": [
+          "synthetic_six"
+         ]
+        }
+       }
+      }
+     },
+     "praxis_signature": "Example Person's agents"
+    }
+   },
+   "want": {
+    "status": 1,
+    "stderr": "any edit to the trust root needs a reviewed change to the pin",
+    "stderr_excludes": [
+     "synthetic_",
+     "@0000000000000000000000000000c0de",
+     "praxis_signature",
+     "Example Person"
+    ]
+   }
+  },
+  {
+   "name": "an empty file",
+   "layout": "xdg",
+   "file_mode": "600",
+   "dir_mode": "700",
+   "raw": "",
+   "want": {
+    "status": 1,
+    "stderr": "any edit to the trust root needs a reviewed change to the pin",
+    "stderr_excludes": [
+     "synthetic_",
+     "@0000000000000000000000000000c0de"
+    ]
+   }
+  },
+  {
+   "name": "the pinned content twice",
+   "layout": "xdg",
+   "file_mode": "600",
+   "dir_mode": "700",
+   "raw": "{\"trusted\":{\"critics\":{\"@0000000000000000000000000000c0de\":{\"authority\":{\"mode\":\"review\",\"reviewers\":{\"agent\":\"synthetic_three\",\"approver\":\"synthetic_two\",\"architect\":[\"synthetic_one\"],\"automaton\":\"synthetic_four\",\"lair\":[\"synthetic_six\"],\"named\":\"synthetic_five\"},\"source\":\"github-cache\",\"write\":false}}},\"forge_creds\":{\"github.com\":\"anonymous\"},\"forge_hosts\":[\"github.com\"]}}\n{\"trusted\":{\"critics\":{\"@0000000000000000000000000000c0de\":{\"authority\":{\"mode\":\"review\",\"reviewers\":{\"agent\":\"synthetic_three\",\"approver\":\"synthetic_two\",\"architect\":[\"synthetic_one\"],\"automaton\":\"synthetic_four\",\"lair\":[\"synthetic_six\"],\"named\":\"synthetic_five\"},\"source\":\"github-cache\",\"write\":false}}},\"forge_creds\":{\"github.com\":\"anonymous\"},\"forge_hosts\":[\"github.com\"]}}\n",
+   "want": {
+    "status": 1,
+    "stderr": "any edit to the trust root needs a reviewed change to the pin",
+    "stderr_excludes": [
+     "synthetic_",
+     "@0000000000000000000000000000c0de"
+    ]
+   }
+  },
+  {
+   "name": "not JSON",
+   "layout": "xdg",
+   "file_mode": "600",
+   "dir_mode": "700",
+   "raw": "{\"trusted\": ",
+   "want": {
+    "status": 1,
+    "stderr": "any edit to the trust root needs a reviewed change to the pin",
+    "stderr_excludes": [
+     "synthetic_",
+     "@0000000000000000000000000000c0de"
+    ]
+   }
+  },
+  {
+   "name": "no file",
+   "layout": "xdg",
+   "file_mode": "600",
+   "dir_mode": "700",
+   "absent": true,
+   "want": {
+    "status": 1,
+    "stderr": "is not a regular file"
+   }
+  },
+  {
+   "name": "a symlink",
+   "layout": "symlink",
+   "file_mode": "600",
+   "dir_mode": "700",
+   "content": {
+    "trusted": {
+     "forge_hosts": [
+      "github.com"
+     ],
+     "forge_creds": {
+      "github.com": "anonymous"
+     },
+     "critics": {
+      "@0000000000000000000000000000c0de": {
+       "authority": {
+        "source": "github-cache",
+        "mode": "review",
+        "write": false,
+        "reviewers": {
+         "architect": [
+          "synthetic_one"
+         ],
+         "approver": "synthetic_two",
+         "agent": "synthetic_three",
+         "automaton": "synthetic_four",
+         "named": "synthetic_five",
+         "lair": [
+          "synthetic_six"
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   "want": {
+    "status": 1,
+    "stderr": "is not a regular file"
+   }
+  },
+  {
+   "name": "readable by the group",
+   "layout": "xdg",
+   "file_mode": "640",
+   "dir_mode": "700",
+   "content": {
+    "trusted": {
+     "forge_hosts": [
+      "github.com"
+     ],
+     "forge_creds": {
+      "github.com": "anonymous"
+     },
+     "critics": {
+      "@0000000000000000000000000000c0de": {
+       "authority": {
+        "source": "github-cache",
+        "mode": "review",
+        "write": false,
+        "reviewers": {
+         "architect": [
+          "synthetic_one"
+         ],
+         "approver": "synthetic_two",
+         "agent": "synthetic_three",
+         "automaton": "synthetic_four",
+         "named": "synthetic_five",
+         "lair": [
+          "synthetic_six"
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   "want": {
+    "status": 1,
+    "stderr": "is mode 640, want 600"
+   }
+  },
+  {
+   "name": "readable by everyone",
+   "layout": "xdg",
+   "file_mode": "644",
+   "dir_mode": "700",
+   "content": {
+    "trusted": {
+     "forge_hosts": [
+      "github.com"
+     ],
+     "forge_creds": {
+      "github.com": "anonymous"
+     },
+     "critics": {
+      "@0000000000000000000000000000c0de": {
+       "authority": {
+        "source": "github-cache",
+        "mode": "review",
+        "write": false,
+        "reviewers": {
+         "architect": [
+          "synthetic_one"
+         ],
+         "approver": "synthetic_two",
+         "agent": "synthetic_three",
+         "automaton": "synthetic_four",
+         "named": "synthetic_five",
+         "lair": [
+          "synthetic_six"
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   "want": {
+    "status": 1,
+    "stderr": "is mode 644, want 600"
+   }
+  },
+  {
+   "name": "read-only for the owner",
+   "layout": "xdg",
+   "file_mode": "400",
+   "dir_mode": "700",
+   "content": {
+    "trusted": {
+     "forge_hosts": [
+      "github.com"
+     ],
+     "forge_creds": {
+      "github.com": "anonymous"
+     },
+     "critics": {
+      "@0000000000000000000000000000c0de": {
+       "authority": {
+        "source": "github-cache",
+        "mode": "review",
+        "write": false,
+        "reviewers": {
+         "architect": [
+          "synthetic_one"
+         ],
+         "approver": "synthetic_two",
+         "agent": "synthetic_three",
+         "automaton": "synthetic_four",
+         "named": "synthetic_five",
+         "lair": [
+          "synthetic_six"
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   "want": {
+    "status": 1,
+    "stderr": "is mode 400, want 600"
+   }
+  },
+  {
+   "name": "a dir others can list",
+   "layout": "xdg",
+   "file_mode": "600",
+   "dir_mode": "755",
+   "content": {
+    "trusted": {
+     "forge_hosts": [
+      "github.com"
+     ],
+     "forge_creds": {
+      "github.com": "anonymous"
+     },
+     "critics": {
+      "@0000000000000000000000000000c0de": {
+       "authority": {
+        "source": "github-cache",
+        "mode": "review",
+        "write": false,
+        "reviewers": {
+         "architect": [
+          "synthetic_one"
+         ],
+         "approver": "synthetic_two",
+         "agent": "synthetic_three",
+         "automaton": "synthetic_four",
+         "named": "synthetic_five",
+         "lair": [
+          "synthetic_six"
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   "want": {
+    "status": 1,
+    "stderr": "is mode 755, want 700"
+   }
+  }
+ ]
+}

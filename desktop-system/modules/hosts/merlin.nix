@@ -84,6 +84,7 @@ let
           SSH_AUTH_SOCK = "%t/gcr/ssh";
           FIGARO_NO_SELF_SPAWN = "1";
         };
+        trustedConfigSha256 = "c6351c163681c1f1b3eb705054dc96aae72ea7036aaa4ea7b312fc495c68b83f";
       };
       my.keelDoor = {
         repos = [

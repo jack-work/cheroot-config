@@ -487,7 +487,10 @@ assert webServe.serviceConfig.TimeoutStartSec == "90s";
 assert webServe.requires == [ "tailscaled.service" ] && webServe.after == [ "tailscaled.service" ];
 assert webServe.wantedBy == [ "multi-user.target" ];
 assert ebacd.Service.ExecStart == [ "${hm.my.ebac.package}/bin/ebac daemon" ];
-assert ebacd.Service.ExecStartPre == [ (lib.getExe hm.my.ebac.discloseGate) ];
+assert lib.length ebacd.Service.ExecStartPre == 2;
+assert lib.hasSuffix "/bin/ebacd-trust-guard" (lib.head ebacd.Service.ExecStartPre);
+assert lib.last ebacd.Service.ExecStartPre == lib.getExe hm.my.ebac.discloseGate;
+assert hm.my.ebac.daemon.trustedConfigSha256 != null;
 assert builtins.elem "NO_COLOR" ebacdEnvNames && builtins.elem "PATH" ebacdEnvNames;
 assert lib.assertMsg (
   !(builtins.elem "EBAC_ROU2_KEY" ebacdEnvNames)

@@ -121,6 +121,32 @@ let
         fi
       '';
     };
+  mkTrustGuard =
+    pkgs: pin:
+    pkgs.writeShellApplication {
+      name = "ebacd-trust-guard";
+      runtimeInputs = [ pkgs.coreutils ];
+      text = ''
+        refuse() {
+          echo "ebacd: refused to start: $*" >&2
+          exit 1
+        }
+        file=''${XDG_CONFIG_HOME:-$HOME/.config}/ebac/config.json
+        dir=$(dirname "$file")
+        [[ -f $file && ! -L $file ]] || refuse "$file, ebac's trust root, is not a regular file"
+        [[ -d $dir && ! -L $dir ]] || refuse "$dir is not a directory"
+        me=$(id -u)
+        [[ $(stat -c %u "$file") == "$me" ]] || refuse "$file is not owned by $(id -un)"
+        [[ $(stat -c %u "$dir") == "$me" ]] || refuse "$dir is not owned by $(id -un)"
+        [[ $(stat -c %a "$file") == 600 ]] || refuse "$file is mode $(stat -c %a "$file"), want 600"
+        [[ $(stat -c %a "$dir") == 700 ]] || refuse "$dir is mode $(stat -c %a "$dir"), want 700"
+        sum=$(sha256sum <"$file") || refuse "$file cannot be read"
+        sum=''${sum%% *}
+        if [[ $sum != ${pin} ]]; then
+          refuse "$file has sha256 $sum, not the pinned ${pin}: any edit to the trust root needs a reviewed change to the pin"
+        fi
+      '';
+    };
 in
 {
   perSystem =
@@ -152,6 +178,18 @@ in
           }
           ''
             python3 "$fixtures/run.py" "$gate/bin/ebacd-disclose-gate" "$fixtures/cases.json"
+            touch $out
+          '';
+
+      checks.ebacd-trust-guard =
+        pkgs.runCommand "ebacd-trust-guard"
+          {
+            nativeBuildInputs = [ pkgs.python3 ];
+            guard = mkTrustGuard pkgs (builtins.fromJSON (builtins.readFile ../tests/ebacd-trust-guard/cases.json)).pin;
+            fixtures = ../tests/ebacd-trust-guard;
+          }
+          ''
+            python3 "$fixtures/run.py" "$guard/bin/ebacd-trust-guard" "$fixtures/cases.json"
             touch $out
           '';
 
@@ -204,6 +242,11 @@ in
             default = { };
             description = "ebacd's environment; its PATH must hold figaro and gh.";
           };
+          trustedConfigSha256 = lib.mkOption {
+            type = lib.types.nullOr (lib.types.strMatching "[0-9a-f]{64}");
+            default = null;
+            description = "The sha256 of the bytes of ~/.config/ebac/config.json, ebac's trust root when /etc/ebac is absent (`sha256sum`). Set, ebacd refuses to start unless the file is the user's, mode 600 in a 700 dir, and its bytes hash to this. Any edit, even whitespace or key order, needs a reviewed change to this pin.";
+          };
         };
       };
 
@@ -216,7 +259,11 @@ in
               After = [ "network-online.target" ];
             };
             Service = {
-              ExecStartPre = [ (lib.getExe cfg.discloseGate) ];
+              ExecStartPre =
+                lib.optional (cfg.daemon.trustedConfigSha256 != null) (
+                  lib.getExe (mkTrustGuard pkgs cfg.daemon.trustedConfigSha256)
+                )
+                ++ [ (lib.getExe cfg.discloseGate) ];
               ExecStart = "${lib.getExe cfg.package} daemon";
               Restart = "always";
               RestartSec = 10;
