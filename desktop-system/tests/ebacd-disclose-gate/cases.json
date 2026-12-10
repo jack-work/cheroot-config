@@ -1,0 +1,646 @@
+{
+ "cases": [
+  {
+   "name": "the deployment's list is set: no critic is read",
+   "env": {
+    "EBAC_DISCLOSE_NAMES": "/etc/example/disclose-names"
+   },
+   "critics": [
+    {
+     "name": "widget-pr",
+     "critic": {
+      "name": "widget-pr",
+      "mode": "review",
+      "host": "ghe.example.com"
+     }
+    }
+   ],
+   "want": {
+    "status": 0,
+    "calls": [],
+    "stderr_empty": true
+   }
+  },
+  {
+   "name": "unset, keel critics only",
+   "critics": [
+    {
+     "name": "notes-watch",
+     "critic": {
+      "name": "notes-watch",
+      "mode": "keel",
+      "source": "keel-threads"
+     }
+    },
+    {
+     "name": "rv-0001",
+     "critic": {
+      "name": "rv-0001",
+      "mode": "keel",
+      "source": "keel-threads"
+     }
+    }
+   ],
+   "want": {
+    "status": 0,
+    "calls": [
+     [
+      "ls",
+      "--live",
+      "-j"
+     ],
+     [
+      "show",
+      "--critic",
+      "notes-watch",
+      "--live",
+      "-j"
+     ],
+     [
+      "show",
+      "--critic",
+      "rv-0001",
+      "--live",
+      "-j"
+     ]
+    ],
+    "stderr_empty": true
+   }
+  },
+  {
+   "name": "unset, a PR critic on a GHE host is refused",
+   "critics": [
+    {
+     "name": "notes-watch",
+     "critic": {
+      "name": "notes-watch",
+      "mode": "keel",
+      "source": "keel-threads"
+     }
+    },
+    {
+     "name": "widget-pr",
+     "critic": {
+      "name": "widget-pr",
+      "mode": "review",
+      "host": "ghe.example.com"
+     }
+    }
+   ],
+   "want": {
+    "status": 1,
+    "calls": [
+     [
+      "ls",
+      "--live",
+      "-j"
+     ],
+     [
+      "show",
+      "--critic",
+      "notes-watch",
+      "--live",
+      "-j"
+     ],
+     [
+      "show",
+      "--critic",
+      "widget-pr",
+      "--live",
+      "-j"
+     ]
+    ],
+    "stderr": "widget-pr hold the GHE credential and EBAC_DISCLOSE_NAMES is unset"
+   }
+  },
+  {
+   "name": "empty counts as unset",
+   "env": {
+    "EBAC_DISCLOSE_NAMES": ""
+   },
+   "critics": [
+    {
+     "name": "widget-pr",
+     "critic": {
+      "name": "widget-pr",
+      "mode": "review",
+      "host": "ghe.example.com"
+     }
+    }
+   ],
+   "want": {
+    "status": 1,
+    "calls": [
+     [
+      "ls",
+      "--live",
+      "-j"
+     ],
+     [
+      "show",
+      "--critic",
+      "widget-pr",
+      "--live",
+      "-j"
+     ]
+    ],
+    "stderr": "widget-pr hold the GHE credential"
+   }
+  },
+  {
+   "name": "unset, an anonymous github.com cache passes",
+   "critics": [
+    {
+     "name": "issue-cache",
+     "critic": {
+      "name": "issue-cache",
+      "mode": "review",
+      "source": "github-cache",
+      "host": "github.com",
+      "forge_cred": "anonymous"
+     }
+    }
+   ],
+   "want": {
+    "status": 0,
+    "calls": [
+     [
+      "ls",
+      "--live",
+      "-j"
+     ],
+     [
+      "show",
+      "--critic",
+      "issue-cache",
+      "--live",
+      "-j"
+     ]
+    ],
+    "stderr_empty": true
+   }
+  },
+  {
+   "name": "unset, a cache holding the forge credential is refused",
+   "critics": [
+    {
+     "name": "issue-cache",
+     "critic": {
+      "name": "issue-cache",
+      "mode": "review",
+      "source": "github-cache",
+      "host": "ghe.example.com"
+     }
+    }
+   ],
+   "want": {
+    "status": 1,
+    "calls": [
+     [
+      "ls",
+      "--live",
+      "-j"
+     ],
+     [
+      "show",
+      "--critic",
+      "issue-cache",
+      "--live",
+      "-j"
+     ]
+    ],
+    "stderr": "issue-cache hold the GHE credential"
+   }
+  },
+  {
+   "name": "unset, keel mode over a forge source is refused",
+   "critics": [
+    {
+     "name": "odd-watch",
+     "critic": {
+      "name": "odd-watch",
+      "mode": "keel",
+      "source": "github-pr",
+      "host": "ghe.example.com"
+     }
+    }
+   ],
+   "want": {
+    "status": 1,
+    "calls": [
+     [
+      "ls",
+      "--live",
+      "-j"
+     ],
+     [
+      "show",
+      "--critic",
+      "odd-watch",
+      "--live",
+      "-j"
+     ]
+    ],
+    "stderr": "odd-watch hold the GHE credential"
+   }
+  },
+  {
+   "name": "unset, keel mode with no source is keel-threads",
+   "critics": [
+    {
+     "name": "plain-keel",
+     "critic": {
+      "name": "plain-keel",
+      "mode": "keel"
+     }
+    }
+   ],
+   "want": {
+    "status": 0,
+    "calls": [
+     [
+      "ls",
+      "--live",
+      "-j"
+     ],
+     [
+      "show",
+      "--critic",
+      "plain-keel",
+      "--live",
+      "-j"
+     ]
+    ],
+    "stderr_empty": true
+   }
+  },
+  {
+   "name": "unset, author mode with no source is a GHE author watch",
+   "critics": [
+    {
+     "name": "my-prs",
+     "critic": {
+      "name": "my-prs",
+      "mode": "author",
+      "host": "ghe.example.com"
+     }
+    }
+   ],
+   "want": {
+    "status": 1,
+    "calls": [
+     [
+      "ls",
+      "--live",
+      "-j"
+     ],
+     [
+      "show",
+      "--critic",
+      "my-prs",
+      "--live",
+      "-j"
+     ]
+    ],
+    "stderr": "my-prs hold the GHE credential"
+   }
+  },
+  {
+   "name": "unset, a Teams chat passes",
+   "critics": [
+    {
+     "name": "team-chat",
+     "critic": {
+      "name": "team-chat",
+      "mode": "teams"
+     }
+    }
+   ],
+   "want": {
+    "status": 0,
+    "calls": [
+     [
+      "ls",
+      "--live",
+      "-j"
+     ],
+     [
+      "show",
+      "--critic",
+      "team-chat",
+      "--live",
+      "-j"
+     ]
+    ],
+    "stderr_empty": true
+   }
+  },
+  {
+   "name": "unset, public releases, a goal beat, a roster and keel branches pass",
+   "critics": [
+    {
+     "name": "rel",
+     "critic": {
+      "name": "rel",
+      "mode": "review",
+      "source": "github-releases",
+      "host": "ghe.example.com"
+     }
+    },
+    {
+     "name": "beat",
+     "critic": {
+      "name": "beat",
+      "mode": "review",
+      "source": "goal-beat",
+      "host": "ghe.example.com"
+     }
+    },
+    {
+     "name": "roles",
+     "critic": {
+      "name": "roles",
+      "mode": "review",
+      "source": "aria-roster"
+     }
+    },
+    {
+     "name": "branches",
+     "critic": {
+      "name": "branches",
+      "mode": "review",
+      "source": "keel-branches"
+     }
+    }
+   ],
+   "want": {
+    "status": 0,
+    "calls": [
+     [
+      "ls",
+      "--live",
+      "-j"
+     ],
+     [
+      "show",
+      "--critic",
+      "rel",
+      "--live",
+      "-j"
+     ],
+     [
+      "show",
+      "--critic",
+      "beat",
+      "--live",
+      "-j"
+     ],
+     [
+      "show",
+      "--critic",
+      "roles",
+      "--live",
+      "-j"
+     ],
+     [
+      "show",
+      "--critic",
+      "branches",
+      "--live",
+      "-j"
+     ]
+    ],
+    "stderr_empty": true
+   }
+  },
+  {
+   "name": "unset, an org approval is refused",
+   "critics": [
+    {
+     "name": "approvals",
+     "critic": {
+      "name": "approvals",
+      "mode": "review",
+      "source": "org-approve",
+      "host": "ghe.example.com"
+     }
+    }
+   ],
+   "want": {
+    "status": 1,
+    "calls": [
+     [
+      "ls",
+      "--live",
+      "-j"
+     ],
+     [
+      "show",
+      "--critic",
+      "approvals",
+      "--live",
+      "-j"
+     ]
+    ],
+    "stderr": "approvals hold the GHE credential"
+   }
+  },
+  {
+   "name": "unset, a source this gate does not know is refused",
+   "critics": [
+    {
+     "name": "new-kind",
+     "critic": {
+      "name": "new-kind",
+      "mode": "review",
+      "source": "forge-future",
+      "host": "ghe.example.com"
+     }
+    }
+   ],
+   "want": {
+    "status": 1,
+    "calls": [
+     [
+      "ls",
+      "--live",
+      "-j"
+     ],
+     [
+      "show",
+      "--critic",
+      "new-kind",
+      "--live",
+      "-j"
+     ]
+    ],
+    "stderr": "new-kind hold the GHE credential"
+   }
+  },
+  {
+   "name": "unset, every holder is named",
+   "critics": [
+    {
+     "name": "widget-pr",
+     "critic": {
+      "name": "widget-pr",
+      "mode": "review",
+      "host": "ghe.example.com"
+     }
+    },
+    {
+     "name": "band",
+     "critic": {
+      "name": "band",
+      "mode": "review",
+      "source": "band-hub",
+      "host": "ghe.example.com"
+     }
+    }
+   ],
+   "want": {
+    "status": 1,
+    "calls": [
+     [
+      "ls",
+      "--live",
+      "-j"
+     ],
+     [
+      "show",
+      "--critic",
+      "widget-pr",
+      "--live",
+      "-j"
+     ],
+     [
+      "show",
+      "--critic",
+      "band",
+      "--live",
+      "-j"
+     ]
+    ],
+    "stderr": "widget-pr band hold the GHE credential"
+   }
+  },
+  {
+   "name": "unset, the critic list cannot be read",
+   "ls": "fail",
+   "critics": [],
+   "want": {
+    "status": 1,
+    "calls": [
+     [
+      "ls",
+      "--live",
+      "-j"
+     ]
+    ],
+    "stderr": "cannot list the critics"
+   }
+  },
+  {
+   "name": "unset, one critic cannot be read",
+   "critics": [
+    {
+     "name": "notes-watch",
+     "critic": {
+      "name": "notes-watch",
+      "mode": "keel",
+      "source": "keel-threads"
+     }
+    },
+    {
+     "name": "lost",
+     "show": "fail",
+     "critic": {
+      "name": "lost"
+     }
+    }
+   ],
+   "want": {
+    "status": 1,
+    "calls": [
+     [
+      "ls",
+      "--live",
+      "-j"
+     ],
+     [
+      "show",
+      "--critic",
+      "notes-watch",
+      "--live",
+      "-j"
+     ],
+     [
+      "show",
+      "--critic",
+      "lost",
+      "--live",
+      "-j"
+     ]
+    ],
+    "stderr": "cannot read critic lost"
+   }
+  },
+  {
+   "name": "unset, a broken critic form is skipped",
+   "critics": [
+    {
+     "name": "notes-watch",
+     "critic": {
+      "name": "notes-watch",
+      "mode": "keel",
+      "source": "keel-threads"
+     }
+    },
+    {
+     "name": "@00000000000000000000000000000b0b",
+     "row_mode": "?",
+     "critic": {}
+    }
+   ],
+   "want": {
+    "status": 0,
+    "calls": [
+     [
+      "ls",
+      "--live",
+      "-j"
+     ],
+     [
+      "show",
+      "--critic",
+      "notes-watch",
+      "--live",
+      "-j"
+     ]
+    ],
+    "stderr_empty": true
+   }
+  },
+  {
+   "name": "unset, no critics at all",
+   "ls": {
+    "critics": null,
+    "summary": {
+     "critics": 0
+    }
+   },
+   "critics": [],
+   "want": {
+    "status": 0,
+    "calls": [
+     [
+      "ls",
+      "--live",
+      "-j"
+     ]
+    ],
+    "stderr_empty": true
+   }
+  }
+ ]
+}

@@ -80,6 +80,47 @@ let
       passthru = { inherit text; };
       meta.mainProgram = "ebac";
     };
+  mkDiscloseGate =
+    pkgs: ebac:
+    pkgs.writeShellApplication {
+      name = "ebacd-disclose-gate";
+      runtimeInputs = [
+        ebac
+        pkgs.jq
+      ];
+      text = ''
+        if [[ -n ''${EBAC_DISCLOSE_NAMES:-} ]]; then
+          exit 0
+        fi
+        refuse() {
+          echo "ebacd: refused to start: $*" >&2
+          exit 1
+        }
+        roster=$(ebac ls --live -j) || refuse "cannot list the critics to check that none holds the GHE credential while EBAC_DISCLOSE_NAMES is unset"
+        names=$(jq -r '(.critics // [])[] | select(.mode != "?") | .critic' <<<"$roster") || refuse "cannot read the critic list"
+        held=()
+        while IFS= read -r name; do
+          [[ -n $name ]] || continue
+          critic=$(ebac show --critic "$name" --live -j) || refuse "cannot read critic $name to check its forge credential"
+          if jq -e '
+            .critic
+            | (.source // "") as $s
+            | (if $s != "" then $s
+               elif .mode == "teams" then "teams-chat"
+               elif .mode == "author" then "github-author"
+               elif .mode == "keel" then "keel-threads"
+               else "github-pr" end) as $src
+            | (.forge_cred // "") != "anonymous"
+              and ($src | IN("keel-threads", "keel-branches", "aria-roster", "github-releases", "goal-beat", "teams-chat", "teams-live") | not)
+          ' <<<"$critic" >/dev/null; then
+            held+=("$name")
+          fi
+        done <<<"$names"
+        if ((''${#held[@]} > 0)); then
+          refuse "''${held[*]} hold the GHE credential and EBAC_DISCLOSE_NAMES is unset: set the deployment's internal-names list or remove them"
+        fi
+      '';
+    };
 in
 {
   perSystem =
@@ -98,6 +139,22 @@ in
       };
     in
     {
+      checks.ebacd-disclose-gate =
+        pkgs.runCommand "ebacd-disclose-gate"
+          {
+            nativeBuildInputs = [ pkgs.python3 ];
+            gate = mkDiscloseGate pkgs (
+              pkgs.writeShellScriptBin "ebac" ''
+                exec ${pkgs.python3}/bin/python3 ${../tests/ebacd-disclose-gate/stub.py} "$@"
+              ''
+            );
+            fixtures = ../tests/ebacd-disclose-gate;
+          }
+          ''
+            python3 "$fixtures/run.py" "$gate/bin/ebacd-disclose-gate" "$fixtures/cases.json"
+            touch $out
+          '';
+
       checks.ebac-operator =
         pkgs.runCommand "ebac-operator"
           {
@@ -128,6 +185,12 @@ in
           type = lib.types.package;
           default = inputs.ebac.packages.${pkgs.stdenv.hostPlatform.system}.ebac;
         };
+        discloseGate = lib.mkOption {
+          type = lib.types.package;
+          readOnly = true;
+          default = mkDiscloseGate pkgs cfg.package;
+          description = "ebacd's ExecStartPre: refuses to start while a critic holds the GHE credential and EBAC_DISCLOSE_NAMES is unset.";
+        };
         operator = lib.mkOption {
           type = lib.types.package;
           readOnly = true;
@@ -153,6 +216,7 @@ in
               After = [ "network-online.target" ];
             };
             Service = {
+              ExecStartPre = [ (lib.getExe cfg.discloseGate) ];
               ExecStart = "${lib.getExe cfg.package} daemon";
               Restart = "always";
               RestartSec = 10;

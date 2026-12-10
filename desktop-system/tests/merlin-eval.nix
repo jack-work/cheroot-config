@@ -15,6 +15,9 @@ let
   firewallRules = text: builtins.filter (lib.hasPrefix "iptables -") (lib.splitString "\n" text);
   unit = hm.systemd.user.services.figaro;
   ebacd = hm.systemd.user.services.ebacd;
+  ebacdEnvNames = map (
+    e: lib.head (lib.splitString "=" (lib.removePrefix "\"" e))
+  ) ebacd.Service.Environment;
   keelDoor = hm.systemd.user.services.keel-door;
   approvals = hm.systemd.user.services.figaro-approvals;
   backup = hm.systemd.user.services.home-backup;
@@ -484,6 +487,14 @@ assert webServe.serviceConfig.TimeoutStartSec == "90s";
 assert webServe.requires == [ "tailscaled.service" ] && webServe.after == [ "tailscaled.service" ];
 assert webServe.wantedBy == [ "multi-user.target" ];
 assert ebacd.Service.ExecStart == [ "${hm.my.ebac.package}/bin/ebac daemon" ];
+assert ebacd.Service.ExecStartPre == [ (lib.getExe hm.my.ebac.discloseGate) ];
+assert builtins.elem "NO_COLOR" ebacdEnvNames && builtins.elem "PATH" ebacdEnvNames;
+assert lib.assertMsg (
+  !(builtins.elem "EBAC_ROU2_KEY" ebacdEnvNames)
+) "ebacd names EBAC_ROU2_KEY, which ebac stopped reading at eb4c14b: the relay key is EBAC_RELAY_KEY";
+assert lib.assertMsg (
+  builtins.elem "EBAC_RELAY_KEY" ebacdEnvNames -> builtins.elem "EBAC_GHE_SOCKET" ebacdEnvNames
+) "ebacd names EBAC_RELAY_KEY without EBAC_GHE_SOCKET: the relay key serves only the GHE relay adapter";
 assert hm.my.ebac.operator.outPath != hm.my.ebac.package.outPath;
 assert builtins.elem hm.my.ebac.operator hm.home.packages;
 assert !(builtins.elem hm.my.ebac.package hm.home.packages);
@@ -501,9 +512,9 @@ assert
   ebacLocked.url == "ssh://git@spain/jack/ebac.git"
   && ebacLocked.ref == "master"
   && ebacLocked.allRefs;
-assert ebacLocked.rev == "7f1ac8b6f2bef4163c66847a104a1f5614dcb1bd";
-assert ebacLocked.narHash == "sha256-JE+9N8SLPnG1nfXpg5FA6xIMDubf9w67XQL5ic634+c=";
-assert lib.hasSuffix "-7f1ac8b" hm.my.ebac.package.name;
+assert ebacLocked.rev == "5de058c975d05467a5eed0a4d6dcf6810cd19282";
+assert ebacLocked.narHash == "sha256-i/sL+78G3w1XBZBFggeg/7S/9Q7WYxM/lM1I7H4OM5k=";
+assert lib.hasSuffix "-5de058c" hm.my.ebac.package.name;
 assert approvalsLocked.url == "ssh://git@spain/jack/approvals.git";
 assert approvalsLocked.rev == "5b994b53716414dd43b32eb74248c28f4b8ea17f";
 assert approvalsLocked.ref == "refs/heads/main" && approvalsLocked.allRefs;
