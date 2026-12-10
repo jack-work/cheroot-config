@@ -111,6 +111,11 @@ let
         };
         Install.WantedBy = [ "graphical-session.target" ];
       };
+      home.activation.stopEbacGhCacheStopgap = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+        if ${pkgs.systemd}/bin/systemctl --user --quiet is-active ebac-gh-cache-stopgap.timer 2>/dev/null; then
+          run ${pkgs.systemd}/bin/systemctl --user stop ebac-gh-cache-stopgap.timer
+        fi
+      '';
       home.activation.dropOptOnePasswordAutostart = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         stale="$HOME/.config/autostart/1password.desktop"
         if [ -f "$stale" ] && [ ! -L "$stale" ] && ${pkgs.gnugrep}/bin/grep -q '^Exec=/opt/1Password/' "$stale"; then

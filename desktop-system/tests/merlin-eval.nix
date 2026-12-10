@@ -506,6 +506,8 @@ assert lib.hasInfix
   (builtins.unsafeDiscardStringContext "exec ${lib.getExe hm.my.ebac.package} --caller=\"$claim\" \"$@\"")
   (builtins.unsafeDiscardStringContext hm.my.ebac.operator.text);
 assert ebacd.Service.Restart == "always";
+assert hm.home.activation.stopEbacGhCacheStopgap.after == [ "writeBoundary" ];
+assert lib.hasInfix "/bin/systemctl --user stop ebac-gh-cache-stopgap.timer\n" hm.home.activation.stopEbacGhCacheStopgap.data;
 assert daemonPath != null && builtins.elem daemonPath ebacd.Service.Environment;
 assert builtins.all (e: builtins.elem e ebacd.Service.Environment) [
   "SSH_AUTH_SOCK=%t/gcr/ssh"
