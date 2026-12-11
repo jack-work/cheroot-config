@@ -27,7 +27,7 @@
     };
 
     ebac = {
-      url = "git+ssh://git@spain/jack/ebac.git?ref=master&allRefs=1&rev=b8384d6e26b1ee26680ad42b83df2475f7d2aa1f";
+      url = "git+ssh://git@spain/jack/ebac.git?ref=master&allRefs=1&rev=bf6fc90667cdfe15041d91195cdf7cc0160fc53d";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
