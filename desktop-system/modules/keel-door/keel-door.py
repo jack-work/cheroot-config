@@ -16,7 +16,7 @@ REPOS = set(filter(None, os.environ["KEEL_DOOR_REPOS"].split(",")))
 UPSTREAM_TIMEOUT = 90
 DOC_REV = re.compile(r"^/api/r/([A-Za-z0-9._-]+)/log"
                      r"\?n=1&path=((?:[A-Za-z0-9._~+-]|%[0-9A-F]{2})+)"
-                     r"&rev=main$")
+                     r"&rev=HEAD$")
 ALLOWED = [
     re.compile(r"^/api/r/([A-Za-z0-9._-]+)/threads(\?.*)?$"),
     re.compile(r"^/api/v1/r/([A-Za-z0-9._-]+)/events(\?.*)?$"),
