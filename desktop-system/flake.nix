@@ -62,7 +62,7 @@
     };
 
     kingdom = {
-      url = "github:jack-work/kingdom/6bc668c701aa841e3d8e32a3ff5d7ba30c70dfea";
+      url = "github:jack-work/kingdom/94a095670d67105827c3d5d8b9ce2e3bec7736bc";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.flake-parts.follows = "flake-parts";
       inputs.import-tree.follows = "import-tree";

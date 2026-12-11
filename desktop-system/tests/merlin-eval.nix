@@ -421,10 +421,10 @@ assert lib.assertMsg (
   }) rou2OutfitModels
 ) "rou2 outfits are not rou2OutfitModels: ${builtins.toJSON renderedRou2Outfits}";
 assert lib.assertMsg (
-  builtins.all (r: builtins.elem "opus5-auto" r.outfits && builtins.elem "sonn5-auto" r.outfits) (
+  builtins.all (r: builtins.all (o: builtins.elem o r.outfits) [ "opus5-auto" "sonn5-auto" "sonn5-kic2" ]) (
     builtins.attrValues hm.my.roles.roles
   )
-) "a Merlin role does not grant opus5-auto and sonn5-auto: ${
+) "a Merlin role does not grant opus5-auto, sonn5-auto and sonn5-kic2: ${
   builtins.toJSON (builtins.mapAttrs (_: r: r.outfits) hm.my.roles.roles)
 }";
 assert lib.assertMsg (
