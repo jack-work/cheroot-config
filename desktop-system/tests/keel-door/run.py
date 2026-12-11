@@ -1,4 +1,6 @@
 import http.server
+import importlib.machinery
+import importlib.util
 import json
 import os
 import socket
@@ -80,6 +82,22 @@ def check(sock, case):
     return problems
 
 
+def load_route(door_bin):
+    loader = importlib.machinery.SourceFileLoader("keel_door", door_bin)
+    module = importlib.util.module_from_spec(
+        importlib.util.spec_from_loader("keel_door", loader))
+    loader.exec_module(module)
+    return module.route
+
+
+def check_route(route, case):
+    m = route(case["path"])
+    got = m.group(1) if m else None
+    if got != case["want"]["repo"]:
+        return [f"route gave {got!r}, want {case['want']['repo']!r}"]
+    return []
+
+
 def main(door_bin, cases_path):
     with open(cases_path) as f:
         spec = json.load(f)
@@ -95,11 +113,20 @@ def main(door_bin, cases_path):
                 f"{sys.executable} -c 'print(\"{BEARER}\")'",
             "KEEL_DOOR_REPOS": ",".join(spec["repos"]),
         }
+        os.environ.update(env)
+        route = load_route(door_bin)
+        failed = 0
+        for case in spec["route"]:
+            problems = check_route(route, case)
+            if problems:
+                failed += 1
+                print(f"FAIL route() {case['name']}: {'; '.join(problems)}")
+            else:
+                print(f"ok   route() {case['name']}")
         door = subprocess.Popen([door_bin], env=env,
                                 stderr=subprocess.DEVNULL)
         try:
             wait_for(sock, door)
-            failed = 0
             for case in spec["cases"]:
                 problems = check(sock, case)
                 if problems:
@@ -111,7 +138,8 @@ def main(door_bin, cases_path):
             door.terminate()
             door.wait(timeout=10)
             upstream.shutdown()
-    print(f"keel-door: {len(spec['cases']) - failed} ok, {failed} FAIL")
+    total = len(spec["route"]) + len(spec["cases"])
+    print(f"keel-door: {total - failed} ok, {failed} FAIL")
     return 1 if failed else 0
 
 

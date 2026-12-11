@@ -1,5 +1,14 @@
 {
   "repos": ["jack-example-notes", "jack-example-scratch"],
+  "route": [
+    {"name": "the doc revision read as ebac sends it routes to its repo", "path": "/api/r/jack-example-notes/log?n=1&path=plain.md&rev=HEAD", "want": {"repo": "jack-example-notes"}},
+    {"name": "threads route to their repo", "path": "/api/r/jack-example-notes/threads", "want": {"repo": "jack-example-notes"}},
+    {"name": "events route to their repo", "path": "/api/v1/r/jack-example-notes/events?after=0", "want": {"repo": "jack-example-notes"}},
+    {"name": "a doc revision read with a newline after rev=HEAD", "path": "/api/r/jack-example-notes/log?n=1&path=plain.md&rev=HEAD\n", "want": {"repo": null}},
+    {"name": "threads with a newline after the path", "path": "/api/r/jack-example-notes/threads\n", "want": {"repo": null}},
+    {"name": "threads with a newline after the query", "path": "/api/r/jack-example-notes/threads?place=0\n", "want": {"repo": null}},
+    {"name": "events with a newline after the query", "path": "/api/v1/r/jack-example-notes/events?after=0\n", "want": {"repo": null}}
+  ],
   "cases": [
     {"name": "a doc revision read of a forwarded repo, as ebac's DocRev sends it (rev=HEAD, keel's default branch)", "path": "/api/r/jack-example-notes/log?n=1&path=notes%2F2031%2F04%2Fexample.md&rev=HEAD", "want": {"status": 200, "forwarded": "/api/r/jack-example-notes/log?n=1&path=notes%2F2031%2F04%2Fexample.md&rev=HEAD"}},
     {"name": "a doc at the repo root", "path": "/api/r/jack-example-notes/log?n=1&path=plain.md&rev=HEAD", "want": {"status": 200, "forwarded": "/api/r/jack-example-notes/log?n=1&path=plain.md&rev=HEAD"}},

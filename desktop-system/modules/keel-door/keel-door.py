@@ -14,12 +14,12 @@ SOCKET = os.environ["KEEL_DOOR_SOCKET"]
 TOKEN_COMMAND = shlex.split(os.environ["KEEL_DOOR_TOKEN_COMMAND"])
 REPOS = set(filter(None, os.environ["KEEL_DOOR_REPOS"].split(",")))
 UPSTREAM_TIMEOUT = 90
-DOC_REV = re.compile(r"^/api/r/([A-Za-z0-9._-]+)/log"
+DOC_REV = re.compile(r"/api/r/([A-Za-z0-9._-]+)/log"
                      r"\?n=1&path=((?:[A-Za-z0-9._~+-]|%[0-9A-F]{2})+)"
-                     r"&rev=HEAD$")
+                     r"&rev=HEAD")
 ALLOWED = [
-    re.compile(r"^/api/r/([A-Za-z0-9._-]+)/threads(\?.*)?$"),
-    re.compile(r"^/api/v1/r/([A-Za-z0-9._-]+)/events(\?.*)?$"),
+    re.compile(r"/api/r/([A-Za-z0-9._-]+)/threads(\?.*)?"),
+    re.compile(r"/api/v1/r/([A-Za-z0-9._-]+)/events(\?.*)?"),
     DOC_REV,
 ]
 PATHSPEC_MAGIC = set("*?[]\\")
@@ -37,7 +37,7 @@ def literal_repo_path(doc):
 
 
 def route(path):
-    m = next(filter(None, (r.match(path) for r in ALLOWED)), None)
+    m = next(filter(None, (r.fullmatch(path) for r in ALLOWED)), None)
     if m and m.re is DOC_REV and not literal_repo_path(m.group(2)):
         return None
     return m
@@ -115,10 +115,15 @@ class Server(socketserver.ThreadingMixIn, socketserver.UnixStreamServer):
     daemon_threads = True
 
 
-try:
-    os.unlink(SOCKET)
-except FileNotFoundError:
-    pass
-server = Server(SOCKET, Handler)
-os.chmod(SOCKET, 0o600)
-server.serve_forever()
+def main():
+    try:
+        os.unlink(SOCKET)
+    except FileNotFoundError:
+        pass
+    server = Server(SOCKET, Handler)
+    os.chmod(SOCKET, 0o600)
+    server.serve_forever()
+
+
+if __name__ == "__main__":
+    main()
