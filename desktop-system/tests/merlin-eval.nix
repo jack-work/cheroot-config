@@ -421,6 +421,13 @@ assert lib.assertMsg (
   }) rou2OutfitModels
 ) "rou2 outfits are not rou2OutfitModels: ${builtins.toJSON renderedRou2Outfits}";
 assert lib.assertMsg (
+  builtins.all (r: builtins.elem "opus5-auto" r.outfits && builtins.elem "sonn5-auto" r.outfits) (
+    builtins.attrValues hm.my.roles.roles
+  )
+) "a Merlin role does not grant opus5-auto and sonn5-auto: ${
+  builtins.toJSON (builtins.mapAttrs (_: r: r.outfits) hm.my.roles.roles)
+}";
+assert lib.assertMsg (
   renderedUnitShape == figaroUnitShape
 ) "figaro.service is not figaroUnitShape: ${builtins.toJSON renderedUnitShape}";
 assert hm.systemd.user.sockets.figaro.Unit.X-SwitchMethod == "keep-old";
