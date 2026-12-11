@@ -434,7 +434,10 @@ assert lib.assertMsg (
 assert lib.assertMsg (
   builtins.mapAttrs (_: r: lib.filterAttrs (_: v: v != null) r.fanout) hm.my.roles.roles
   == {
-    backend-executor.max_children = 0;
+    backend-executor = {
+      max_children = 2;
+      quota = 2;
+    };
     backend-knight = fullThrottle;
     backend-lead = { };
     backend-strategist = fullThrottle;
@@ -448,7 +451,7 @@ assert lib.assertMsg (
     frontend-strategist = fullThrottle;
     inspector = fullThrottle;
   }
-) "Merlin role fan-out is not the live forms' 40 and 40 on the full-throttle seats, 0 on El Zapador, unmanaged elsewhere: ${
+) "Merlin role fan-out is not the live forms' 40 and 40 on the full-throttle seats, 2 and 2 on El Zapador, unmanaged elsewhere: ${
   builtins.toJSON (builtins.mapAttrs (_: r: r.fanout) hm.my.roles.roles)
 }";
 assert lib.assertMsg (
