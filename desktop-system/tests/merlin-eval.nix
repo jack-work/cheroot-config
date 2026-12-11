@@ -199,9 +199,9 @@ assert builtins.all (
 assert installed.boot.loader.systemd-boot.enable && !installed.boot.loader.efi.canTouchEfiVariables;
 assert installed.fileSystems."/home".neededForBoot;
 assert merlinFigaroLocked.url == "ssh://git@spain/jack/figaro.git";
-assert merlinFigaroLocked.ref == "refs/heads/release" && merlinFigaroLocked.allRefs;
-assert merlinFigaroLocked.rev == "f1529b1443eddba91d90d118a4fc117530140ee4";
-assert merlinFigaroLocked.narHash == "sha256-kwWSH0KJ0UxHkjYiz75EN78mQhtxPaBcYt662tzK6/4=";
+assert merlinFigaroLocked.ref == "refs/tags/v0.103.5" && merlinFigaroLocked.allRefs;
+assert merlinFigaroLocked.rev == "a004ef97a46bc35b86dc29c0f6fd1a8c58d41643";
+assert merlinFigaroLocked.narHash == "sha256-E/eO49KU9kSTR4pSzFvRy2TI7KtJxuEHMQJAQNTJcE4=";
 assert hm.home.username == "gluck" && hm.home.homeDirectory == "/home/gluck";
 assert
   let
@@ -214,7 +214,7 @@ assert
   && !builtins.elem plainTmux.outPath installedPackages
   && !(hm.xdg.configFile ? "tmux/tmux.conf")
   && !(hm.home.activation ? cloneTpm);
-assert lib.versionAtLeast hm.programs.figaro.package.version "0.102.5";
+assert lib.versionAtLeast hm.programs.figaro.package.version "0.103.5";
 assert
   let
     pkgs = flake.inputs.nixpkgs.legacyPackages.x86_64-linux;
@@ -279,8 +279,6 @@ assert
   && lib.hasInfix "spawn-at-startup \"mako\"" hm.xdg.configFile."niri/config.kdl".text
   && lib.hasInfix "spawn \"rofi\"" hm.xdg.configFile."niri/config.kdl".text
   && lib.hasInfix "spawn \"alacritty\"" hm.xdg.configFile."niri/config.kdl".text;
-assert lib.versionAtLeast hm.programs.figaro.package.version "0.102.2";
-assert !hm.programs.figaro.restartOnSwitch;
 assert !system.services.figaro.enable;
 assert !(system.systemd.services ? figaro);
 assert system.networking.hostName == "merlin";
@@ -352,11 +350,27 @@ assert builtins.all (name: !(hm.home.sessionVariables ? ${name})) [
   "FIGARO_CONFIG_DIR"
   "FIGARO_CACHE_DIR"
   "FIGARO_RUNTIME_DIR"
+  "FIGARO_CONFIG_BASE"
 ];
 assert hm.home.sessionVariables.FIGARO_NO_SELF_SPAWN == "1";
+assert builtins.all (
+  d: lib.hasPrefix "${flake.inputs.merlin-figaro}/" d.file
+) flake.homeConfigurations."gluck@merlin".options.programs.figaro.daemon.enable.declarationPositions;
+assert hm.programs.figaro.outfits == { } && !(hm.xdg.dataFile ? "figaro/base");
 assert unit.Service.ExecStart == [ "${hm.programs.figaro.package}/bin/figaro --angelus" ];
-assert unit.Unit.X-SwitchMethod == "keep-old";
-assert hm.systemd.user.sockets ? figaro;
+assert unit.Service.Type == "notify" && unit.Service.WatchdogSec == "60s";
+assert unit.Service.TimeoutStopSec == 80 && unit.Service.KillMode == "mixed";
+assert unit.Unit.X-SwitchMethod == "restart";
+assert hm.systemd.user.sockets.figaro.Unit.X-SwitchMethod == "keep-old";
+assert unit.Service.Sockets == "figaro.socket";
+assert builtins.elem ''"FIGARO_CONFIG_DIR=${hm.xdg.configHome}/figaro"'' unit.Service.Environment;
+assert builtins.elem ''"FIGARO_RUNTIME_DIR=%t/figaro"'' unit.Service.Environment;
+assert builtins.elem ''"FIGARO_NO_SELF_SPAWN=1"'' unit.Service.Environment;
+assert !builtins.any (lib.hasInfix "FIGARO_CONFIG_BASE=") unit.Service.Environment;
+assert hm.my.figaro.package == hm.programs.figaro.package;
+assert builtins.all (p: p == hm.programs.figaro.package) (
+  builtins.filter (p: lib.getName p == "figaro") hm.home.packages
+);
 assert builtins.any (lib.hasInfix "SSH_AUTH_SOCK=%t/gcr/ssh") unit.Service.Environment;
 assert builtins.any (
   e: lib.hasInfix "PATH=%h/.local/state/hush/bin:" e && lib.hasInfix ":/run/current-system/sw/bin" e
