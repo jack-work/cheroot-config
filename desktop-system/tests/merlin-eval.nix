@@ -14,6 +14,14 @@ let
     );
   firewallRules = text: builtins.filter (lib.hasPrefix "iptables -") (lib.splitString "\n" text);
   unit = hm.systemd.user.services.figaro;
+  charterFigaro = flake.inputs.charter.inputs.figaro;
+  sharedFigaroHome =
+    (flake.inputs.flake-parts.lib.mkFlake {
+      inputs = flake.inputs // {
+        self = flake;
+        merlin-figaro = charterFigaro;
+      };
+    } (flake.inputs.import-tree ../modules)).homeConfigurations."gluck@merlin";
   ebacd = hm.systemd.user.services.ebacd;
   ebacdEnvNames = map (
     e: lib.head (lib.splitString "=" (lib.removePrefix "\"" e))
@@ -356,6 +364,14 @@ assert hm.home.sessionVariables.FIGARO_NO_SELF_SPAWN == "1";
 assert builtins.all (
   d: lib.hasPrefix "${flake.inputs.merlin-figaro}/" d.file
 ) flake.homeConfigurations."gluck@merlin".options.programs.figaro.daemon.enable.declarationPositions;
+assert builtins.all (
+  d: lib.hasPrefix "${charterFigaro}/" d.file
+) sharedFigaroHome.options.programs.figaro.daemon.enable.declarationPositions;
+assert
+  sharedFigaroHome.config.systemd.user.services.figaro.Service.ExecStart == [
+    "${sharedFigaroHome.config.programs.figaro.package}/bin/figaro --angelus"
+  ];
+assert lib.hasSuffix "-home-manager-generation.drv" sharedFigaroHome.activationPackage.drvPath;
 assert hm.programs.figaro.outfits == { } && !(hm.xdg.dataFile ? "figaro/base");
 assert unit.Service.ExecStart == [ "${hm.programs.figaro.package}/bin/figaro --angelus" ];
 assert unit.Service.Type == "notify" && unit.Service.WatchdogSec == "60s";

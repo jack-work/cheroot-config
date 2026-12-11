@@ -46,7 +46,9 @@ let
         "merlin-tunnels"
         "figscope"
       ] ++ [ "${inputs.merlin-figaro}/nix/hm-module.nix" ];
-      disabledModules = [ "${inputs.figaro}/nix/hm-module.nix" ];
+      disabledModules = lib.optional (
+        inputs.charter.inputs.figaro.outPath != inputs.merlin-figaro.outPath
+      ) "${inputs.charter.inputs.figaro}/nix/hm-module.nix";
       home.uid = 1000;
       nix.package = pkgs.nix;
       i18n.glibcLocales = pkgs.glibcLocales.override {
