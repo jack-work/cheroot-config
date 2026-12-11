@@ -51,6 +51,16 @@ let
   backup = hm.systemd.user.services.home-backup;
   prune = hm.systemd.user.services.home-backup-prune;
   figscope = hm.systemd.user.services.figscope;
+  renderedOutfit =
+    name: builtins.fromTOML (builtins.readFile hm.xdg.configFile."figaro/outfits/${name}.toml".source);
+  rou2OutfitModels = {
+    "model/opus5-auto" = "claude-opus-5-5@auto";
+    "model/sonn5-auto" = "claude-sonnet-5-5@auto";
+  };
+  renderedRou2Outfits = builtins.mapAttrs (name: _: {
+    inherit (renderedOutfit name) layers;
+    model = (renderedOutfit name).system.model;
+  }) rou2OutfitModels;
   keelSync = hm.systemd.user.services.keel-sync;
   keelSyncPath = lib.findFirst (lib.hasPrefix "export PATH=") "" (
     lib.splitString "\n" (builtins.readFile (lib.head (lib.toList keelSync.Service.ExecStart)))
@@ -393,6 +403,15 @@ assert
   ];
 assert lib.hasSuffix "-home-manager-generation.drv" sharedFigaroHome.activationPackage.drvPath;
 assert hm.programs.figaro.outfits == { } && !(hm.xdg.dataFile ? "figaro/base");
+assert lib.assertMsg (
+  renderedRou2Outfits == builtins.mapAttrs (_: model: {
+    layers = [
+      "house"
+      "via-rou2"
+    ];
+    inherit model;
+  }) rou2OutfitModels
+) "rou2 outfits are not rou2OutfitModels: ${builtins.toJSON renderedRou2Outfits}";
 assert lib.assertMsg (
   renderedUnitShape == figaroUnitShape
 ) "figaro.service is not figaroUnitShape: ${builtins.toJSON renderedUnitShape}";

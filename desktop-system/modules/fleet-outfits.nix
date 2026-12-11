@@ -1,6 +1,19 @@
+let
+  viaRou2 = model: {
+    layers = [
+      "house"
+      "via-rou2"
+    ];
+    system.model = model;
+  };
+  opusAuto = viaRou2 "claude-opus-5-5@auto";
+  sonnetAuto = viaRou2 "claude-sonnet-5-5@auto";
+in
 {
   flake.modules.homeManager.fleet-outfits = {
     my.figaro.outfits = {
+      "model/opus5-auto" = opusAuto;
+      "model/sonn5-auto" = sonnetAuto;
       "model/sonncop" = {
         layers = [
           "house"
