@@ -53,7 +53,7 @@ the stop.
 1. Pause reviewers for that minute.
 2. Remove the runtime drop-in that holds the daemon on 0.103.4, then reload:
    `rm /run/user/1000/systemd/user/figaro.service.d/90-king-0103-4.conf` and
-   `systemctl --user daemon-reload`.
+   `systemctl --user daemon-reload`. Keep a copy of the file for rollback.
 3. `systemctl --user stop figaro.socket figaro.service`
 4. Switch: `home-manager switch --flake .#gluck@merlin`.
 5. `systemctl --user start figaro.socket figaro.service`
@@ -64,7 +64,19 @@ the stop.
 7. `rm ~/.local/bin/figaro`, the hand link to 0.103.4 ahead of the home's
    figaro on interactive PATH.
 
-Rollback is the previous generation's `activate` (2cv8hh86).
+Rollback puts a 0.103 figaro back under the unit before anything starts it:
+the previous generation's unit starts 0.102.5, which must never open a store
+0.103 has migrated, and 0.102.5 has no refusal for a newer store.
+
+1. `systemctl --user stop figaro.socket figaro.service`
+2. Put the drop-in back:
+   `/run/user/1000/systemd/user/figaro.service.d/90-king-0103-4.conf`, or
+   any drop-in whose `ExecStart` is a 0.103 figaro.
+3. Run the previous home generation's `activate`.
+4. `systemctl --user daemon-reload`
+5. `systemctl --user start figaro.socket figaro.service`
+6. Check that the daemon's executable (`readlink -f /proc/<MainPID>/exe`) is
+   a 0.103 build.
 
 The store comes from gluck by a cold copy with both daemons stopped. Do not
 start `figaro.service` on Merlin before that copy is in place, or it creates
