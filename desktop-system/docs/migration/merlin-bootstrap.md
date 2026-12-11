@@ -33,9 +33,38 @@ as the user unit `figaro.service` on the default directories
 unit comes from merlin-figaro's own home-manager module, so unit and binary
 move together. The NixOS `services.figaro` daemon stays off. A home-manager
 switch that changes `figaro.service` (the figaro package or anything in the
-unit, PATH included) restarts it (`X-SwitchMethod=restart`): the old daemon
-drains its running turns for up to a minute, inside the unit's 80 s stop
-timeout, and CLI calls made meanwhile queue in `figaro.socket`.
+unit, PATH included) restarts it (`X-SwitchMethod=restart`). Once the daemon
+already runs under this unit, that restart drains: the old daemon finishes
+its running turns for up to a minute, inside the unit's 80 s stop timeout,
+and CLI calls made meanwhile queue in `figaro.socket`.
+
+The first switch onto this unit does not drain that way. A daemon started
+under the older `Type=exec` unit has no watchdog and never pings. The switch
+runs `daemon-reload` before its restarts, and the reload arms the new unit's
+60 s watchdog against the running daemon, already overdue: it gets
+`SIGQUIT` (`WatchdogSignal`) before the restart arrives, so its turns die
+undrained. For that switch, stop the daemon by hand, so it drains inside the
+old unit's own stop timeout, and start it after. Stop the socket too, or a
+CLI call starts the daemon again under the old unit; CLI calls fail while
+both are down. Run these outside `figaro.service`'s cgroup (a terminal, or
+`systemd-run --user`): a figaro's own tool calls run inside it and die at
+the stop.
+
+1. Pause reviewers for that minute.
+2. Remove the runtime drop-in that holds the daemon on 0.103.4, then reload:
+   `rm /run/user/1000/systemd/user/figaro.service.d/90-king-0103-4.conf` and
+   `systemctl --user daemon-reload`.
+3. `systemctl --user stop figaro.socket figaro.service`
+4. Switch: `home-manager switch --flake .#gluck@merlin`.
+5. `systemctl --user start figaro.socket figaro.service`
+6. Verify: the daemon's executable (`readlink -f /proc/<MainPID>/exe`) is
+   the a004ef97a build, and
+   `systemctl --user show figaro.service -p NRestarts -p Result` prints
+   `NRestarts=0` and `Result=success`.
+7. `rm ~/.local/bin/figaro`, the hand link to 0.103.4 ahead of the home's
+   figaro on interactive PATH.
+
+Rollback is the previous generation's `activate` (2cv8hh86).
 
 The store comes from gluck by a cold copy with both daemons stopped. Do not
 start `figaro.service` on Merlin before that copy is in place, or it creates
