@@ -568,9 +568,9 @@ assert
   ebacLocked.url == "ssh://git@spain/jack/ebac.git"
   && ebacLocked.ref == "master"
   && ebacLocked.allRefs;
-assert ebacLocked.rev == "bf6fc90667cdfe15041d91195cdf7cc0160fc53d";
-assert ebacLocked.narHash == "sha256-Y4sLZa1rR2SkXvH/SPNOrBlcv2uAbjQfP8dEpyO0aNM=";
-assert lib.hasSuffix "-bf6fc90" hm.my.ebac.package.name;
+assert ebacLocked.rev == "389473716f0d250afcc88d84e00ad163cb747868";
+assert ebacLocked.narHash == "sha256-N4KnTnyFdt8MZCFu5r1QddsILvJC0JpGIx+v6+LX80g=";
+assert lib.hasSuffix "-3894737" hm.my.ebac.package.name;
 assert approvalsLocked.url == "ssh://git@spain/jack/approvals.git";
 assert approvalsLocked.rev == "5b994b53716414dd43b32eb74248c28f4b8ea17f";
 assert approvalsLocked.ref == "refs/heads/main" && approvalsLocked.allRefs;
