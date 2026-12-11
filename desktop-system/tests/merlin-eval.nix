@@ -14,6 +14,10 @@ let
     );
   firewallRules = text: builtins.filter (lib.hasPrefix "iptables -") (lib.splitString "\n" text);
   unit = hm.systemd.user.services.figaro;
+  fullThrottle = {
+    max_children = 40;
+    quota = 40;
+  };
   figaroUnitShape = {
     Unit = {
       Requires = [ "figaro.socket" ];
@@ -426,6 +430,26 @@ assert lib.assertMsg (
   )
 ) "a Merlin role does not grant opus5-auto, sonn5-auto and sonn5-kic2: ${
   builtins.toJSON (builtins.mapAttrs (_: r: r.outfits) hm.my.roles.roles)
+}";
+assert lib.assertMsg (
+  builtins.mapAttrs (_: r: lib.filterAttrs (_: v: v != null) r.fanout) hm.my.roles.roles
+  == {
+    backend-executor.max_children = 0;
+    backend-knight = fullThrottle;
+    backend-lead = { };
+    backend-strategist = fullThrottle;
+    central-command = { };
+    edge-engineer = fullThrottle;
+    figaro-knight = fullThrottle;
+    figaro-lead = { };
+    figaro-strategist = fullThrottle;
+    frontend-knight = fullThrottle;
+    frontend-lead = { };
+    frontend-strategist = fullThrottle;
+    inspector = fullThrottle;
+  }
+) "Merlin role fan-out is not the live forms' 40 and 40 on the full-throttle seats, 0 on El Zapador, unmanaged elsewhere: ${
+  builtins.toJSON (builtins.mapAttrs (_: r: r.fanout) hm.my.roles.roles)
 }";
 assert lib.assertMsg (
   renderedUnitShape == figaroUnitShape
