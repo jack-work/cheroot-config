@@ -94,6 +94,12 @@ let
           "jack-cs7641-notes"
           "jack-scratch"
           "jack-captains-log-entries"
+          "boxes-cs7641-notes"
+          "jack-figaro"
+          "jack-zanni"
+          "jack-hush"
+          "jack-kingdom"
+          "jack-cheroot-config"
         ];
         environment.PATH = fleetPath;
       };

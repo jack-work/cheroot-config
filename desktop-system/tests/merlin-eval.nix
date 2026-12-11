@@ -458,9 +458,12 @@ assert
     "KEEL_DOOR_SOCKET=/run/kweb-ebac/threads.sock"
     "KEEL_DOOR_BASE=https://keel.kelliher.info"
     "\"KEEL_DOOR_TOKEN_COMMAND=%h/go/bin/hush oauth get ebac\""
-    "KEEL_DOOR_REPOS=jack-cs7641-notes,jack-scratch,jack-captains-log-entries"
+    "KEEL_DOOR_REPOS=jack-cs7641-notes,jack-scratch,jack-captains-log-entries,boxes-cs7641-notes,jack-figaro,jack-zanni,jack-hush,jack-kingdom,jack-cheroot-config"
     daemonPath
   ];
+assert lib.assertMsg (
+  !(builtins.elem "jack-spain-flake" hm.my.keelDoor.repos)
+) "keel-door forwards jack-spain-flake: spain-flake stays out of ebac's keel reads";
 assert keelDoor.Service.ExecStart == [ "${hm.my.keelDoor.package}/bin/keel-door" ];
 assert keelDoor.Service.UMask == "0077" && keelDoor.Service.NoNewPrivileges;
 assert keelDoor.Install.WantedBy == [ "default.target" ];
