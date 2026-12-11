@@ -14,6 +14,26 @@ let
     );
   firewallRules = text: builtins.filter (lib.hasPrefix "iptables -") (lib.splitString "\n" text);
   unit = hm.systemd.user.services.figaro;
+  figaroUnitShape = {
+    Unit = {
+      Requires = [ "figaro.socket" ];
+      X-SwitchMethod = "restart";
+    };
+    Service = {
+      ExecStart = [ "${hm.programs.figaro.package}/bin/figaro --angelus" ];
+      Type = "notify";
+      WatchdogSec = "60s";
+      WatchdogSignal = "SIGQUIT";
+      TimeoutStartSec = "60s";
+      TimeoutStopSec = 80;
+      KillMode = "mixed";
+      RestartPreventExitStatus = "75 78";
+      Sockets = "figaro.socket";
+    };
+  };
+  renderedUnitShape = builtins.mapAttrs (
+    section: expected: builtins.intersectAttrs expected unit.${section}
+  ) figaroUnitShape;
   charterFigaro = flake.inputs.charter.inputs.figaro;
   sharedFigaroHome =
     (flake.inputs.flake-parts.lib.mkFlake {
@@ -373,12 +393,10 @@ assert
   ];
 assert lib.hasSuffix "-home-manager-generation.drv" sharedFigaroHome.activationPackage.drvPath;
 assert hm.programs.figaro.outfits == { } && !(hm.xdg.dataFile ? "figaro/base");
-assert unit.Service.ExecStart == [ "${hm.programs.figaro.package}/bin/figaro --angelus" ];
-assert unit.Service.Type == "notify" && unit.Service.WatchdogSec == "60s";
-assert unit.Service.TimeoutStopSec == 80 && unit.Service.KillMode == "mixed";
-assert unit.Unit.X-SwitchMethod == "restart";
+assert lib.assertMsg (
+  renderedUnitShape == figaroUnitShape
+) "figaro.service is not figaroUnitShape: ${builtins.toJSON renderedUnitShape}";
 assert hm.systemd.user.sockets.figaro.Unit.X-SwitchMethod == "keep-old";
-assert unit.Service.Sockets == "figaro.socket";
 assert builtins.elem ''"FIGARO_CONFIG_DIR=${hm.xdg.configHome}/figaro"'' unit.Service.Environment;
 assert builtins.elem ''"FIGARO_RUNTIME_DIR=%t/figaro"'' unit.Service.Environment;
 assert builtins.elem ''"FIGARO_NO_SELF_SPAWN=1"'' unit.Service.Environment;
