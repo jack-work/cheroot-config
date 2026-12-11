@@ -14,6 +14,9 @@ in
     my.figaro.outfits = {
       "model/opus5-auto" = opusAuto;
       "model/sonn5-auto" = sonnetAuto;
+      "model/opus5-max" = opusAuto;
+      "model/sonn5-max" = sonnetAuto;
+      "model/review-sonnet" = sonnetAuto;
       "model/sonncop" = {
         layers = [
           "house"
@@ -32,16 +35,6 @@ in
           model = "claude-opus-5.5";
         };
       };
-      "model/opus5-max".layers = [
-        "house"
-        "via-rou2"
-      ];
-      "model/opus5-max".system.model = "anthropic-max/claude-opus-5-5";
-      "model/sonn5-max".layers = [
-        "house"
-        "via-rou2"
-      ];
-      "model/sonn5-max".system.model = "anthropic-max/claude-sonnet-5-5";
       "model/opus5-kic".layers = [
         "house"
         "via-rou2"
@@ -67,11 +60,6 @@ in
         "via-rou2"
       ];
       "model/neon".system.model = "gemini/gemini-4-neon";
-      "model/review-sonnet".layers = [
-        "house"
-        "via-rou2"
-      ];
-      "model/review-sonnet".system.model = "anthropic-kic/claude-sonnet-5-5";
       "model/fable-kic".layers = [
         "house"
         "via-rou2"
@@ -87,7 +75,7 @@ in
         "via-rou2"
       ];
       "default/default_kic".system = {
-        model = "anthropic-kic/claude-opus-5-5";
+        model = "claude-opus-5-5@auto";
         eager_tool_streaming = true;
         ttl = "7d";
         reap_if_empty = true;

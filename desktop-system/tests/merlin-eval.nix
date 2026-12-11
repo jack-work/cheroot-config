@@ -56,6 +56,14 @@ let
   rou2OutfitModels = {
     "model/opus5-auto" = "claude-opus-5-5@auto";
     "model/sonn5-auto" = "claude-sonnet-5-5@auto";
+    "model/opus5-max" = "claude-opus-5-5@auto";
+    "model/sonn5-max" = "claude-sonnet-5-5@auto";
+    "model/review-sonnet" = "claude-sonnet-5-5@auto";
+    "default/default_kic" = "claude-opus-5-5@auto";
+    "model/opus5-kic" = "anthropic-kic/claude-opus-5-5";
+    "model/opus5-kic2" = "anthropic-kic-2/claude-opus-5-5";
+    "model/sonn5-kic" = "anthropic-kic/claude-sonnet-5-5";
+    "model/sonn5-kic2" = "anthropic-kic-2/claude-sonnet-5-5";
   };
   renderedRou2Outfits = builtins.mapAttrs (name: _: {
     inherit (renderedOutfit name) layers;
