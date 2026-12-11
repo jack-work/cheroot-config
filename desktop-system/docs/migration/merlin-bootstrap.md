@@ -32,10 +32,10 @@ as the user unit `figaro.service` on the default directories
 (`~/.config/figaro`, `~/.local/state/figaro`), behind `figaro.socket`. The
 unit comes from merlin-figaro's own home-manager module, so unit and binary
 move together. The NixOS `services.figaro` daemon stays off. A home-manager
-switch that changes figaro restarts `figaro.service` (`X-SwitchMethod=restart`):
-the old daemon drains its running turns for up to a minute, inside the
-unit's 80 s stop timeout, and CLI calls made meanwhile queue in
-`figaro.socket`.
+switch that changes `figaro.service` (the figaro package or anything in the
+unit, PATH included) restarts it (`X-SwitchMethod=restart`): the old daemon
+drains its running turns for up to a minute, inside the unit's 80 s stop
+timeout, and CLI calls made meanwhile queue in `figaro.socket`.
 
 The store comes from gluck by a cold copy with both daemons stopped. Do not
 start `figaro.service` on Merlin before that copy is in place, or it creates
