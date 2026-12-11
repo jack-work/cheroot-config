@@ -22,19 +22,23 @@ ALLOWED = [
     re.compile(r"^/api/v1/r/([A-Za-z0-9._-]+)/events(\?.*)?$"),
     DOC_REV,
 ]
+PATHSPEC_MAGIC = set("*?[]\\")
 
 
-def repo_relative(doc):
+def literal_repo_path(doc):
     try:
-        parts = urllib.parse.unquote_plus(doc, errors="strict").split("/")
+        path = urllib.parse.unquote_plus(doc, errors="strict")
     except UnicodeDecodeError:
         return False
+    if path.startswith(":") or not PATHSPEC_MAGIC.isdisjoint(path):
+        return False
+    parts = path.split("/")
     return all(p not in ("", ".", "..") and "\0" not in p for p in parts)
 
 
 def route(path):
     m = next(filter(None, (r.match(path) for r in ALLOWED)), None)
-    if m and m.re is DOC_REV and not repo_relative(m.group(2)):
+    if m and m.re is DOC_REV and not literal_repo_path(m.group(2)):
         return None
     return m
 
