@@ -25,10 +25,10 @@ let
         tools = [ ];
         decide = {
           provider = "rou2";
-          model = "explabs/jev-latest";
+          model = "explabs/jev-1.14.0";
         };
       };
-    }) "outfit ${role} must hold no tools and only system.decide (rou2, explabs/jev-latest), found ${builtins.toJSON outfit}";
+    }) "outfit ${role} must hold no tools and only system.decide (rou2, explabs/jev-1.14.0), found ${builtins.toJSON outfit}";
 in
 if failures != [ ] then
   throw "merlin-figaro-grants:\n  ${lib.concatStringsSep "\n  " failures}"

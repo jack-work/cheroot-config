@@ -65,7 +65,7 @@ in
         tools = [ ];
         decide = {
           provider = "rou2";
-          model = "explabs/jev-latest";
+          model = "explabs/jev-1.14.0";
         };
       };
     };
