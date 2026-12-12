@@ -110,6 +110,11 @@
             printf '%s\n' "$summary" > $out
           '';
 
+      checks.merlin-figaro-grants = import ../tests/merlin-figaro-grants.nix {
+        inherit lib pkgs;
+        hm = merlinCfg;
+      };
+
       checks.merlin-ssh-bind = import ../tests/merlin-ssh-bind.nix {
         inherit pkgs;
         merlinSsh = config.flake.modules.nixos.merlin-ssh;

@@ -34,6 +34,7 @@ let
         "rou2"
         "rou2-cli"
         "fleet-outfits"
+        "merlin-figaro-policy"
         "keel-tasks"
         "figaro-door"
         "figaro-approvals"
