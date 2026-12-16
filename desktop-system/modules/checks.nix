@@ -6,11 +6,18 @@
       inherit (pkgs) lib;
       lock = builtins.fromJSON (builtins.readFile ../flake.lock);
 
+      merlinFigaroToolchain = lock.nodes.merlin-figaro.inputs.nixpkgs;
+
       countRepo =
         repo:
         builtins.length (
           builtins.attrNames (
-            lib.filterAttrs (k: n: k != "root" && ((n.locked.repo or n.original.repo or "") == repo)) lock.nodes
+            lib.filterAttrs (
+              k: n:
+              k != "root"
+              && k != merlinFigaroToolchain
+              && ((n.locked.repo or n.original.repo or "") == repo)
+            ) lock.nodes
           )
         );
 
@@ -81,6 +88,7 @@
     in
     {
       checks.desktop-hosts-eval =
+        assert builtins.isString merlinFigaroToolchain;
         assert countRepo "nixpkgs" == 1;
         assert countRepo "home-manager" == 1;
         assert countRepo "import-tree" == 1;
@@ -96,7 +104,7 @@
         assert !(builtins.elem "captains-log" cherootPkgNames);
         assert merlinSystem.networking.hostName == "merlin";
         assert !merlinSystem.services.figaro.enable;
-        assert lib.versionAtLeast merlinCfg.programs.figaro.package.version "0.103.7";
+        assert lib.versionAtLeast merlinCfg.programs.figaro.package.version "0.104.2";
         assert !(merlinSystem ? home-manager);
         assert !(merlinSystem.systemd.services ? home-manager-gluck);
         assert builtins.elem "home-manager" (map lib.getName merlinCfg.home.packages);
