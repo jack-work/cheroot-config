@@ -18,6 +18,7 @@
         "-forward ${cfg.forward}"
         "-forward-token-cmd '${cfg.forwardTokenCommand}'"
         "-pager-alert-cmd \"${cfg.pagerAlertCommand}\""
+        "-db-budget-mb ${toString cfg.dbBudgetMb}"
       ];
     in
     {
@@ -54,6 +55,11 @@
         forwardTokenCommand = lib.mkOption {
           type = lib.types.str;
           default = "%h/go/bin/hush oauth get figscope-drop";
+        };
+        dbBudgetMb = lib.mkOption {
+          type = lib.types.ints.positive;
+          default = 256;
+          description = "figscope.db's size budget in MB: the oldest whole days go first when over it. figscope 0.10 defaults to no budget, so every host names its own; 256 keeps about 7 days on Merlin, inside the 512M unit's page cache, and Spain's scope-ingest keeps the long history.";
         };
         pagerAlertCommand = lib.mkOption {
           type = lib.types.str;

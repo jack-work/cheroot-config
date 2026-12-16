@@ -232,6 +232,48 @@
         "type": "github"
       }
     },
+    "figaro-forms-paced": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795284284,
+        "narHash": "sha256-wZ9swyLiXmmWJj0Qk6ACTrFH8RbgQN+lTMta4/buImk=",
+        "ref": "lane/fake-speech-paced",
+        "rev": "e2fdb9296fbd0e81b6bca7e8f9819dd2c0e374f1",
+        "revCount": 147,
+        "type": "git",
+        "url": "ssh://git@spain/var/lib/keel/jack/figaro-forms.git"
+      },
+      "original": {
+        "ref": "lane/fake-speech-paced",
+        "rev": "e2fdb9296fbd0e81b6bca7e8f9819dd2c0e374f1",
+        "type": "git",
+        "url": "ssh://git@spain/var/lib/keel/jack/figaro-forms.git"
+      }
+    },
+    "figaro-forms_2": {
+      "inputs": {
+        "nixpkgs": [
+          "figscope",
+          "zanni",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795754858,
+        "narHash": "sha256-nBrzpsfMGsv/9jOas7gbBgX5YuxnF+cf/sNhNg8uYc4=",
+        "ref": "refs/tags/v0.24.8",
+        "rev": "182db7b7e2555e84bd96bf1ccff9f671beeef978",
+        "revCount": 230,
+        "type": "git",
+        "url": "ssh://git@spain/var/lib/keel/jack/figaro-forms.git"
+      },
+      "original": {
+        "ref": "refs/tags/v0.24.8",
+        "rev": "182db7b7e2555e84bd96bf1ccff9f671beeef978",
+        "type": "git",
+        "url": "ssh://git@spain/var/lib/keel/jack/figaro-forms.git"
+      }
+    },
     "figscope": {
       "inputs": {
         "nixpkgs": [
@@ -241,18 +283,18 @@
       },
       "locked": {
         "allRefs": true,
-        "lastModified": 1795844490,
-        "narHash": "sha256-51yvXlXs51Mt0WxuiMs39+F16CFdEMOWz52MlCkL+Tg=",
-        "ref": "refs/tags/v0.7.1",
-        "rev": "0346222ea96702ac9ec15a58f0d18c60c3b9b4ba",
-        "revCount": 107,
+        "lastModified": 1797415782,
+        "narHash": "sha256-zi00J/m95JT9VoXXlHiLPpbWJSnOhtj15ZMufpTftpY=",
+        "ref": "refs/tags/v0.10.0",
+        "rev": "b54866ebd0083d246b651eb24605e5bb37abe24b",
+        "revCount": 175,
         "type": "git",
         "url": "ssh://git@spain/jack/figscope.git"
       },
       "original": {
         "allRefs": true,
-        "ref": "refs/tags/v0.7.1",
-        "rev": "0346222ea96702ac9ec15a58f0d18c60c3b9b4ba",
+        "ref": "refs/tags/v0.10.0",
+        "rev": "b54866ebd0083d246b651eb24605e5bb37abe24b",
         "type": "git",
         "url": "ssh://git@spain/jack/figscope.git"
       }
@@ -837,6 +879,8 @@
     },
     "zanni": {
       "inputs": {
+        "figaro-forms": "figaro-forms_2",
+        "figaro-forms-paced": "figaro-forms-paced",
         "flake-utils": "flake-utils",
         "nixpkgs": [
           "figscope",
@@ -844,16 +888,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1795843939,
-        "narHash": "sha256-oXVEhHL9CKm5PjcrbuOxHcDcWih/5hyA9JTd8fISiiY=",
-        "ref": "refs/tags/usage-v2-serif",
-        "rev": "59e0458298789f2f0dddb4a983fad6bade2b40da",
-        "revCount": 97,
+        "lastModified": 1796910970,
+        "narHash": "sha256-CLn0+K+8IHAnpWvsQRsC6v2YKNNWiW3Cjg4t4Vp/bKI=",
+        "ref": "refs/tags/v0.56.0",
+        "rev": "abe81fc5a2e6247246e2b89a8895362795b56652",
+        "revCount": 1305,
         "type": "git",
         "url": "ssh://git@spain/jack/zanni.git"
       },
       "original": {
-        "ref": "refs/tags/usage-v2-serif",
+        "ref": "refs/tags/v0.56.0",
         "type": "git",
         "url": "ssh://git@spain/jack/zanni.git"
       }
