@@ -107,18 +107,18 @@
       "locked": {
         "allRefs": true,
         "dir": "charter",
-        "lastModified": 1796548707,
-        "narHash": "sha256-R+6bAXwuB6L8jgDVSTpSdlU7kQg3lEfI/xiMmpgl6mY=",
+        "lastModified": 1797460724,
+        "narHash": "sha256-LtfTHRFE63VDiCZSIXYkHSxNFfFmFGTBeoPvpims4Gk=",
         "ref": "refs/heads/main",
-        "rev": "b74168119435fd9b2da89fc442ed39bccd64ffa5",
-        "revCount": 372,
+        "rev": "d0399e264a58b548d0ffa48dd448045ed7fd0270",
+        "revCount": 411,
         "type": "git",
         "url": "ssh://git@spain/jack/cheroot-config.git"
       },
       "original": {
         "allRefs": true,
         "dir": "charter",
-        "rev": "b74168119435fd9b2da89fc442ed39bccd64ffa5",
+        "rev": "d0399e264a58b548d0ffa48dd448045ed7fd0270",
         "type": "git",
         "url": "ssh://git@spain/jack/cheroot-config.git"
       }
@@ -218,16 +218,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1795189438,
-        "narHash": "sha256-dti1qq/oEhWEdGppxdZV3TMoyRflZnh9W1GIBderoT0=",
+        "lastModified": 1797421085,
+        "narHash": "sha256-ynjgG+nNAh1I8/0vO2jCl/1IE/cz3e9IWCcENcF9ibk=",
         "owner": "jack-work",
         "repo": "figaro-forms",
-        "rev": "727ff73c31fc0d95b9903a39fb3d4c4229996b53",
+        "rev": "92ea29482e944840b178387ce53218954a309681",
         "type": "github"
       },
       "original": {
         "owner": "jack-work",
-        "ref": "v0.2.0",
+        "ref": "v0.28.0",
         "repo": "figaro-forms",
         "type": "github"
       }
