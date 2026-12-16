@@ -53,7 +53,7 @@
     };
 
     figaro-forms = {
-      url = "github:jack-work/figaro-forms/v0.2.0";
+      url = "github:jack-work/figaro-forms/v0.28.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
