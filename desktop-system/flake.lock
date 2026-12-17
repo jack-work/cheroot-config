@@ -283,18 +283,18 @@
       },
       "locked": {
         "allRefs": true,
-        "lastModified": 1797415782,
-        "narHash": "sha256-zi00J/m95JT9VoXXlHiLPpbWJSnOhtj15ZMufpTftpY=",
-        "ref": "refs/tags/v0.10.0",
-        "rev": "b54866ebd0083d246b651eb24605e5bb37abe24b",
-        "revCount": 175,
+        "lastModified": 1797482843,
+        "narHash": "sha256-cKgBq90hWbmtz6DBUVQ8riZsrwMtDQttZY+G/J6UoxU=",
+        "ref": "refs/tags/v0.10.1",
+        "rev": "7da8a0aa064d8d7453ef3dd1930ea79a954414e9",
+        "revCount": 180,
         "type": "git",
         "url": "ssh://git@spain/jack/figscope.git"
       },
       "original": {
         "allRefs": true,
-        "ref": "refs/tags/v0.10.0",
-        "rev": "b54866ebd0083d246b651eb24605e5bb37abe24b",
+        "ref": "refs/tags/v0.10.1",
+        "rev": "7da8a0aa064d8d7453ef3dd1930ea79a954414e9",
         "type": "git",
         "url": "ssh://git@spain/jack/figscope.git"
       }
