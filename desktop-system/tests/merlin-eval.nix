@@ -493,7 +493,7 @@ assert
   ];
 assert figscope.Service.Environment == [ "STATE_DIRECTORY=%h/.local/state/figscope" ];
 assert figscope.Service.Restart == "on-failure" && figscope.Service.RestartSec == 5;
-assert figscope.Service.MemoryMax == "512M" && figscope.Service.Nice == 5;
+assert figscope.Service.MemoryHigh == "384M" && figscope.Service.MemoryMax == "1G" && figscope.Service.Nice == 5;
 assert figscope.Install.WantedBy == [ "default.target" ];
 assert !(builtins.any (p: lib.getName p == "figscope") hm.home.packages);
 assert builtins.elem hm.programs.figaro.package hm.home.packages;

@@ -59,11 +59,21 @@
         dbBudgetMb = lib.mkOption {
           type = lib.types.ints.positive;
           default = 256;
-          description = "figscope.db's size budget in MB: the oldest whole days go first when over it. figscope 0.10 defaults to no budget, so every host names its own; 256 keeps about 7 days on Merlin, inside the 512M unit's page cache, and Spain's scope-ingest keeps the long history.";
+          description = "figscope.db's size budget in MB: the oldest whole days go first when over it. figscope 0.10 defaults to no budget, so every host names its own; 256 keeps about 7 days on Merlin, its page cache under the unit's MemoryHigh, and Spain's scope-ingest keeps the long history.";
         };
         pagerAlertCommand = lib.mkOption {
           type = lib.types.str;
           default = "%h/.nix-profile/bin/figaro send -f --id @ee927149 --stdin";
+        };
+        memoryHigh = lib.mkOption {
+          type = lib.types.str;
+          default = "384M";
+          description = "Above this the kernel reclaims the unit's page cache (the database, about 240 MB of clean pages) and throttles rather than kills; each crossing counts in memory.events high.";
+        };
+        memoryMax = lib.mkOption {
+          type = lib.types.str;
+          default = "1G";
+          description = "Headroom for figscope's short allocation bursts: the 5 s sampler saw anon reach 344 MiB, while the cgroup's memory.peak on 0.10.1 reached 828 MB unseen (2026-12-17).";
         };
       };
 
@@ -74,7 +84,8 @@
           Environment = [ "STATE_DIRECTORY=${cfg.stateDir}" ];
           Restart = "on-failure";
           RestartSec = 5;
-          MemoryMax = "512M";
+          MemoryHigh = cfg.memoryHigh;
+          MemoryMax = cfg.memoryMax;
           Nice = 5;
         };
         Install.WantedBy = [ "default.target" ];
