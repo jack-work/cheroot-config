@@ -251,11 +251,11 @@ assert builtins.all (
 assert installed.boot.loader.systemd-boot.enable && !installed.boot.loader.efi.canTouchEfiVariables;
 assert installed.fileSystems."/home".neededForBoot;
 assert merlinFigaroLocked.url == "ssh://git@spain/jack/figaro.git";
-assert merlinFigaroLocked.ref == "refs/tags/v0.104.2" && merlinFigaroLocked.allRefs;
-assert merlinFigaroLocked.rev == "1ad02a34e4fa101304cf219339058a1934b14f13";
-assert merlinFigaroLocked.narHash == "sha256-KRGtKNQt94fjKqMroXU5AoAhOsrEd4SsrXnMrb0jut0=";
+assert merlinFigaroLocked.ref == "refs/tags/v0.104.4" && merlinFigaroLocked.allRefs;
+assert merlinFigaroLocked.rev == "8e9d38427137c44a791323f8b01f764572770496";
+assert merlinFigaroLocked.narHash == "sha256-asS5dlHDU1tOD6z+jc10gIEXjX+v6ZSPNUsL2mLND+o=";
 assert builtins.isString merlinFigaroInputs.nixpkgs;
-assert hm.programs.figaro.package.outPath == "/nix/store/8sawfnfs6pvkm6mqzw5sgwb81b40r7pl-figaro-0.104.2";
+assert hm.programs.figaro.package.outPath == "/nix/store/mdqf0d65qm424s0qpnqffhi5migab1mw-figaro-0.104.4";
 assert hm.home.username == "gluck" && hm.home.homeDirectory == "/home/gluck";
 assert
   let
@@ -268,7 +268,7 @@ assert
   && !builtins.elem plainTmux.outPath installedPackages
   && !(hm.xdg.configFile ? "tmux/tmux.conf")
   && !(hm.home.activation ? cloneTpm);
-assert lib.versionAtLeast hm.programs.figaro.package.version "0.104.2";
+assert lib.versionAtLeast hm.programs.figaro.package.version "0.104.4";
 assert
   let
     pkgs = flake.inputs.nixpkgs.legacyPackages.x86_64-linux;
