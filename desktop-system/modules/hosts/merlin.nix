@@ -29,6 +29,7 @@ let
         "keel"
         "captains-log"
         "heavy"
+        "fleet-heavy"
         "aria2"
         "figaro-forms-bridge"
         "rou2"

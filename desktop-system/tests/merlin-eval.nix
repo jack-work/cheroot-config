@@ -94,6 +94,7 @@ let
       builtins.readFile hm.xdg.configFile."hush/commands/restic-gluck/command.toml".source
     )
   );
+  heavyWrapper = lib.findFirst (p: lib.getName p == "heavy") null hm.home.packages;
   daemonPath = lib.findFirst (lib.hasPrefix "PATH=") null (
     map (e: lib.removeSuffix "\"" (lib.removePrefix "\"" e)) unit.Service.Environment
   );
@@ -750,6 +751,9 @@ assert system.virtualisation.podman.enable && !system.virtualisation.podman.dock
 assert !system.services.k3s.enable;
 assert system.users.users.gluck.autoSubUidGidRange;
 assert !(builtins.elem "docker" system.users.users.gluck.extraGroups);
+assert heavyWrapper != null;
+assert
+  toString hm.home.file.".local/share/king-of-spain/heavy".source == "${heavyWrapper}/bin/heavy";
 assert builtins.length failedAssertions == 2;
 assert builtins.any (lib.hasInfix "root file system") failedAssertions;
 assert builtins.any (lib.hasInfix "boot.loader.grub.devices") failedAssertions;
