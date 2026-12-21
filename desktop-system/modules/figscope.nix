@@ -67,7 +67,7 @@
         };
         memoryHigh = lib.mkOption {
           type = lib.types.str;
-          default = "384M";
+          default = "512M";
           description = "Above this the kernel reclaims the unit's page cache (the database, about 240 MB of clean pages) and throttles rather than kills; each crossing counts in memory.events high.";
         };
         memoryMax = lib.mkOption {
