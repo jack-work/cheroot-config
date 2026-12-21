@@ -834,6 +834,7 @@ assert (builtins.elemAt failoverSeats.seats 1).tell == [ (builtins.elemAt failov
 assert heavyWrapper != null;
 assert
   toString hm.home.file.".local/share/king-of-spain/heavy".source == "${heavyWrapper}/bin/heavy";
+assert installed.systemd.user.settings.Manager.DefaultIOAccounting == "yes";
 assert builtins.length failedAssertions == 2;
 assert builtins.any (lib.hasInfix "root file system") failedAssertions;
 assert builtins.any (lib.hasInfix "boot.loader.grub.devices") failedAssertions;
