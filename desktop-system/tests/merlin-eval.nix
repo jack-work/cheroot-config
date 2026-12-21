@@ -842,6 +842,7 @@ assert
     ExternalSizeMax = "1G";
     MaxUse = "4G";
   };
+assert installed.systemd.services.nix-daemon.serviceConfig.LimitCORE == 0;
 assert builtins.length failedAssertions == 2;
 assert builtins.any (lib.hasInfix "root file system") failedAssertions;
 assert builtins.any (lib.hasInfix "boot.loader.grub.devices") failedAssertions;

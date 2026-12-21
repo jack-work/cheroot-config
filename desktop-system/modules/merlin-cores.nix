@@ -6,5 +6,6 @@
       ExternalSizeMax = "1G";
       MaxUse = "4G";
     };
+    systemd.services.nix-daemon.serviceConfig.LimitCORE = 0;
   };
 }
