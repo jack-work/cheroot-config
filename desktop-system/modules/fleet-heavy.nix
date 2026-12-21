@@ -12,4 +12,23 @@ in
       home.file.".local/share/king-of-spain/heavy".source = "${heavy}/bin/heavy";
     };
 
+  perSystem =
+    { pkgs, ... }:
+    {
+      checks.fleet-heavy-wrapper =
+        pkgs.runCommand "fleet-heavy-wrapper"
+          {
+            nativeBuildInputs = [
+              pkgs.bash
+              pkgs.coreutils
+              pkgs.util-linux
+              pkgs.procps
+              pkgs.gawk
+              pkgs.gnugrep
+            ];
+          }
+          ''
+            bash ${../tests/fleet-heavy-wrapper.sh} ${mkHeavy pkgs}/bin/heavy > $out || { cat $out; exit 1; }
+          '';
+    };
 }

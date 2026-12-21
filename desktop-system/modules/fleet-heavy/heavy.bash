@@ -6,6 +6,7 @@ slice=${HEAVY_SLICE:-fleet-heavy.slice}
 mem=${HEAVY_MEM:-8G}
 need=$(numfmt --from=iec "$mem") || { echo "heavy: HEAVY_MEM=$mem is not a size" >&2; exit 2; }
 ramp=${HEAVY_RAMP_SEC:-90}
+scratch_root=${HEAVY_SCRATCH_ROOT:-/dev/shm}
 max=()
 if [ -n "${HEAVY_PRIORITY:-}" ]; then class=priority; slots="p1 p2 p3 p4 p5"
 elif [ -n "${HEAVY_LONG:-}" ]; then class=long; slots="l1 l2 l3"
@@ -32,10 +33,36 @@ priority_waiting() {
   done
   return 1
 }
+sweep_scratch() {
+  local d
+  for d in "$scratch_root"/heavy.*; do
+    [ -d "$d" ] && [ ! -L "$d" ] && [ -O "$d" ] || continue
+    exec 5<"$d" || continue
+    flock -n 5 && rm -rf "$d"
+    exec 5<&-
+  done
+}
+make_scratch() {
+  job_tmp=$(mktemp -d "$scratch_root/heavy.$$.XXXXXX") || return 1
+  exec 6<"$job_tmp" && flock -n 6 && [ -d "$job_tmp" ] || return 1
+  export HEAVY_SCRATCH_DIR="$job_tmp"
+  [ -n "${TMPDIR:-}" ] || export TMPDIR="$job_tmp"
+  [ -n "${GOTMPDIR:-}" ] || export GOTMPDIR="$job_tmp"
+  [ -z "${HEAVY_GOCACHE:-}" ] || export GOCACHE="$job_tmp/go-build"
+}
+
+job_tmp=
+cleanup() {
+  rm -f "$D/pwait.$$" "$D/reserve.$$"
+  [ -z "$job_tmp" ] || rm -rf "$job_tmp"
+}
+trap cleanup EXIT
+
+ulimit -c 0 && [ "$(ulimit -Sc)" = 0 ] && [ "$(ulimit -Hc)" = 0 ] || { echo 'heavy: cannot set core limits to 0' >&2; exit 2; }
 
 cap=$(ceiling)
 [ "$need" -le "$cap" ] || { echo "heavy: HEAVY_MEM=$mem is over $slice's MemoryMax ($cap bytes)" >&2; exit 2; }
-[ "$class" = priority ] && { : >"$D/pwait.$$"; trap 'rm -f "$D/pwait.$$"' EXIT; }
+[ "$class" = priority ] && : >"$D/pwait.$$"
 
 exec 8>"$D/queue-$class"
 flock 8
@@ -61,11 +88,15 @@ while :; do
           break
         fi
       fi
+      sweep_scratch
       used=$(( $(current) + $(reserved) ))
       if [ $((used + need)) -gt "$cap" ]; then
         flock -u 7; exec 7>&-; flock -u 9; exec 9>&-
         [ -n "$said" ] || { echo "heavy: waiting for memory: $used used or reserved + $need > $cap in $slice" >&2; said=1; }
         break
+      fi
+      if [ -z "${HEAVY_DISK_TMP:-}" ]; then
+        make_scratch || { echo "heavy: cannot make scratch under $scratch_root" >&2; exit 2; }
       fi
       echo "$(date +%s) $need" >"$D/reserve.$$" || exit 2
       read -r tick _ </proc/uptime || exit 2
@@ -73,10 +104,9 @@ while :; do
       flock -u 7; exec 7>&-
       rm -f "$D/pwait.$$"
       flock -u 8; exec 8>&-
+      trap 'exit 129' HUP; trap 'exit 130' INT; trap 'exit 143' TERM
       systemd-run --user --quiet --slice="$slice" --scope "${max[@]}" --property=MemoryMax="$mem" --property=MemorySwapMax=0 $([ "$class" != priority ] && echo nice -n 10) "$@"
-      rc=$?
-      rm -f "$D/reserve.$$"
-      exit $rc
+      exit $?
     fi
     exec 9>&-
   done
