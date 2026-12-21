@@ -243,6 +243,7 @@ let
   jeez = config.flake.modules.nixos.jeez;
   workstationHome = config.flake.modules.homeManager.workstation;
   merlinIoAccounting = config.flake.modules.nixos.merlin-io-accounting;
+  merlinCores = config.flake.modules.nixos.merlin-cores;
 in
 {
   flake.modules.homeManager.merlin = {
@@ -285,6 +286,7 @@ in
         merlinInfra
         jeez
         merlinIoAccounting
+        merlinCores
       ];
       assertions = [
         {
