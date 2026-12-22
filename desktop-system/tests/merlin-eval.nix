@@ -240,6 +240,26 @@ let
         ''
       ]
       text;
+  builtinSlices = [
+    "-.slice"
+    "system.slice"
+    "user.slice"
+    "machine.slice"
+    "app.slice"
+    "background.slice"
+    "session.slice"
+  ];
+  undeclaredSlices =
+    units: slices: sliceOf:
+    builtins.filter (
+      s: s != null && !(builtins.elem s (builtinSlices ++ map (n: "${n}.slice") (builtins.attrNames slices)))
+    ) (lib.mapAttrsToList (_: sliceOf) units);
+  systemSlicesMissing = undeclaredSlices system.systemd.services system.systemd.slices (
+    u: u.serviceConfig.Slice or null
+  );
+  userSlicesMissing = undeclaredSlices hm.systemd.user.services hm.systemd.user.slices (
+    u: u.Service.Slice or null
+  );
 in
 assert cleanOldHosts;
 assert installedFailures == [ ];
@@ -759,6 +779,10 @@ assert
   ];
 assert system.networking.firewall.allowedTCPPorts == [ ];
 assert system.systemd.services.nix-daemon.serviceConfig.CPUWeight == 20;
+assert lib.assertMsg (systemSlicesMissing == [ ])
+  "system units name slices nothing declares: ${toString systemSlicesMissing}";
+assert lib.assertMsg (userSlicesMissing == [ ])
+  "user units name slices nothing declares: ${toString userSlicesMissing}";
 assert resticCommand.env.RESTIC_REPOSITORY == "sftp:gluck-backup@spain:/repo";
 assert resticCommand.secrets.password == "RESTIC_PASSWORD";
 assert lib.hasPrefix "%h/go/bin/hush restic-gluck -o 'sftp.command=" (
