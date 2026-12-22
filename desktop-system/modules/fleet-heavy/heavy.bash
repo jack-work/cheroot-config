@@ -33,12 +33,13 @@ priority_waiting() {
   done
   return 1
 }
+remove_tree() { chmod -R u+w -- "$1" 2>/dev/null; rm -rf -- "$1"; }
 sweep_scratch() {
   local d
   for d in "$scratch_root"/heavy.*; do
     [ -d "$d" ] && [ ! -L "$d" ] && [ -O "$d" ] || continue
     exec 5<"$d" || continue
-    flock -n 5 && rm -rf "$d"
+    flock -n 5 && remove_tree "$d"
     exec 5<&-
   done
 }
@@ -54,7 +55,7 @@ make_scratch() {
 job_tmp=
 cleanup() {
   rm -f "$D/pwait.$$" "$D/reserve.$$"
-  [ -z "$job_tmp" ] || rm -rf "$job_tmp"
+  [ -z "$job_tmp" ] || remove_tree "$job_tmp"
 }
 trap cleanup EXIT
 

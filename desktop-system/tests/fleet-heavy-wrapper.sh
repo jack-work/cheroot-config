@@ -5,7 +5,7 @@ set -u
 heavy=$1
 table=$2
 work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
+trap 'chmod -R u+w "$work"; rm -rf "$work"' EXIT
 mkdir -p "$work/bin" "$work/shm"
 
 { printf '#!%s\n' "$BASH"; cat; } >"$work/bin/systemctl" <<'EOF'
@@ -64,6 +64,16 @@ check "locked scratch of a live job kept" '[ -d "$work/shm/heavy.2.held" ]'
 kill "$holder"; wait "$holder" 2>/dev/null
 run true
 check "swept once its job is gone" '[ ! -e "$work/shm/heavy.2.held" ]'
+
+run bash -c 'cp -r "$1" "$TMPDIR/ro" && chmod -R a-w "$TMPDIR/ro" && [ ! -w "$TMPDIR/ro" ]' _ "${heavy%/*}"; rc=$?
+check "job made a read-only tree (a store copy)" '[ $rc = 0 ]'
+check "read-only tree removed at exit" '[ -z "$(ls -A "$work/shm")" ]'
+mkdir -p "$work/shm/heavy.3.rdonly/d"
+touch "$work/shm/heavy.3.rdonly/d/f"
+chmod -R a-w "$work/shm/heavy.3.rdonly"
+run true 2>"$work/sweep.err"
+check "stale read-only scratch swept at start" '[ ! -e "$work/shm/heavy.3.rdonly" ]'
+check "sweep prints nothing to the caller" '[ ! -s "$work/sweep.err" ]'
 
 HEAVY_SLOTS_DIR=$work/slots-term setsid bash "$heavy" sleep 30 &
 w=$!
