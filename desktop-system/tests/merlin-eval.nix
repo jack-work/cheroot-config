@@ -60,6 +60,8 @@ let
   rou2OutfitModels = {
     "model/opus5-auto" = "claude-opus-5-5@auto";
     "model/sonn5-auto" = "claude-sonnet-5-5@auto";
+    "model/opus56-auto" = "claude-opus-5-6@auto";
+    "model/sonn56-auto" = "claude-sonnet-5-6@auto";
     "model/opus5-max" = "claude-opus-5-5@auto";
     "model/sonn5-max" = "claude-sonnet-5-5@auto";
     "model/review-sonnet" = "claude-sonnet-5-5@auto";
@@ -428,6 +430,19 @@ assert lib.assertMsg (
     inherit model;
   }) rou2OutfitModels
 ) "rou2 outfits are not rou2OutfitModels: ${builtins.toJSON renderedRou2Outfits}";
+assert lib.assertMsg (
+  renderedOutfit "default/default-copilot" == {
+    layers = [
+      "house"
+      "via-copilot"
+    ];
+    system = {
+      eager_tool_streaming = true;
+      ttl = "7d";
+      model = "claude-opus-5.6";
+    };
+  }
+) "default-copilot is not Opus 5.6 through copilot: ${builtins.toJSON (renderedOutfit "default/default-copilot")}";
 assert lib.assertMsg (
   builtins.all (r: builtins.all (o: builtins.elem o r.outfits) [ "opus5-auto" "sonn5-auto" "sonn5-kic2" ]) (
     builtins.attrValues hm.my.roles.roles

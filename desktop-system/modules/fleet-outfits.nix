@@ -8,12 +8,16 @@ let
   };
   opusAuto = viaRou2 "claude-opus-5-5@auto";
   sonnetAuto = viaRou2 "claude-sonnet-5-5@auto";
+  opus56Auto = viaRou2 "claude-opus-5-6@auto";
+  sonnet56Auto = viaRou2 "claude-sonnet-5-6@auto";
 in
 {
   flake.modules.homeManager.fleet-outfits = {
     my.figaro.outfits = {
       "model/opus5-auto" = opusAuto;
       "model/sonn5-auto" = sonnetAuto;
+      "model/opus56-auto" = opus56Auto;
+      "model/sonn56-auto" = sonnet56Auto;
       "model/opus5-max" = opusAuto;
       "model/sonn5-max" = sonnetAuto;
       "model/review-sonnet" = sonnetAuto;
@@ -32,7 +36,7 @@ in
         system = {
           eager_tool_streaming = true;
           ttl = "7d";
-          model = "claude-opus-5.5";
+          model = "claude-opus-5.6";
         };
       };
       "model/opus5-kic".layers = [
