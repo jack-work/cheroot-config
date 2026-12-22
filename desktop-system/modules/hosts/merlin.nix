@@ -82,6 +82,8 @@ let
         heavy = {
           memoryHigh = "24G";
           memoryMax = "26G";
+          cpuWeight = 20;
+          ioWeight = 20;
         };
       };
       my.homeBackup = {

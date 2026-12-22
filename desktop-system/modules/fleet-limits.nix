@@ -19,11 +19,23 @@
     {
       options.my.fleetLimits = {
         daemon = memory;
-        heavy = memory;
+        heavy = memory // {
+          cpuWeight = lib.mkOption { type = lib.types.ints.positive; };
+          ioWeight = lib.mkOption { type = lib.types.ints.positive; };
+        };
       };
 
       config.xdg.dataFile =
         memoryDropIn "figaro.service" "Service" cfg.daemon
-        // memoryDropIn "fleet-heavy.slice" "Slice" cfg.heavy;
+        // memoryDropIn "fleet-heavy.slice" "Slice" cfg.heavy
+        // {
+          "systemd/user/fleet-heavy.slice".text = lib.generators.toINI { } {
+            Unit.Description = "Fleet heavy jobs (builds, tests, VMs, browsers), low CPU weight so the desktop and daemon stay responsive";
+            Slice = {
+              CPUWeight = cfg.heavy.cpuWeight;
+              IOWeight = cfg.heavy.ioWeight;
+            };
+          };
+        };
     };
 }

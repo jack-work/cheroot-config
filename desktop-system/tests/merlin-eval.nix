@@ -513,6 +513,9 @@ assert figscope.Service.MemoryHigh == "512M" && figscope.Service.MemoryMax == "1
 assert figscope.Install.WantedBy == [ "default.target" ];
 assert memoryDropIn "figaro.service" == "[Service]\nMemoryHigh=30G\nMemoryMax=38G\n";
 assert memoryDropIn "fleet-heavy.slice" == "[Slice]\nMemoryHigh=24G\nMemoryMax=26G\n";
+assert
+  hm.xdg.dataFile."systemd/user/fleet-heavy.slice".text
+  == "[Slice]\nCPUWeight=20\nIOWeight=20\n\n[Unit]\nDescription=Fleet heavy jobs (builds, tests, VMs, browsers), low CPU weight so the desktop and daemon stay responsive\n";
 # sd-switch merges drop-ins under .config/systemd/user into the unit, and a changed figaro.service
 # restarts the daemon. Under .local/share only systemd reads them, so a new limit is a daemon-reload.
 assert !(unit.Service ? MemoryHigh) && !(unit.Service ? MemoryMax);
