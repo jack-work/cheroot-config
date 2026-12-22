@@ -81,8 +81,8 @@ let
           memoryMax = "38G";
         };
         heavy = {
-          memoryHigh = "24G";
-          memoryMax = "26G";
+          memoryHigh = "20G";
+          memoryMax = "22G";
           cpuWeight = 20;
           ioWeight = 20;
         };

@@ -513,7 +513,7 @@ assert figscope.Service.Restart == "on-failure" && figscope.Service.RestartSec =
 assert figscope.Service.MemoryHigh == "512M" && figscope.Service.MemoryMax == "1G" && figscope.Service.Nice == 5;
 assert figscope.Install.WantedBy == [ "default.target" ];
 assert memoryDropIn "figaro.service" == "[Service]\nMemoryHigh=30G\nMemoryMax=38G\n";
-assert memoryDropIn "fleet-heavy.slice" == "[Slice]\nMemoryHigh=24G\nMemoryMax=26G\n";
+assert memoryDropIn "fleet-heavy.slice" == "[Slice]\nMemoryHigh=20G\nMemoryMax=22G\n";
 assert
   hm.xdg.dataFile."systemd/user/fleet-heavy.slice".text
   == "[Slice]\nCPUWeight=20\nIOWeight=20\n\n[Unit]\nDescription=Fleet heavy jobs (builds, tests, VMs, browsers), low CPU weight so the desktop and daemon stay responsive\n";
