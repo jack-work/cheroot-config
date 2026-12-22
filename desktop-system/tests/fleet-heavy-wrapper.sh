@@ -125,4 +125,13 @@ while kill -0 "$job" 2>/dev/null; do sleep 0.2; done
 HEAVY_SLOTS_DIR=$work/slots-kill3 bash "$heavy" true
 check "wrapper killed: swept after its job exits" '[ -z "$(ls -A "$work/shm")" ]'
 
+HEAVY_SLOTS_DIR=$work/slots-fd6 bash "$heavy" bash -c 'exec 6>/dev/null; exec sleep 4' &
+w=$!
+for _ in $(seq 50); do job=$(pgrep -P "$w" -x sleep) && break; sleep 0.1; done
+kill -KILL "$w"; wait "$w" 2>/dev/null
+HEAVY_SLOTS_DIR=$work/slots-fd6b bash "$heavy" true
+check "job reusing fd 6 keeps its scratch locked" '[ -n "$(ls -A "$work/shm")" ]'
+while kill -0 "$job" 2>/dev/null; do sleep 0.2; done
+HEAVY_SLOTS_DIR=$work/slots-fd6c bash "$heavy" true
+
 exit $fail

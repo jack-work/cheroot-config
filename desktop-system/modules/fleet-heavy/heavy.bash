@@ -45,7 +45,7 @@ sweep_scratch() {
 }
 make_scratch() {
   job_tmp=$(mktemp -d "$scratch_root/heavy.$$.XXXXXX") || return 1
-  exec 6<"$job_tmp" && flock -n 6 && [ -d "$job_tmp" ] || return 1
+  exec {scratch_fd}<"$job_tmp" && flock -n "$scratch_fd" && [ -d "$job_tmp" ] || return 1
   export HEAVY_SCRATCH_DIR="$job_tmp"
   [ -n "${TMPDIR:-}" ] || export TMPDIR="$job_tmp"
   [ -n "${GOTMPDIR:-}" ] || export GOTMPDIR="$job_tmp"
