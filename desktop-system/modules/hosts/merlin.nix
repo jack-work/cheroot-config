@@ -79,6 +79,7 @@ let
         daemon = {
           memoryHigh = "30G";
           memoryMax = "38G";
+          warnAt = "18G";
         };
         heavy = {
           memoryHigh = "20G";
