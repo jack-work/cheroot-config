@@ -73,6 +73,20 @@ kill -TERM -- "-$w"; wait "$w"; rc=$?
 check "SIGTERM to the group: status 143" '[ $rc = 143 ]'
 check "SIGTERM to the group removes scratch" '[ -z "$(ls -A "$work/shm")" ]'
 
+for sig in INT:130 HUP:129; do
+  HEAVY_SLOTS_DIR=$work/slots-${sig%:*} setsid env --default-signal="${sig%:*}" bash "$heavy" sleep 30 &
+  w=$!
+  for _ in $(seq 50); do [ -n "$(ls -A "$work/shm")" ] && break; sleep 0.1; done
+  kill -"${sig%:*}" -- "-$w"; wait "$w"; rc=$?
+  check "SIG${sig%:*} to the group: status ${sig#*:}" '[ $rc = "${sig#*:}" ]'
+  check "SIG${sig%:*} to the group removes scratch" '[ -z "$(ls -A "$work/shm")" ]'
+done
+
+ran=$work/ran
+HEAVY_SCRATCH_ROOT=$work/absent run touch "$ran" 2>/dev/null; rc=$?
+check "scratch root absent: refused with status 2" '[ $rc = 2 ]'
+check "scratch root absent: the job never ran" '[ ! -e "$ran" ]'
+
 HEAVY_SLOTS_DIR=$work/slots-stop bash "$heavy" sleep 30 &
 w=$!
 for _ in $(seq 50); do job=$(pgrep -P "$w" -x sleep) && break; sleep 0.1; done
