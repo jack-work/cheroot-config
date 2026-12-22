@@ -44,7 +44,11 @@ in
         daemon = memory // {
           warnAt = lib.mkOption {
             type = lib.types.str;
-            description = "Working set (memory.current less inactive page cache) at which notify hears of it. Below memoryHigh, so a climb is seen before the kernel throttles every aria.";
+            description = "Working set (memory.current less inactive page cache) at which notify hears of it. Below toolsHigh, so a climb is seen before the kernel throttles the tools.";
+          };
+          toolsHigh = lib.mkOption {
+            type = lib.types.str;
+            description = "The MemoryHigh figaro gives its tools' cgroup, [tools.cgroup] parent_memory_high in its config.toml. Named here for the checks and the warning; figaro applies it, and figaro-memory-warn tells notify when the live value differs.";
           };
           notify = lib.mkOption {
             type = lib.types.str;
@@ -60,15 +64,17 @@ in
 
       config.assertions = [
         {
-          assertion = gib cfg.daemon.warnAt < gib cfg.daemon.memoryHigh;
-          message = "my.fleetLimits.daemon.warnAt must be below memoryHigh.";
+          assertion =
+            gib cfg.daemon.warnAt < gib cfg.daemon.toolsHigh
+            && gib cfg.daemon.toolsHigh < gib cfg.daemon.memoryMax;
+          message = "my.fleetLimits.daemon needs warnAt below toolsHigh, and toolsHigh below memoryMax.";
         }
       ];
 
       config.systemd.user.services.figaro-memory-warn = {
         Unit.Description = "tell ${cfg.daemon.notify} when figaro.service's working set passes ${cfg.daemon.warnAt}";
         Service = {
-          ExecStart = "${lib.getExe (mkMemoryWarn pkgs config.programs.figaro.package)} /sys/fs/cgroup/user.slice/user-%U.slice/user@%U.service/app.slice/figaro.service ${cfg.daemon.warnAt} ${cfg.daemon.memoryHigh} ${cfg.daemon.memoryMax} ${cfg.daemon.notify}";
+          ExecStart = "${lib.getExe (mkMemoryWarn pkgs config.programs.figaro.package)} /sys/fs/cgroup/user.slice/user-%U.slice/user@%U.service/app.slice/figaro.service ${cfg.daemon.warnAt} ${cfg.daemon.toolsHigh} ${cfg.daemon.memoryMax} ${cfg.daemon.notify}";
           Environment = [ "FIGARO_NO_SELF_SPAWN=1" ];
           Restart = "on-failure";
           RestartSec = 5;

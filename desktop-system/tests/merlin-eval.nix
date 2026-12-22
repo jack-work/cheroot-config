@@ -512,9 +512,9 @@ assert figscope.Service.Environment == [ "STATE_DIRECTORY=%h/.local/state/figsco
 assert figscope.Service.Restart == "on-failure" && figscope.Service.RestartSec == 5;
 assert figscope.Service.MemoryHigh == "512M" && figscope.Service.MemoryMax == "1G" && figscope.Service.Nice == 5;
 assert figscope.Install.WantedBy == [ "default.target" ];
-assert memoryDropIn "figaro.service" == "[Service]\nMemoryHigh=30G\nMemoryMax=38G\n";
+assert memoryDropIn "figaro.service" == "[Service]\nMemoryHigh=infinity\nMemoryMax=26G\n";
 assert lib.hasSuffix
-  "/user@%U.service/app.slice/figaro.service 18G 30G 38G @86e182fcf2629937d3a5928dd5701a6d"
+  "/user@%U.service/app.slice/figaro.service 18G 22G 26G @86e182fcf2629937d3a5928dd5701a6d"
   (toString hm.systemd.user.services.figaro-memory-warn.Service.ExecStart);
 assert memoryDropIn "fleet-heavy.slice" == "[Slice]\nMemoryHigh=20G\nMemoryMax=22G\n";
 assert

@@ -77,8 +77,9 @@ let
       };
       my.fleetLimits = {
         daemon = {
-          memoryHigh = "30G";
-          memoryMax = "38G";
+          memoryHigh = "infinity";
+          memoryMax = "26G";
+          toolsHigh = "22G";
           warnAt = "18G";
         };
         heavy = {

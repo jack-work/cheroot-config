@@ -1,8 +1,9 @@
 set -u
-cg=$1 warn=$2 high=$3 max=$4 notify=$5 every=${6:-5}
+cg=$1 warn=$2 tools_high=$3 max=$4 notify=$5 every=${6:-5} steady_readings=${7:-12}
 export shm=${WARN_SHM_DIR:-/dev/shm} proc=${WARN_PROC_DIR:-/proc}
 scan_sec=${WARN_SCAN_SEC:-5}
 warn_bytes=$(numfmt --from=iec "$warn") || exit 2
+tools_high_bytes=$(numfmt --from=iec "$tools_high") || exit 2
 
 working_set() {
   local current inactive
@@ -65,26 +66,59 @@ shared_memory() {
   else printf 'Largest entries:\n%s\n' "$list"; fi
 }
 
+declare -A logged
+tell() {
+  local topic=$1 text=$2 answer
+  if answer=$(timeout 20 figaro send "$notify" -f -- "$text" 2>&1); then
+    if [ -z "${logged[$topic]:-}" ]; then echo "$text"; else echo "sent now, after failed tries"; fi
+    logged[$topic]=
+    return 0
+  fi
+  if [ -z "${logged[$topic]:-}" ]; then
+    echo "$text"
+    echo "not sent, trying again every $every s: $answer"
+    logged[$topic]=1
+  fi
+  return 1
+}
+tools_limit() {
+  local bytes
+  { read -r bytes <"$cg/tools/memory.high"; } 2>/dev/null || bytes=missing
+  [ "$bytes" != "$tools_high_bytes" ] || bytes=as-declared
+  echo "$bytes"
+}
+last_limit=
+readings=0
+told_limit=as-declared
+check_tools_limit() {
+  local limit found
+  [ -e "$cg/memory.current" ] || { last_limit=; return; }
+  limit=$(tools_limit)
+  [ "$limit" = "$last_limit" ] || { last_limit=$limit; readings=0; logged[limit]=; }
+  readings=$((readings + 1))
+  [ "$readings" -ge "$steady_readings" ] && [ "$limit" != "$told_limit" ] || return
+  case $limit in
+    as-declared) told_limit=$limit; return ;;
+    missing) found="has no tools cgroup with a memory limit" ;;
+    max) found="has no limit (max) on its tools" ;;
+    *) found="throttles its tools at $(numfmt --to=iec "$limit") ($limit bytes)" ;;
+  esac
+  tell limit "figaro.service $found, but cheroot declares $tools_high (my.fleetLimits.daemon.toolsHigh). Make parent_memory_high under [tools.cgroup] in ~/.config/figaro/config.toml say $tools_high; figaro reads it only at start." && told_limit=$limit
+}
+
 warned=
-logged=
 while :; do
+  check_tools_limit
   if used=$(working_set); then
     if [ "$used" -ge "$warn_bytes" ] && [ -z "$warned" ]; then
-      text="figaro.service holds $(numfmt --to=iec "$used") outside reclaimable page cache (warning at $warn). At $high every aria is slowed; at $max the kernel kills its largest process, which is the daemon if no tool is larger. Largest now:
+      text="figaro.service holds $(numfmt --to=iec "$used") outside reclaimable page cache (warning at $warn). Once the tools hold $tools_high the kernel slows every tool; at $max for the whole service it kills one, tools before the daemon. Largest now:
 $(largest)
 Move that work under heavy, or stop it.
 $(shared_memory)"
-      answer=$(timeout 20 figaro send "$notify" -f -- "$text" 2>&1) && warned=1
-      if [ -z "$logged" ]; then
-        echo "$text"
-        [ -n "$warned" ] || echo "not sent, trying again every $every s: $answer"
-        logged=1
-      elif [ -n "$warned" ]; then
-        echo "sent now, after failed tries"
-      fi
+      tell climb "$text" && warned=1
     elif [ "$used" -lt $((warn_bytes * 9 / 10)) ]; then
       warned=
-      logged=
+      logged[climb]=
     fi
   fi
   sleep "$every" || exit
