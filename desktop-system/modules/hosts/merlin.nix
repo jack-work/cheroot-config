@@ -46,6 +46,7 @@ let
         "merlin-unit-commands"
         "merlin-tunnels"
         "figscope"
+        "fleet-limits"
       ] ++ [ "${inputs.merlin-figaro}/nix/hm-module.nix" ];
       disabledModules = lib.optional (
         inputs.charter.inputs.figaro.outPath != inputs.merlin-figaro.outPath
@@ -72,6 +73,16 @@ let
       programs.figaro.daemon = {
         sshAuthSock = "%t/gcr/ssh";
         environment.PATH = fleetPath;
+      };
+      my.fleetLimits = {
+        daemon = {
+          memoryHigh = "30G";
+          memoryMax = "38G";
+        };
+        heavy = {
+          memoryHigh = "24G";
+          memoryMax = "26G";
+        };
       };
       my.homeBackup = {
         host = "merlin";

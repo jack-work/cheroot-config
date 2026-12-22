@@ -55,6 +55,7 @@ let
   backup = hm.systemd.user.services.home-backup;
   prune = hm.systemd.user.services.home-backup-prune;
   figscope = hm.systemd.user.services.figscope;
+  memoryDropIn = unit: hm.xdg.dataFile."systemd/user/${unit}.d/40-memory.conf".text;
   renderedOutfit =
     name: builtins.fromTOML (builtins.readFile hm.xdg.configFile."figaro/outfits/${name}.toml".source);
   rou2OutfitModels = {
@@ -510,6 +511,16 @@ assert figscope.Service.Environment == [ "STATE_DIRECTORY=%h/.local/state/figsco
 assert figscope.Service.Restart == "on-failure" && figscope.Service.RestartSec == 5;
 assert figscope.Service.MemoryHigh == "512M" && figscope.Service.MemoryMax == "1G" && figscope.Service.Nice == 5;
 assert figscope.Install.WantedBy == [ "default.target" ];
+assert memoryDropIn "figaro.service" == "[Service]\nMemoryHigh=30G\nMemoryMax=38G\n";
+assert memoryDropIn "fleet-heavy.slice" == "[Slice]\nMemoryHigh=24G\nMemoryMax=26G\n";
+# sd-switch merges drop-ins under .config/systemd/user into the unit, and a changed figaro.service
+# restarts the daemon. Under .local/share only systemd reads them, so a new limit is a daemon-reload.
+assert !(unit.Service ? MemoryHigh) && !(unit.Service ? MemoryMax);
+assert
+  !builtins.any (
+    n:
+    lib.hasPrefix "systemd/user/figaro.service.d" n || lib.hasPrefix "systemd/user/fleet-heavy.slice" n
+  ) (builtins.attrNames hm.xdg.configFile);
 assert !(builtins.any (p: lib.getName p == "figscope") hm.home.packages);
 assert builtins.elem hm.programs.figaro.package hm.home.packages;
 assert system.programs.nix-ld.enable && system.services.envfs.enable;
