@@ -4,8 +4,8 @@
 set -u
 script=$1
 work=$(mktemp -d)
-trap 'kill "$w" 2>/dev/null; rm -rf "$work"' EXIT
-mkdir -p "$work/bin" "$work/cg/tools-aria1" "$work/cg/tools/aria2"
+trap 'kill "$w" 2>/dev/null; chmod -R u+rwx "$work"; rm -rf "$work"' EXIT
+mkdir -p "$work/shm" "$work/proc" "$work/bin" "$work/cg/tools-aria1" "$work/cg/tools/aria2"
 { printf '#!%s\n' "$BASH"; cat; } >"$work/bin/figaro" <<EOF
 [ ! -e "$work/down" ] || { echo "no daemon"; exit 1; }
 printf '%s\n' "\$@" >>"$work/sent"
@@ -13,6 +13,7 @@ echo end >>"$work/sent"
 EOF
 chmod +x "$work/bin/figaro"
 export PATH="$work/bin:$PATH"
+export WARN_SHM_DIR=$work/shm WARN_PROC_DIR=$work/proc
 
 gib=$((1024 ** 3))
 holds() { printf 'inactive_file %s\n' "$(($2 * gib))" >"$work/cg/memory.stat"; echo "$(($1 * gib))" >"$work/cg/memory.current"; sleep 0.6; }
@@ -56,4 +57,43 @@ check "figaro.service gone: keeps waiting" 'kill -0 "$w"'
 holds 10 0
 holds 21 0
 check "and warns once it is back" '[ "$(sent)" = 3 ]'
+kill "$w"
+
+# What the message says about /dev/shm, on a fake directory and a fake /proc.
+shm=$work/shm proc=$work/proc
+process() { mkdir -p "$proc/$1/fd"; ln -sfn /nowhere "$proc/$1/cwd"; : >"$proc/$1/maps"; echo "$2" >"$proc/$1/comm"; printf 'Name:\t%s\nUid:\t%s\n' "$2" "$UID" >"$proc/$1/status"; }
+entry() { mkdir -p "$shm/$1"; head -c "$2K" /dev/zero >"$shm/$1/f"; }
+warning() { rm -f "$work/sent"; holds 19 0; bash "$script" "$work/cg" 18G 25G 26G @role 60 >/dev/null 2>&1 & w=$!; for _ in $(seq 60); do [ "$(sent)" = 1 ] && break; sleep 0.1; done; kill "$w"; }
+line() { grep "^[0-9.]*[KMG]* $shm/$1 (" "$work/sent"; }
+
+process 11 reader
+warning
+check "/dev/shm empty: says so" 'grep -q "^It has no entries" "$work/sent" && grep -q "$shm holds .* on the whole box" "$work/sent"'
+
+entry opened 700; entry opened-before 600; entry mapped 500; entry entered 400; entry left 300; entry small 100
+process 12 mapper; process 13 shell
+ln -s "$shm/opened/f" "$proc/11/fd/3"
+echo "7f00-7f01 rw-s 00000000 00:19 9 $shm/mapped/f" >"$proc/12/maps"
+ln -sfn "$shm/entered" "$proc/13/cwd"
+touch -d '3 hours ago' "$shm/left/f" "$shm/left"
+warning
+check "an open file holds its entry" 'line opened | grep -q "held by reader (pid 11)$"'
+check "a mapping holds its entry" 'line mapped | grep -q "held by mapper (pid 12)$"'
+check "a working directory holds its entry" 'line entered | grep -q "held by shell (pid 13)$"'
+check "an entry nobody uses, with owner and age" 'line left | grep -q "($(id -un), last written 3h ago): no holder found$" && ! grep -q "could not be read" "$work/sent"'
+check "a name that only starts the same is not held" 'line opened-before | grep -q "no holder found"'
+check "the five largest, largest first" '[ "$(sed -n "s|^[0-9.]*[KMG]* $shm/\([a-z-]*\) (.*|\1|p" "$work/sent" | tr "\n" " ")" = "opened opened-before mapped entered left " ]'
+check "nothing was deleted" '[ "$(ls "$shm" | wc -l)" = 6 ]'
+
+process 14 vault
+chmod 000 "$proc/14/fd"
+warning
+check "a process that cannot be read: said once, by name" '[ "$(grep -c "No holder found is not proof: 1 processes of $(id -un) could not be read: vault$" "$work/sent")" = 1 ]'
+check "and a holder that was found stays named" 'line opened | grep -q "held by reader"'
+
+{ printf '#!%s\n' "$BASH"; echo 'exec sleep 30'; } >"$work/bin/du"
+chmod +x "$work/bin/du"
+export WARN_SCAN_SEC=1
+warning
+check "a scan that takes too long: the warning goes out without it" 'grep -q "holds 19G" "$work/sent" && grep -q "could not be read within 1 s" "$work/sent"'
 exit $fail

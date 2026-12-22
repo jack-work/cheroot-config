@@ -7,6 +7,8 @@ let
         pkgs.coreutils
         pkgs.findutils
         pkgs.gawk
+        pkgs.gnugrep
+        pkgs.gnused
         figaro
       ];
       bashOptions = [ ];
@@ -99,6 +101,8 @@ in
               pkgs.coreutils
               pkgs.findutils
               pkgs.gawk
+              pkgs.gnugrep
+              pkgs.gnused
             ];
           }
           ''
