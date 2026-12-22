@@ -9,10 +9,11 @@ trap 'chmod -R u+w "$work"; rm -rf "$work"' EXIT
 mkdir -p "$work/bin" "$work/shm"
 
 { printf '#!%s\n' "$BASH"; cat; } >"$work/bin/systemctl" <<'EOF'
+if [ -n "${STUB_FAILS:-}" ] && [[ $* == *"$STUB_FAIL_ON"* ]] && [ "$(wc -l <"$STUB_FAILS")" -gt 0 ]; then sed -i 1d "$STUB_FAILS"; [ -z "${STUB_HANGS:-}" ] || exec sleep 30; exit 1; fi
 case "$*" in
   *MemoryMax*) echo $((22 * 1024 ** 3)) ;;
   *MemoryCurrent*) echo "${STUB_CURRENT:-0}" ;;
-  *ControlGroup*) [ -z "${STUB_BROKEN:-}" ] || exit 1; echo "${STUB_CG-}" ;;
+  *ControlGroup*) echo "${STUB_CG-}" ;;
 esac
 EOF
 # Like systemd 261's systemd-run, the stub expands $ syntax in the argv unless
@@ -205,7 +206,17 @@ echo $((10#${up/./} - 11900)) >"$slots/last-start-cs"
 HEAVY_MEM=1G STUB_CG=/slice HEAVY_SLOTS_DIR=$slots timeout 8 bash "$heavy" true 2>"$work/admit.err"
 check "held by the start gap, then by memory: says each once" '[ "$(cut -d: -f2 "$work/admit.err" | tr "\n" ",")" = " waiting for the shared 120 s start gap, waiting for memory," ]'
 slice 0
-check "slice memory unreadable: refused, the job never ran" '! STUB_BROKEN=1 admits 1G && grep -q "cannot read the memory" "$work/admit.err"'
+export HEAVY_RETRY_SEC=0.05 HEAVY_QUERY_SEC=0.2 STUB_FAILS=$work/fails
+for STUB_FAIL_ON in MemoryMax ControlGroup; do
+  export STUB_FAIL_ON
+  seq 5 >"$STUB_FAILS"
+  check "$STUB_FAIL_ON unreadable for a while: said once, then the job starts" 'admits 1G && [ "$(grep -c "trying again" "$work/admit.err")" = 1 ]'
+  seq 99 >"$STUB_FAILS"
+  check "$STUB_FAIL_ON unreadable 12 times: refused, the job never ran" '! admits 1G && grep -q "giving up" "$work/admit.err" && [ "$(wc -l <"$STUB_FAILS")" = 87 ]'
+  seq 2 >"$STUB_FAILS"
+  check "$STUB_FAIL_ON: a systemctl that hangs is cut off and tried again" 'STUB_HANGS=1 admits 1G'
+done
+unset STUB_FAILS STUB_FAIL_ON
 
 echo "0::/user.slice/fleet.slice/fleet-heavy.slice/run-1.scope/sub" >"$HEAVY_OWN_CGROUP_FILE"
 for class in HEAVY_NONE HEAVY_LONG HEAVY_PRIORITY; do

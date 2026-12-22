@@ -7,6 +7,8 @@ mem=${HEAVY_MEM:-8G}
 need=$(numfmt --from=iec "$mem") || { echo "heavy: HEAVY_MEM=$mem is not a size" >&2; exit 2; }
 cgroup_root=${HEAVY_CGROUP_ROOT:-/sys/fs/cgroup}
 own_cgroup=${HEAVY_OWN_CGROUP_FILE:-/proc/self/cgroup}
+retry_sec=${HEAVY_RETRY_SEC:-5}
+query_sec=${HEAVY_QUERY_SEC:-10}
 scratch_root=${HEAVY_SCRATCH_ROOT:-/dev/shm}
 if grep -q "/$slice/" "$own_cgroup"; then
   echo "heavy: this is already inside a heavy job; run the command without heavy, it shares that job's HEAVY_MEM" >&2
@@ -17,11 +19,17 @@ if [ -n "${HEAVY_PRIORITY:-}" ]; then class=priority; slots="p1 p2 p3 p4 p5"
 elif [ -n "${HEAVY_LONG:-}" ]; then class=long; slots="l1 l2 l3"
 else class=normal; slots="s1 s2 s3 s4 s5 s6"; max=(--property=RuntimeMaxSec=${HEAVY_MAX_SEC:-3600}); fi
 
-ceiling() { local m; m=$(systemctl --user show "$slice" -p MemoryMax --value); [ "$m" = infinity ] && m=$(awk '/MemTotal/{print $2*1024}' /proc/meminfo); echo "$m"; }
+slice_property() { timeout "$query_sec" systemctl --user show "$slice" -p "$1" --value; }
+ceiling() {
+  local m
+  m=$(slice_property MemoryMax) || return 1
+  [ "$m" != infinity ] || m=$(awk '/MemTotal/{print $2*1024}' /proc/meminfo)
+  [[ $m =~ ^[0-9]+$ ]] && echo "$m"
+}
 shmem() { awk '/^shmem /{print $2}' "$1/memory.stat" 2>/dev/null; }
 committed() {
   local cg sum=0 stray d ask
-  cg=$(systemctl --user show "$slice" -p ControlGroup --value) || return 1
+  cg=$(slice_property ControlGroup) || return 1
   cg=$cgroup_root$cg
   [ "$cg" != "$cgroup_root" ] && [ -d "$cg" ] || { echo 0; return; }
   stray=$(shmem "$cg"); [ -n "$stray" ] || return 1
@@ -31,6 +39,16 @@ committed() {
     sum=$((sum + ask)); stray=$((stray - $(shmem "$d" || echo 0)))
   done
   echo $((sum + (stray > 0 ? stray : 0)))
+}
+read_slice() {
+  local try value
+  for try in {1..12}; do
+    value=$("$1") && { echo "$value"; return; }
+    [ "$try" != 1 ] || echo "heavy: cannot read the memory of $slice, trying again" >&2
+    [ "$try" = 12 ] || sleep "$retry_sec"
+  done
+  echo "heavy: cannot read the memory of $slice, giving up" >&2
+  return 1
 }
 said=
 waiting() { [ "$said" = "$1" ] || echo "heavy: waiting for $2" >&2; said=$1; }
@@ -71,7 +89,7 @@ trap cleanup EXIT
 
 ulimit -c 0 && [ "$(ulimit -Sc)" = 0 ] && [ "$(ulimit -Hc)" = 0 ] || { echo 'heavy: cannot set core limits to 0' >&2; exit 2; }
 
-cap=$(ceiling)
+cap=$(read_slice ceiling) || exit 2
 [ "$need" -le "$cap" ] || { echo "heavy: HEAVY_MEM=$mem is over $slice's MemoryMax ($cap bytes)" >&2; exit 2; }
 [ "$class" = priority ] && : >"$D/pwait.$$"
 
@@ -99,7 +117,7 @@ while :; do
         fi
       fi
       sweep_scratch
-      used=$(committed) || { echo "heavy: cannot read the memory of $slice" >&2; exit 2; }
+      used=$(read_slice committed) || exit 2
       if [ $((used + need)) -gt "$cap" ]; then
         flock -u 7; exec 7>&-; flock -u 9; exec 9>&-
         waiting memory "memory: $used promised to live jobs + $need > $cap in $slice"
