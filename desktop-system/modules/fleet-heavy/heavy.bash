@@ -6,7 +6,12 @@ slice=${HEAVY_SLICE:-fleet-heavy.slice}
 mem=${HEAVY_MEM:-8G}
 need=$(numfmt --from=iec "$mem") || { echo "heavy: HEAVY_MEM=$mem is not a size" >&2; exit 2; }
 cgroup_root=${HEAVY_CGROUP_ROOT:-/sys/fs/cgroup}
+own_cgroup=${HEAVY_OWN_CGROUP_FILE:-/proc/self/cgroup}
 scratch_root=${HEAVY_SCRATCH_ROOT:-/dev/shm}
+if grep -q "/$slice/" "$own_cgroup"; then
+  echo "heavy: this is already inside a heavy job; run the command without heavy, it shares that job's HEAVY_MEM" >&2
+  exit 2
+fi
 max=()
 if [ -n "${HEAVY_PRIORITY:-}" ]; then class=priority; slots="p1 p2 p3 p4 p5"
 elif [ -n "${HEAVY_LONG:-}" ]; then class=long; slots="l1 l2 l3"

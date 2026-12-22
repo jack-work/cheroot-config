@@ -44,6 +44,8 @@ chmod +x "$work/bin/systemctl" "$work/bin/systemd-run"
 export PATH="$work/bin:$PATH"
 export HEAVY_SCRATCH_ROOT="$work/shm"
 export HEAVY_CGROUP_ROOT="$work/cg"
+export HEAVY_OWN_CGROUP_FILE="$work/own-cgroup"
+echo "0::/user.slice/app.slice/figaro.service" >"$HEAVY_OWN_CGROUP_FILE"
 unset TMPDIR GOTMPDIR GOCACHE HEAVY_DISK_TMP HEAVY_GOCACHE HEAVY_PRIORITY HEAVY_LONG
 
 fail=0
@@ -204,5 +206,15 @@ HEAVY_MEM=1G STUB_CG=/slice HEAVY_SLOTS_DIR=$slots timeout 8 bash "$heavy" true 
 check "held by the start gap, then by memory: says each once" '[ "$(cut -d: -f2 "$work/admit.err" | tr "\n" ",")" = " waiting for the shared 120 s start gap, waiting for memory," ]'
 slice 0
 check "slice memory unreadable: refused, the job never ran" '! STUB_BROKEN=1 admits 1G && grep -q "cannot read the memory" "$work/admit.err"'
+
+echo "0::/user.slice/fleet.slice/fleet-heavy.slice/run-1.scope/sub" >"$HEAVY_OWN_CGROUP_FILE"
+for class in HEAVY_NONE HEAVY_LONG HEAVY_PRIORITY; do
+  rm -f "$ran"
+  (export $class=1; HEAVY_SLOTS_DIR=$(mktemp -d "$work/slots.XXXXXX") timeout 2 bash "$heavy" touch "$ran") 2>"$work/nested.err"; rc=$?
+  check "called from inside a heavy job ($class): refused at once, the job never ran" '[ $rc = 2 ] && [ ! -e "$ran" ] && grep -q "already inside a heavy job" "$work/nested.err"'
+done
+echo "0::/user.slice/not-fleet-heavy.slice/run-1.scope" >"$HEAVY_OWN_CGROUP_FILE"
+run touch "$ran"
+check "a slice whose name only ends the same is not a heavy job" '[ -e "$ran" ]'
 
 exit $fail
