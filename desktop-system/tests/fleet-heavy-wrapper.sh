@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Defends the heavy wrapper's per-job scratch and core policy with a stub
-# systemd-run: usage fleet-heavy-wrapper.sh <wrapper>
+# systemd-run: usage fleet-heavy-wrapper.sh <wrapper> <env.tsv>
 set -u
 heavy=$1
+table=$2
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/bin" "$work/shm"
@@ -27,26 +28,30 @@ check() { if eval "$2"; then echo "ok   $1"; else echo "FAIL $1"; fail=1; fi; }
 run() { HEAVY_SLOTS_DIR=$(mktemp -d "$work/slots.XXXXXX") bash "$heavy" "$@"; }
 probe='printf "%s\n" "TMPDIR=${TMPDIR-}" "GOTMPDIR=${GOTMPDIR-}" "GOCACHE=${GOCACHE-}" "SCRATCH=${HEAVY_SCRATCH_DIR-}" "core=$(ulimit -Sc)/$(ulimit -Hc)"; [ -d "${HEAVY_SCRATCH_DIR:-/nonexistent}" ] && echo live=yes; exit 7'
 
-out=$(run bash -c "$probe"); rc=$?
-check "job exit status kept" '[ $rc = 7 ]'
-check "cores 0/0 in the job" 'grep -qx "core=0/0" <<<"$out"'
-check "TMPDIR is the job scratch" 'grep -q "^TMPDIR=$work/shm/heavy\." <<<"$out"'
-check "GOTMPDIR is the job scratch" 'grep -q "^GOTMPDIR=$work/shm/heavy\." <<<"$out"'
-check "scratch exists during the job" 'grep -qx live=yes <<<"$out"'
-check "GOCACHE untouched by default" 'grep -qx "GOCACHE=" <<<"$out"'
-check "scratch removed at exit" '[ -z "$(ls -A "$work/shm")" ]'
-
-out=$(TMPDIR=$work/mine run bash -c "$probe")
-check "caller TMPDIR wins" 'grep -qx "TMPDIR=$work/mine" <<<"$out"'
-check "GOTMPDIR still scratch beside caller TMPDIR" 'grep -q "^GOTMPDIR=$work/shm/heavy\." <<<"$out"'
-
-out=$(HEAVY_DISK_TMP=1 run bash -c "$probe")
-check "HEAVY_DISK_TMP: no scratch" 'grep -qx "TMPDIR=" <<<"$out" && grep -qx "SCRATCH=" <<<"$out"'
-check "HEAVY_DISK_TMP: cores still 0/0" 'grep -qx "core=0/0" <<<"$out"'
-
-out=$(HEAVY_GOCACHE=1 run bash -c "$probe")
-check "HEAVY_GOCACHE puts GOCACHE in scratch" 'grep -q "^GOCACHE=$work/shm/heavy\..*/go-build$" <<<"$out"'
-check "scratch removed after HEAVY_GOCACHE job" '[ -z "$(ls -A "$work/shm")" ]'
+rows=0
+field() { local v=$1; [ "$v" = - ] && v=; v=${v//@scratch/$scratch}; printf '%s' "${v//@work/$work}"; }
+while IFS=$'\t' read -r name envs w_tmp w_gotmp w_gocache w_scratch w_core w_live w_rc; do
+  case $name in '#'* | '') continue ;; esac
+  rows=$((rows + 1))
+  args=()
+  [ "$envs" = - ] || for kv in $envs; do args+=("${kv//@work/$work}"); done
+  out=$([ ${#args[@]} = 0 ] || export "${args[@]}"; run bash -c "$probe"); rc=$?
+  got() { sed -n "s/^$1=//p" <<<"$out"; }
+  scratch=$(got SCRATCH)
+  live=no; grep -qx live=yes <<<"$out" && live=yes
+  bad=
+  [ "$w_scratch" != @scratch ] || [[ $scratch == "$work"/shm/heavy.* ]] || bad="$bad SCRATCH=$scratch"
+  [ "$(got TMPDIR)" = "$(field "$w_tmp")" ] || bad="$bad TMPDIR=$(got TMPDIR)"
+  [ "$(got GOTMPDIR)" = "$(field "$w_gotmp")" ] || bad="$bad GOTMPDIR=$(got GOTMPDIR)"
+  [ "$(got GOCACHE)" = "$(field "$w_gocache")" ] || bad="$bad GOCACHE=$(got GOCACHE)"
+  [ "$scratch" = "$(field "$w_scratch")" ] || bad="$bad SCRATCH=$scratch"
+  [ "$(got core)" = "$w_core" ] || bad="$bad core=$(got core)"
+  [ "$live" = "$w_live" ] || bad="$bad live=$live"
+  [ "$rc" = "$w_rc" ] || bad="$bad rc=$rc"
+  [ -z "$(ls -A "$work/shm")" ] || bad="$bad scratch-left"
+  check "env: $name${bad:+ (got$bad)}" '[ -z "$bad" ]'
+done <"$table"
+check "env table read ($rows rows)" '[ "$rows" -gt 0 ]'
 
 mkdir -m 700 "$work/shm/heavy.1.stale" "$work/shm/heavy.2.held"
 touch "$work/shm/heavy.1.stale/f"

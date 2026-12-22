@@ -28,7 +28,7 @@ in
             ];
           }
           ''
-            bash ${../tests/fleet-heavy-wrapper.sh} ${mkHeavy pkgs}/bin/heavy > $out || { cat $out; exit 1; }
+            bash ${../tests/fleet-heavy-wrapper.sh} ${mkHeavy pkgs}/bin/heavy ${../tests/fleet-heavy-wrapper/env.tsv} > $out || { cat $out; exit 1; }
           '';
     };
 }
