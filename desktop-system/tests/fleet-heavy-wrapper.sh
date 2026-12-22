@@ -53,17 +53,17 @@ while IFS=$'\t' read -r name envs w_tmp w_gotmp w_gocache w_scratch w_core w_liv
 done <"$table"
 check "env table read ($rows rows)" '[ "$rows" -gt 0 ]'
 
-mkdir -m 700 "$work/shm/heavy.1.stale" "$work/shm/heavy.2.held"
-touch "$work/shm/heavy.1.stale/f"
-(exec 6<"$work/shm/heavy.2.held"; flock 6; exec sleep 30) &
+mkdir -m 700 "$work/shm/heavy.1.stale0" "$work/shm/heavy.2.held00"
+touch "$work/shm/heavy.1.stale0/f"
+(exec 6<"$work/shm/heavy.2.held00"; flock 6; exec sleep 30) &
 holder=$!
 sleep 0.3
 run true
-check "unlocked stale scratch swept at start" '[ ! -e "$work/shm/heavy.1.stale" ]'
-check "locked scratch of a live job kept" '[ -d "$work/shm/heavy.2.held" ]'
+check "unlocked stale scratch swept at start" '[ ! -e "$work/shm/heavy.1.stale0" ]'
+check "locked scratch of a live job kept" '[ -d "$work/shm/heavy.2.held00" ]'
 kill "$holder"; wait "$holder" 2>/dev/null
 run true
-check "swept once its job is gone" '[ ! -e "$work/shm/heavy.2.held" ]'
+check "swept once its job is gone" '[ ! -e "$work/shm/heavy.2.held00" ]'
 
 run bash -c 'cp -r "$1" "$TMPDIR/ro" && chmod -R a-w "$TMPDIR/ro" && [ ! -w "$TMPDIR/ro" ]' _ "${heavy%/*}"; rc=$?
 check "job made a read-only tree (a store copy)" '[ $rc = 0 ]'
@@ -133,5 +133,10 @@ HEAVY_SLOTS_DIR=$work/slots-fd6b bash "$heavy" true
 check "job reusing fd 6 keeps its scratch locked" '[ -n "$(ls -A "$work/shm")" ]'
 while kill -0 "$job" 2>/dev/null; do sleep 0.2; done
 HEAVY_SLOTS_DIR=$work/slots-fd6c bash "$heavy" true
+
+mkdir -m 700 "$work/shm/heavy.cache" "$work/shm/heavy.4.toolong"
+run true
+check "sweep leaves dirs not in the wrapper's mktemp shape" '[ -d "$work/shm/heavy.cache" ] && [ -d "$work/shm/heavy.4.toolong" ]'
+rmdir "$work/shm/heavy.cache" "$work/shm/heavy.4.toolong"
 
 exit $fail

@@ -36,7 +36,7 @@ priority_waiting() {
 remove_tree() { chmod -R u+w -- "$1" 2>/dev/null; rm -rf -- "$1"; }
 sweep_scratch() {
   local d
-  for d in "$scratch_root"/heavy.*; do
+  for d in "$scratch_root"/heavy.[0-9]*.??????; do
     [ -d "$d" ] && [ ! -L "$d" ] && [ -O "$d" ] || continue
     exec 5<"$d" || continue
     flock -n 5 && remove_tree "$d"
