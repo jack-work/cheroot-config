@@ -10,8 +10,9 @@ mkdir -p "$work/bin" "$work/shm"
 
 { printf '#!%s\n' "$BASH"; cat; } >"$work/bin/systemctl" <<'EOF'
 case "$*" in
-  *MemoryMax*) echo 27917287424 ;;
-  *MemoryCurrent*) echo 0 ;;
+  *MemoryMax*) echo $((22 * 1024 ** 3)) ;;
+  *MemoryCurrent*) echo "${STUB_CURRENT:-0}" ;;
+  *ControlGroup*) [ -z "${STUB_BROKEN:-}" ] || exit 1; echo "${STUB_CG-}" ;;
 esac
 EOF
 # Like systemd 261's systemd-run, the stub expands $ syntax in the argv unless
@@ -42,6 +43,7 @@ EOF
 chmod +x "$work/bin/systemctl" "$work/bin/systemd-run"
 export PATH="$work/bin:$PATH"
 export HEAVY_SCRATCH_ROOT="$work/shm"
+export HEAVY_CGROUP_ROOT="$work/cg"
 unset TMPDIR GOTMPDIR GOCACHE HEAVY_DISK_TMP HEAVY_GOCACHE HEAVY_PRIORITY HEAVY_LONG
 
 fail=0
@@ -165,5 +167,42 @@ mkdir -m 700 "$work/shm/heavy.cache" "$work/shm/heavy.4.toolong"
 run true
 check "sweep leaves dirs not in the wrapper's mktemp shape" '[ -d "$work/shm/heavy.cache" ] && [ -d "$work/shm/heavy.4.toolong" ]'
 rmdir "$work/shm/heavy.cache" "$work/shm/heavy.4.toolong"
+
+# Admission, on a fake cgroup tree with the slice's Max at 22 GiB. The live jobs
+# have no trace but their scopes: what a wrapper sees once the 120 s start gap
+# has passed.
+gib=$((1024 ** 3))
+slice() { rm -rf "$work/cg"; mkdir -p "$work/cg/slice"; printf 'anon 0\nshmem %s\n' "$(($1 * gib))" >"$work/cg/slice/memory.stat"; }
+scope() { local d=$work/cg/slice/$1.scope; mkdir -p "$d"; echo "$2" >"$d/memory.max"; echo "$(($3 * gib))" >"$d/memory.current"; printf 'anon 0\nshmem %s\n' "$(($4 * gib))" >"$d/memory.stat"; }
+admits() { rm -f "$ran"; HEAVY_MEM=$1 STUB_CG=/slice HEAVY_SLOTS_DIR=$(mktemp -d "$work/slots.XXXXXX") timeout 2 bash "$heavy" touch "$ran" 2>"$work/admit.err"; [ -e "$ran" ]; }
+waits() { ! admits "$1" && grep -q 'waiting for memory' "$work/admit.err"; }
+
+slice 0
+check "idle slice: a 22G ask starts" 'admits 22G'
+check "an ask over the slice's Max is refused" '! admits 23G && grep -q "over .* MemoryMax" "$work/admit.err"'
+scope a $((8 * gib)) 1 0
+scope b $((8 * gib)) 1 0
+check "two live 8G jobs that use 1G each: a third 8G waits" 'STUB_CURRENT=$((2 * gib)) waits 8G'
+check "two live 8G jobs: a 6G starts" 'admits 6G'
+rm -rf "$work/cg/slice/b.scope"
+check "a job's ask is free once its scope is gone" 'admits 8G'
+slice 0
+check "page cache left in the slice holds nobody back" 'STUB_CURRENT=$((20 * gib)) admits 8G'
+slice 10
+check "tmpfs left by no live job counts" 'waits 13G && admits 12G'
+slice 4
+scope a $((8 * gib)) 5 4
+check "a live job's tmpfs is inside its ask, not counted twice" 'admits 14G'
+scope b max 9 0
+check "a scope without a limit counts as what it uses" 'waits 6G && admits 5G'
+slice 0
+scope a $((22 * gib)) 1 0
+slots=$(mktemp -d "$work/slots.XXXXXX")
+read -r up _ </proc/uptime
+echo $((10#${up/./} - 11900)) >"$slots/last-start-cs"
+HEAVY_MEM=1G STUB_CG=/slice HEAVY_SLOTS_DIR=$slots timeout 8 bash "$heavy" true 2>"$work/admit.err"
+check "held by the start gap, then by memory: says each once" '[ "$(cut -d: -f2 "$work/admit.err" | tr "\n" ",")" = " waiting for the shared 120 s start gap, waiting for memory," ]'
+slice 0
+check "slice memory unreadable: refused, the job never ran" '! STUB_BROKEN=1 admits 1G && grep -q "cannot read the memory" "$work/admit.err"'
 
 exit $fail

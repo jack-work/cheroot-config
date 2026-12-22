@@ -5,7 +5,7 @@ D=${HEAVY_SLOTS_DIR:-${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/heavy-slots}; mkdir 
 slice=${HEAVY_SLICE:-fleet-heavy.slice}
 mem=${HEAVY_MEM:-8G}
 need=$(numfmt --from=iec "$mem") || { echo "heavy: HEAVY_MEM=$mem is not a size" >&2; exit 2; }
-ramp=${HEAVY_RAMP_SEC:-90}
+cgroup_root=${HEAVY_CGROUP_ROOT:-/sys/fs/cgroup}
 scratch_root=${HEAVY_SCRATCH_ROOT:-/dev/shm}
 max=()
 if [ -n "${HEAVY_PRIORITY:-}" ]; then class=priority; slots="p1 p2 p3 p4 p5"
@@ -13,17 +13,22 @@ elif [ -n "${HEAVY_LONG:-}" ]; then class=long; slots="l1 l2 l3"
 else class=normal; slots="s1 s2 s3 s4 s5 s6"; max=(--property=RuntimeMaxSec=${HEAVY_MAX_SEC:-3600}); fi
 
 ceiling() { local m; m=$(systemctl --user show "$slice" -p MemoryMax --value); [ "$m" = infinity ] && m=$(awk '/MemTotal/{print $2*1024}' /proc/meminfo); echo "$m"; }
-current() { local c; c=$(systemctl --user show "$slice" -p MemoryCurrent --value); [[ "$c" =~ ^[0-9]+$ ]] || c=0; echo "$c"; }
-reserved() {
-  local now sum=0 f t b
-  now=$(date +%s)
-  for f in "$D"/reserve.*; do
-    [ -e "$f" ] || continue
-    read -r t b <"$f" || continue
-    if kill -0 "${f##*.}" 2>/dev/null && [ $((now - t)) -lt "$ramp" ]; then sum=$((sum + b)); else rm -f "$f"; fi
+shmem() { awk '/^shmem /{print $2}' "$1/memory.stat" 2>/dev/null; }
+committed() {
+  local cg sum=0 stray d ask
+  cg=$(systemctl --user show "$slice" -p ControlGroup --value) || return 1
+  cg=$cgroup_root$cg
+  [ "$cg" != "$cgroup_root" ] && [ -d "$cg" ] || { echo 0; return; }
+  stray=$(shmem "$cg"); [ -n "$stray" ] || return 1
+  for d in "$cg"/*/; do
+    { read -r ask <"$d/memory.max"; } 2>/dev/null || continue
+    [ "$ask" != max ] || { read -r ask <"$d/memory.current"; } 2>/dev/null || continue
+    sum=$((sum + ask)); stray=$((stray - $(shmem "$d" || echo 0)))
   done
-  echo "$sum"
+  echo $((sum + (stray > 0 ? stray : 0)))
 }
+said=
+waiting() { [ "$said" = "$1" ] || echo "heavy: waiting for $2" >&2; said=$1; }
 priority_waiting() {
   local f
   for f in "$D"/pwait.*; do
@@ -54,7 +59,7 @@ make_scratch() {
 
 job_tmp=
 cleanup() {
-  rm -f "$D/pwait.$$" "$D/reserve.$$"
+  rm -f "$D/pwait.$$"
   [ -z "$job_tmp" ] || remove_tree "$job_tmp"
 }
 trap cleanup EXIT
@@ -67,7 +72,6 @@ cap=$(ceiling)
 
 exec 8>"$D/queue-$class"
 flock 8
-said=
 while :; do
   for s in $slots; do
     exec 9>"$D/$s"
@@ -85,21 +89,20 @@ while :; do
         elapsed=$((now_cs - 10#$last_cs))
         if (( elapsed >= 0 && elapsed < 12000 )); then
           flock -u 7; exec 7>&-; flock -u 9; exec 9>&-
-          [ -n "$said" ] || { echo 'heavy: waiting for the shared 120 s start gap' >&2; said=1; }
+          waiting gap 'the shared 120 s start gap'
           break
         fi
       fi
       sweep_scratch
-      used=$(( $(current) + $(reserved) ))
+      used=$(committed) || { echo "heavy: cannot read the memory of $slice" >&2; exit 2; }
       if [ $((used + need)) -gt "$cap" ]; then
         flock -u 7; exec 7>&-; flock -u 9; exec 9>&-
-        [ -n "$said" ] || { echo "heavy: waiting for memory: $used used or reserved + $need > $cap in $slice" >&2; said=1; }
+        waiting memory "memory: $used promised to live jobs + $need > $cap in $slice"
         break
       fi
       if [ -z "${HEAVY_DISK_TMP:-}" ]; then
         make_scratch || { echo "heavy: cannot make scratch under $scratch_root" >&2; exit 2; }
       fi
-      echo "$(date +%s) $need" >"$D/reserve.$$" || exit 2
       read -r tick _ </proc/uptime || exit 2
       printf '%s\n' "${tick/./}" >"$D/start.$$" && mv -fT "$D/start.$$" "$D/last-start-cs" || exit 2
       flock -u 7; exec 7>&-
