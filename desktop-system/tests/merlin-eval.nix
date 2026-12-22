@@ -55,6 +55,14 @@ let
   backup = hm.systemd.user.services.home-backup;
   prune = hm.systemd.user.services.home-backup-prune;
   figscope = hm.systemd.user.services.figscope;
+  failover = lib.head hm.systemd.user.services.figaro-seat-failover.Service.ExecStart;
+  failoverSeats = builtins.fromJSON (
+    builtins.readFile (
+      builtins.appendContext (lib.head (builtins.match ".* --seats ([^ ]+) .*" failover)) (
+        lib.filterAttrs (n: _: lib.hasSuffix "-failover-seats.json.drv" n) (builtins.getContext failover)
+      )
+    )
+  );
   memoryDropIn = unit: hm.xdg.dataFile."systemd/user/${unit}.d/40-memory.conf".text;
   renderedOutfit =
     name: builtins.fromTOML (builtins.readFile hm.xdg.configFile."figaro/outfits/${name}.toml".source);
@@ -754,6 +762,29 @@ assert system.virtualisation.podman.enable && !system.virtualisation.podman.dock
 assert !system.services.k3s.enable;
 assert system.users.users.gluck.autoSubUidGidRange;
 assert !(builtins.elem "docker" system.users.users.gluck.extraGroups);
+assert !lib.hasInfix "--act" failover;
+assert
+  map (s: "${s.name} ${s.form}") failoverSeats.seats == [
+    "King of Spain @96447061"
+    "El Zapador @f2b4123533d8e69c386112f5c89ffb25"
+    "Edge Engineer @460d7227d652f5af0603f96290376b01"
+    "Backend Knight @4f6f262b6205e70f7e27a38440872c40"
+    "Backend Lead @86e182fcf2629937d3a5928dd5701a6d"
+    "Backend Strategist @db5727fe69feb38e67959086ecabcad3"
+    "Figaro Knight @563062e9582afc2589b4379f9ee8ad63"
+    "Figaro Engineer @ee9271497f3823d7f50922bec4899818"
+    "Figaro Strategist @5940d8060feee07aa39a076965e2ed1a"
+    "Frontend Knight @62c5c9bf8794ec5b8d1d00d05dd26c69"
+    "Frontend Lead @174f1c5bfcf0e42ee7d94d11b2d69df4"
+    "Frontend Strategist @581b64cf67e173c530197a6c77f383f9"
+    "Inspector @a9243cc34e95162e82f0f51c06ef7eb4"
+    "Herald @2c1645942f894dd40d9dfcfb97619c58"
+    "Keel Answerer @d8eb75dc5ddc3adaf3f1a18eece4c788"
+  ];
+assert
+  failoverSeats.second_readers == map (i: (builtins.elemAt failoverSeats.seats i).form) [ 2 4 ];
+assert map (s: s.name) (builtins.filter (s: s.quiet or false) failoverSeats.seats) == [ "El Zapador" ];
+assert (builtins.elemAt failoverSeats.seats 1).tell == [ (builtins.elemAt failoverSeats.seats 2).form ];
 assert heavyWrapper != null;
 assert
   toString hm.home.file.".local/share/king-of-spain/heavy".source == "${heavyWrapper}/bin/heavy";

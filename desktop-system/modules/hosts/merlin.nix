@@ -62,6 +62,14 @@ let
         ];
       };
       my.kingdom.mode = "apply";
+      my.kingdom.seatFailover = {
+        enable = true;
+        secondReaders = [ "edge-engineer" "backend-lead" ];
+        extraSeats = [
+          { name = "Herald"; form = "@2c1645942f894dd40d9dfcfb97619c58"; }
+          { name = "Keel Answerer"; form = "@d8eb75dc5ddc3adaf3f1a18eece4c788"; }
+        ];
+      };
       my.hush.package = null;
       my.figaroFormsBridge = {
         tunnel = "spain";
