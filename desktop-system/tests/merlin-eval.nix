@@ -582,12 +582,12 @@ assert builtins.all (name: hm.systemd.user.services ? ${name}) [
   "figaro-forms-bridge-tunnel"
   "keel-sync"
   "keel-mirror-tell"
-  "keel-tasks"
   "ebacd"
   "figaro-approvals"
   "figaro-approvals-tunnel"
 ];
 assert !(hm.systemd.user.services ? keel-door);
+assert !(hm.systemd.user.services ? keel-tasks);
 assert keelDoorSocket.listenStreams == [ "/run/kweb-ebac/threads.sock" ];
 assert keelDoorSocket.socketConfig.SocketUser == "keel-door" && keelDoorSocket.socketConfig.SocketMode == "0600";
 assert lib.hasSuffix "setfacl -m u:gluck:rw /run/kweb-ebac/threads.sock" keelDoorSocket.socketConfig.ExecStartPost;

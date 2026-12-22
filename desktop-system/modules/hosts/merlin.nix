@@ -49,7 +49,6 @@ let
         "rou2-cli"
         "fleet-outfits"
         "merlin-figaro-policy"
-        "keel-tasks"
         "figaro-endpoint"
         "figaro-approvals"
         "home-backup"
