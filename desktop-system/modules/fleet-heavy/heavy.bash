@@ -106,7 +106,7 @@ while :; do
       rm -f "$D/pwait.$$"
       flock -u 8; exec 8>&-
       trap 'exit 129' HUP; trap 'exit 130' INT; trap 'exit 143' TERM
-      systemd-run --user --quiet --slice="$slice" --scope "${max[@]}" --property=MemoryMax="$mem" --property=MemorySwapMax=0 $([ "$class" != priority ] && echo nice -n 10) "$@"
+      systemd-run --user --quiet --expand-environment=no --slice="$slice" --scope "${max[@]}" --property=MemoryMax="$mem" --property=MemorySwapMax=0 $([ "$class" != priority ] && echo nice -n 10) "$@"
       exit $?
     fi
     exec 9>&-

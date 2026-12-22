@@ -14,8 +14,29 @@ case "$*" in
   *MemoryCurrent*) echo 0 ;;
 esac
 EOF
+# Like systemd 261's systemd-run, the stub expands $ syntax in the argv unless
+# --expand-environment=no: a whole-word $NAME, ${...} anywhere, and $$ -> $.
 { printf '#!%s\n' "$BASH"; cat; } >"$work/bin/systemd-run" <<'EOF'
-while [ $# -gt 0 ]; do case "$1" in --*) shift ;; *) break ;; esac; done
+expand=yes
+while [ $# -gt 0 ]; do case "$1" in --expand-environment=no) expand=no; shift ;; --*) shift ;; *) break ;; esac; done
+sd_expand() {
+  local a=$1 r= n
+  if [[ $a =~ ^\$([A-Za-z_][A-Za-z0-9_]*)$ ]]; then printf '%s' "${!BASH_REMATCH[1]-}"; return; fi
+  [[ $a =~ ^\$[0-9]+$ ]] && return
+  while [ -n "$a" ]; do
+    case $a in
+      '$$'*) r+='$'; a=${a:2} ;;
+      '${'*'}'*) n=${a#'${'}; n=${n%%'}'*}; a=${a#*'}'}; [[ $n =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] && r+=${!n-} ;;
+      *) r+=${a:0:1}; a=${a:1} ;;
+    esac
+  done
+  printf '%s' "$r"
+}
+if [ "$expand" = yes ]; then
+  out=()
+  for a in "$@"; do out+=("$(sd_expand "$a")"); done
+  set -- "${out[@]}"
+fi
 exec "$@"
 EOF
 chmod +x "$work/bin/systemctl" "$work/bin/systemd-run"
@@ -27,6 +48,12 @@ fail=0
 check() { if eval "$2"; then echo "ok   $1"; else echo "FAIL $1"; fail=1; fi; }
 run() { HEAVY_SLOTS_DIR=$(mktemp -d "$work/slots.XXXXXX") bash "$heavy" "$@"; }
 probe='printf "%s\n" "TMPDIR=${TMPDIR-}" "GOTMPDIR=${GOTMPDIR-}" "GOCACHE=${GOCACHE-}" "SCRATCH=${HEAVY_SCRATCH_DIR-}" "core=$(ulimit -Sc)/$(ulimit -Hc)"; [ -d "${HEAVY_SCRATCH_DIR:-/nonexistent}" ] && echo live=yes; exit 7'
+
+want=$(printf '%s\n' '$$' 'a$$b' '${x%y}' '$HOME' '${HOME}' '$1')
+out=$(run printf '%s\n' '$$' 'a$$b' '${x%y}' '$HOME' '${HOME}' '$1')
+check "argv reaches the job byte-exact" '[ "$out" = "$want" ]'
+out=$(run bash -c 'v=local; x=a/b; echo "pid=$$ cut=${x%/*} v=${v}"')
+check "the job's own \$\$, \${x%y} and \${v} are its shell's" '[[ $out =~ ^pid=[0-9]+\ cut=a\ v=local$ ]]'
 
 rows=0
 field() { local v=$1; [ "$v" = - ] && v=; v=${v//@scratch/$scratch}; printf '%s' "${v//@work/$work}"; }
