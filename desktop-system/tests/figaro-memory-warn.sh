@@ -7,7 +7,7 @@ work=$(mktemp -d)
 trap 'kill "$w" 2>/dev/null; rm -rf "$work"' EXIT
 mkdir -p "$work/bin" "$work/cg/tools-aria1" "$work/cg/tools/aria2"
 { printf '#!%s\n' "$BASH"; cat; } >"$work/bin/figaro" <<EOF
-[ ! -e "$work/down" ] || exit 1
+[ ! -e "$work/down" ] || { echo "no daemon"; exit 1; }
 printf '%s\n' "\$@" >>"$work/sent"
 echo end >>"$work/sent"
 EOF
@@ -33,9 +33,12 @@ check "quiet at 25G when 9G is inactive page cache" '[ ! -e "$work/sent" ]'
 touch "$work/down"
 holds 19 0
 check "figaro does not answer: nothing sent yet" '[ ! -e "$work/sent" ]'
+sleep 0.6
+check "and the log has the text once and the reason once, not every round" '[ "$(grep -c "holds 19G" "$work/log")" = 1 ] && [ "$(grep -c "not sent.*no daemon" "$work/log")" = 1 ]'
 rm "$work/down"
 sleep 0.6
 check "warns at 19G, below High 25G, once figaro answers" '[ "$(sent)" = 1 ]'
+check "and logs once that it went out after failed tries" '[ "$(grep -c "sent now, after failed tries" "$work/log")" = 1 ]'
 check "to the role, without waiting for its turn" '[ "$(sed -n 1,4p "$work/sent" | tr "\n" " ")" = "send @role -f -- " ]'
 check "names the size, High and Max" 'grep -q "holds 19G .*warning at 18G.* At 25G .* at 26G" "$work/sent"'
 check "names the largest process and its aria" 'grep -Eq "^[0-9.]+G [^ ]+ \(pid $$, tools-aria1\)$" "$work/sent"'

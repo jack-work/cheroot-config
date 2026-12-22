@@ -20,16 +20,24 @@ largest() {
 }
 
 warned=
+logged=
 while :; do
   if used=$(working_set); then
     if [ "$used" -ge "$warn_bytes" ] && [ -z "$warned" ]; then
       text="figaro.service holds $(numfmt --to=iec "$used") outside reclaimable page cache (warning at $warn). At $high every aria is slowed; at $max the kernel kills its largest process, which is the daemon if no tool is larger. Largest now:
 $(largest)
 Move that work under heavy, or stop it."
-      echo "$text"
-      timeout 20 figaro send "$notify" -f -- "$text" && warned=1
+      answer=$(timeout 20 figaro send "$notify" -f -- "$text" 2>&1) && warned=1
+      if [ -z "$logged" ]; then
+        echo "$text"
+        [ -n "$warned" ] || echo "not sent, trying again every $every s: $answer"
+        logged=1
+      elif [ -n "$warned" ]; then
+        echo "sent now, after failed tries"
+      fi
     elif [ "$used" -lt $((warn_bytes * 9 / 10)) ]; then
       warned=
+      logged=
     fi
   fi
   sleep "$every" || exit
