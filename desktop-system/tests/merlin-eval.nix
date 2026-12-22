@@ -843,6 +843,9 @@ assert
     MaxUse = "4G";
   };
 assert installed.systemd.services.nix-daemon.serviceConfig.LimitCORE == 0;
+assert !(installed.systemd.services.nix-daemon.serviceConfig ? MemoryHigh);
+assert installed.systemd.services.nix-daemon.serviceConfig.MemoryMax == "8G";
+assert installed.systemd.services.nix-daemon.serviceConfig.OOMPolicy == "continue";
 assert builtins.length failedAssertions == 2;
 assert builtins.any (lib.hasInfix "root file system") failedAssertions;
 assert builtins.any (lib.hasInfix "boot.loader.grub.devices") failedAssertions;

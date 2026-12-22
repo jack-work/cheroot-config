@@ -244,6 +244,7 @@ let
   workstationHome = config.flake.modules.homeManager.workstation;
   merlinIoAccounting = config.flake.modules.nixos.merlin-io-accounting;
   merlinCores = config.flake.modules.nixos.merlin-cores;
+  merlinNixDaemonMemory = config.flake.modules.nixos.merlin-nix-daemon-memory;
 in
 {
   flake.modules.homeManager.merlin = {
@@ -287,6 +288,7 @@ in
         jeez
         merlinIoAccounting
         merlinCores
+        merlinNixDaemonMemory
       ];
       assertions = [
         {
