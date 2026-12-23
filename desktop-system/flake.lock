@@ -558,18 +558,18 @@
       },
       "locked": {
         "allRefs": true,
-        "lastModified": 1797507516,
-        "narHash": "sha256-asS5dlHDU1tOD6z+jc10gIEXjX+v6ZSPNUsL2mLND+o=",
-        "ref": "refs/tags/v0.104.4",
-        "rev": "8e9d38427137c44a791323f8b01f764572770496",
-        "revCount": 5172,
+        "lastModified": 1797995824,
+        "narHash": "sha256-rX7mWxovku42U2N3oAgXB1zgnPCLsIsdmwuJ72PA0dE=",
+        "ref": "refs/tags/v0.104.9",
+        "rev": "754d17de53f049dbea5f95d5d1e2781006c39961",
+        "revCount": 5216,
         "type": "git",
         "url": "ssh://git@spain/jack/figaro.git"
       },
       "original": {
         "allRefs": true,
-        "ref": "refs/tags/v0.104.4",
-        "rev": "8e9d38427137c44a791323f8b01f764572770496",
+        "ref": "refs/tags/v0.104.9",
+        "rev": "754d17de53f049dbea5f95d5d1e2781006c39961",
         "type": "git",
         "url": "ssh://git@spain/jack/figaro.git"
       }
