@@ -79,7 +79,7 @@
     };
 
     rou2 = {
-      url = "git+ssh://git@spain/var/lib/keel/jack/rou2.git?ref=refs/tags/v0.26.0&rev=308972d635000c74d28da2fd0c550d98f61a3b34";
+      url = "git+ssh://git@spain/var/lib/keel/jack/rou2.git?ref=refs/tags/v0.33.0&rev=6c3227f47aba18509c9f3e2f966ca1bc733e6519";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
