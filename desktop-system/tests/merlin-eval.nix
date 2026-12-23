@@ -678,7 +678,7 @@ assert ebacLocked.rev == "389473716f0d250afcc88d84e00ad163cb747868";
 assert ebacLocked.narHash == "sha256-N4KnTnyFdt8MZCFu5r1QddsILvJC0JpGIx+v6+LX80g=";
 assert lib.hasSuffix "-3894737" hm.my.ebac.package.name;
 assert approvalsLocked.url == "ssh://git@spain/jack/approvals.git";
-assert approvalsLocked.rev == "5b994b53716414dd43b32eb74248c28f4b8ea17f";
+assert approvalsLocked.rev == "b8e298c4169f7e4731e0db7039f7d99dee2eb0fb";
 assert approvalsLocked.ref == "refs/heads/main" && approvalsLocked.allRefs;
 assert lib.versionAtLeast hm.my.figaroApprovals.package.version "0.1.0";
 assert lib.hasPrefix

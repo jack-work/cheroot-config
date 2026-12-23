@@ -194,18 +194,18 @@
       },
       "locked": {
         "allRefs": true,
-        "lastModified": 1796533628,
-        "narHash": "sha256-7wt1jVJwaIVOLR3+EswCkQ9fO2HwRk1U8ODgB3UvwrU=",
+        "lastModified": 1797952548,
+        "narHash": "sha256-M7RIqazKhIRWymmbMO0CfgdJIHucNt+h2nT7K9XdgyY=",
         "ref": "refs/heads/main",
-        "rev": "5b994b53716414dd43b32eb74248c28f4b8ea17f",
-        "revCount": 3,
+        "rev": "b8e298c4169f7e4731e0db7039f7d99dee2eb0fb",
+        "revCount": 5,
         "type": "git",
         "url": "ssh://git@spain/jack/approvals.git"
       },
       "original": {
         "allRefs": true,
         "ref": "refs/heads/main",
-        "rev": "5b994b53716414dd43b32eb74248c28f4b8ea17f",
+        "rev": "b8e298c4169f7e4731e0db7039f7d99dee2eb0fb",
         "type": "git",
         "url": "ssh://git@spain/jack/approvals.git"
       }
