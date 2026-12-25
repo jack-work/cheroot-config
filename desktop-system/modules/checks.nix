@@ -104,7 +104,7 @@
         assert !(builtins.elem "captains-log" cherootPkgNames);
         assert merlinSystem.networking.hostName == "merlin";
         assert !merlinSystem.services.figaro.enable;
-        assert lib.versionAtLeast merlinCfg.programs.figaro.package.version "0.104.11";
+        assert lib.versionAtLeast merlinCfg.programs.figaro.package.version "0.104.13";
         assert !(merlinSystem ? home-manager);
         assert !(merlinSystem.systemd.services ? home-manager-gluck);
         assert builtins.elem "home-manager" (map lib.getName merlinCfg.home.packages);
