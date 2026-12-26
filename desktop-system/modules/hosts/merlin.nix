@@ -84,6 +84,7 @@ let
         sshAuthSock = "%t/gcr/ssh";
         environment.PATH = fleetPath;
       };
+      systemd.user.services.figaro.Service.TimeoutStartSec = lib.mkForce "600s";
       my.fleetLimits = {
         daemon = {
           memoryHigh = "infinity";

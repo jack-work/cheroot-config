@@ -28,7 +28,7 @@ let
       Type = "notify";
       WatchdogSec = "60s";
       WatchdogSignal = "SIGQUIT";
-      TimeoutStartSec = "60s";
+      TimeoutStartSec = "600s";
       TimeoutStopSec = 80;
       KillMode = "mixed";
       RestartPreventExitStatus = "75 78";
@@ -263,11 +263,11 @@ assert builtins.all (
 assert installed.boot.loader.systemd-boot.enable && !installed.boot.loader.efi.canTouchEfiVariables;
 assert installed.fileSystems."/home".neededForBoot;
 assert merlinFigaroLocked.url == "ssh://git@spain/jack/figaro.git";
-assert merlinFigaroLocked.ref == "refs/scratch/edge/figaro-v0104013" && merlinFigaroLocked.allRefs;
-assert merlinFigaroLocked.rev == "7411e7b516763b93151db1d416b55db6be551b09";
-assert merlinFigaroLocked.narHash == "sha256-kjbPoUONuGFyG/eyO1Az5o644NZhVSiy2+0+qJGdHAc=";
+assert merlinFigaroLocked.ref == "refs/scratch/edge/figaro-v0105000" && merlinFigaroLocked.allRefs;
+assert merlinFigaroLocked.rev == "9f360d40640016b4d244ec0ac1e1d7e37401e300";
+assert merlinFigaroLocked.narHash == "sha256-1a43/0kWqnjofVtldwM1MMB49qVJsMTCLo80W28U2ZQ=";
 assert builtins.isString merlinFigaroInputs.nixpkgs;
-assert hm.programs.figaro.package.outPath == "/nix/store/d47nmwzi8bb77c99lqi7d35g4g3g0drm-figaro-0.104.13";
+assert hm.programs.figaro.package.outPath == "/nix/store/p44d1p06f99y7z6z7ppb9pnm2kq0zq40-figaro-0.105.0";
 assert hm.home.username == "gluck" && hm.home.homeDirectory == "/home/gluck";
 assert
   let
@@ -280,7 +280,7 @@ assert
   && !builtins.elem plainTmux.outPath installedPackages
   && !(hm.xdg.configFile ? "tmux/tmux.conf")
   && !(hm.home.activation ? cloneTpm);
-assert lib.versionAtLeast hm.programs.figaro.package.version "0.104.13";
+assert lib.versionAtLeast hm.programs.figaro.package.version "0.105.0";
 assert
   let
     pkgs = flake.inputs.nixpkgs.legacyPackages.x86_64-linux;
