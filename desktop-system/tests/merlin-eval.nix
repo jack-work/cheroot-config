@@ -756,6 +756,9 @@ assert lib.hasInfix
 assert hm.systemd.user.timers.home-backup.Timer.OnCalendar == "*-*-* 02:30";
 assert hm.systemd.user.timers.home-backup.Timer.Persistent;
 assert hm.systemd.user.timers.home-backup-prune.Timer.OnCalendar == "Sun 04:00";
+assert hm.systemd.user.timers.dad-net.Timer.OnCalendar == "Sun 09:30";
+assert hm.systemd.user.timers.dad-net.Timer.Persistent;
+assert hm.systemd.user.timers.dad-net.Install.WantedBy == [ "timers.target" ];
 assert backup.Unit.OnFailure == [ "home-backup-failed@%n.service" ];
 assert system.virtualisation.docker.enable && !system.virtualisation.docker.enableOnBoot;
 assert system.virtualisation.podman.enable && !system.virtualisation.podman.dockerCompat;

@@ -40,6 +40,7 @@ let
         "figaro-door"
         "figaro-approvals"
         "home-backup"
+        "dad-net"
         "kingdom"
         "roster"
         "ayugram"
