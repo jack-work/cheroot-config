@@ -48,6 +48,7 @@ let
         "merlin-tunnels"
         "figscope"
         "fleet-limits"
+        "mail-watch"
       ] ++ [ "${inputs.merlin-figaro}/nix/hm-module.nix" ];
       disabledModules = lib.optional (
         inputs.charter.inputs.figaro.outPath != inputs.merlin-figaro.outPath
