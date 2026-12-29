@@ -23,7 +23,7 @@
       "rou2-cli"
       "fleet-outfits"
       "keel-tasks"
-      "figaro-door"
+      "figaro-endpoint"
     ];
 
     settings = {

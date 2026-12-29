@@ -58,7 +58,7 @@
         users = lib.mkOption {
           type = lib.types.listOf lib.types.str;
           default = [ ];
-          description = "Other users who reach the CLI door (services.figaro.users).";
+          description = "Other users who reach the CLI endpoint (services.figaro.users).";
         };
         localTools = lib.mkOption {
           type = lib.types.bool;

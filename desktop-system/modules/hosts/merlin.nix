@@ -38,7 +38,7 @@ let
         "fleet-outfits"
         "merlin-figaro-policy"
         "keel-tasks"
-        "figaro-door"
+        "figaro-endpoint"
         "figaro-approvals"
         "home-backup"
         "dad-net"

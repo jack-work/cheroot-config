@@ -30,7 +30,7 @@ let
   tunnels = [
     "figaro-approvals-tunnel"
     "figaro-forms-bridge-tunnel"
-    "figaro-door-tunnel"
+    "figaro-endpoint-tunnel"
   ];
   services = [
     "figaro-approvals"
@@ -45,7 +45,7 @@ let
         map (name: homeModules.${name}) [
           "platform"
           "figaro-approvals"
-          "figaro-door"
+          "figaro-endpoint"
           "figaro-forms-bridge"
           "merlin-tunnels"
         ]
@@ -148,11 +148,11 @@ pkgs.testers.runNixOSTest {
         user("systemctl --user start figaro-approvals.service")
         wait_all_active(["figaro-approvals", "figaro-approvals-tunnel"])
 
-    with subtest("a restart of the daemon restarts the door tunnel"):
-        before = entered("figaro-door-tunnel")
+    with subtest("a restart of the daemon restarts the endpoint tunnel"):
+        before = entered("figaro-endpoint-tunnel")
         user("systemctl --user restart figaro.service")
-        wait_all_active(["figaro", "figaro-door-tunnel"])
-        assert entered("figaro-door-tunnel") != before
+        wait_all_active(["figaro", "figaro-endpoint-tunnel"])
+        assert entered("figaro-endpoint-tunnel") != before
 
     with subtest("a home-manager switch that changes two services leaves every tunnel running"):
         before = {t: entered(t) for t in tunnels}

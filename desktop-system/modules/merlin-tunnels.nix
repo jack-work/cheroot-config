@@ -9,7 +9,7 @@
     in
     {
       systemd.user.services = {
-        figaro-door-tunnel = followService "figaro.service";
+        figaro-endpoint-tunnel = followService "figaro.service";
         figaro-forms-bridge-tunnel = followService "figaro-forms-bridge.service";
       };
     };

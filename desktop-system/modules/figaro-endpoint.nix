@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.figaro-door =
+  flake.modules.homeManager.figaro-endpoint =
     {
       config,
       lib,
@@ -7,11 +7,11 @@
       ...
     }:
     let
-      cfg = config.my.figaroDoor;
+      cfg = config.my.figaroEndpoint;
       onArch = config.my.platform.os == "arch";
     in
     {
-      options.my.figaroDoor = {
+      options.my.figaroEndpoint = {
         ssh = lib.mkOption {
           type = lib.types.str;
           default = if onArch then "/usr/bin/ssh" else lib.getExe' pkgs.openssh "ssh";
@@ -24,7 +24,7 @@
 
       config.systemd.user.services = {
         figaro-web-serve = lib.mkIf (config.my.platform.os != "nixos") {
-          Unit.Description = "figaro's bearer web door on the tailnet only: https 7445 -> the daemon's web.sock";
+          Unit.Description = "figaro's bearer web endpoint on the tailnet only: https 7445 -> the daemon's web.sock";
           Service = {
             Type = "oneshot";
             RemainAfterExit = true;
@@ -34,9 +34,9 @@
           Install.WantedBy = [ "default.target" ];
         };
 
-        figaro-door-tunnel = {
+        figaro-endpoint-tunnel = {
           Unit = {
-            Description = "Reverse tunnel: spain 127.0.0.1:7446 -> figaro's bearer web door, for figaro-gateway";
+            Description = "Reverse tunnel: spain 127.0.0.1:7446 -> figaro's bearer web endpoint, for figaro-gateway";
             After = [ "network-online.target" ];
             StartLimitIntervalSec = 0;
           };
@@ -73,7 +73,7 @@
         ];
 
         systemd.services.figaro-web-serve = {
-          description = "figaro's bearer web door on the tailnet only: https 7445 -> the daemon's web.sock";
+          description = "figaro's bearer web endpoint on the tailnet only: https 7445 -> the daemon's web.sock";
           wantedBy = [ "multi-user.target" ];
           requires = [ "tailscaled.service" ];
           after = [ "tailscaled.service" ];

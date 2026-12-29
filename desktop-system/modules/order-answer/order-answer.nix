@@ -9,11 +9,11 @@ in
         pkgs.runCommand "order-answer"
           {
             nativeBuildInputs = [ pkgs.python3 ];
-            door = mkOrderAnswer pkgs;
+            program = mkOrderAnswer pkgs;
             fixtures = ../../tests/order-answer;
           }
           ''
-            python3 "$fixtures/run.py" "$door/bin/order-answer"
+            python3 "$fixtures/run.py" "$program/bin/order-answer"
             touch $out
           '';
     };

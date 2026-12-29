@@ -349,7 +349,7 @@ def wanted(raw):
     return asked
 
 
-class Door(http.server.BaseHTTPRequestHandler):
+class Endpoint(http.server.BaseHTTPRequestHandler):
     timeout = 10
     desk = None
     looks = None
@@ -466,24 +466,24 @@ class Door(http.server.BaseHTTPRequestHandler):
 def main():
     env = os.environ
     with open(os.path.join(env["CREDENTIALS_DIRECTORY"], "edge"), "rb") as f:
-        Door.edge = f.read().strip()
-    if len(Door.edge) < 32:
+        Endpoint.edge = f.read().strip()
+    if len(Endpoint.edge) < 32:
         sys.exit("the edge secret is shorter than 32 bytes")
-    Door.admin = env["ORDER_ANSWER_ADMIN"]
-    Door.origins = tuple(env["ORDER_ANSWER_ORIGINS"].split(","))
-    Door.ways = {
+    Endpoint.admin = env["ORDER_ANSWER_ADMIN"]
+    Endpoint.origins = tuple(env["ORDER_ANSWER_ORIGINS"].split(","))
+    Endpoint.ways = {
         env["ORDER_ANSWER_PATH"]: "answer",
         env["ORDER_ANSWER_PLACE_PATH"]: "place",
         env["ORDER_ANSWER_MOVE_PATH"]: "move",
     }
-    Door.desk = Desk(
+    Endpoint.desk = Desk(
         env["ORDER_ANSWER_AUGUST"],
         env["ORDER_ANSWER_FIGARO"],
         env["ORDER_ANSWER_PERSON"],
     )
-    Door.looks = Looks(env["ORDER_ANSWER_FIGARO"])
+    Endpoint.looks = Looks(env["ORDER_ANSWER_FIGARO"])
     port = int(env["ORDER_ANSWER_PORT"])
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", port), Door)
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", port), Endpoint)
     print(f"listening on {server.server_address[1]}", flush=True)
     server.serve_forever()
 
