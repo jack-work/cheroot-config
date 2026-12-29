@@ -9,6 +9,7 @@ OLD_AFTER = 60 * 60
 BLIND_AFTER = 45 * 60
 LOOK_GAP = 15 * 60
 SECOND_AFTER = 60 * 60
+UNCOUNTED_AFTER = 10 * 60
 
 
 def read_spain():
@@ -16,10 +17,11 @@ def read_spain():
         p = subprocess.run(
             ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "spain", "netmon pager status --json"],
             capture_output=True, text=True, timeout=40)
-        could = json.loads(p.stdout)["couldSend"] if p.returncode == 0 else None
-        return could if type(could) in (int, float) else None
+        read = json.loads(p.stdout) if p.returncode == 0 else {}
+        could = read["couldSend"]
+        return (could, read.get("blind", {})) if type(could) in (int, float) else (None, {})
     except (OSError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired):
-        return None
+        return None, {}
 
 
 def verdict(state, now, could):
@@ -71,6 +73,24 @@ def tick(state, now, could, tell, king, second):
     return True
 
 
+def tick_uncounted(state, now, could, blind, tell, king):
+    if could is None:
+        return True
+    told = state.setdefault("uncounted", [])
+    for check in sorted({*blind, *told}):
+        if check in blind and check not in told and now - blind[check] >= UNCOUNTED_AFTER:
+            since = time.strftime("%a %H:%M", time.localtime(blind[check]))
+            if not tell(king, f"Spain's check {check} cannot count since {since}: what it watches for would not be told. "
+                              "Look on Spain at netmon health. Gluck is not told of this."):
+                return False
+            told.append(check)
+        elif check in told and check not in blind:
+            if not tell(king, f"Spain's check {check} can count again."):
+                return False
+            told.remove(check)
+    return True
+
+
 def tell_role(who, text):
     try:
         p = subprocess.run(["figaro", "send", "-f", "--id", who, "--stdin"], input=text, text=True,
@@ -86,13 +106,15 @@ def main(king, second):
         state = json.loads(path.read_text())
     except (OSError, ValueError):
         state = {}
-    could = read_spain()
+    could, blind = read_spain()
     now = time.time()
     sent = tick(state, now, could, tell_role, king, second)
+    sent = tick_uncounted(state, now, could, blind, tell_role, king) and sent
     new = path.with_suffix(".new")
     new.write_text(json.dumps(state))
     new.replace(path)
     print("Spain's alarm: " + ("could not look" if could is None else f"could speak {int((now - could) // 60)} min ago")
+          + "".join(f", {check} cannot count" for check in blind)
           + (", told " + ", ".join(state["told"]["to"]) if "told" in state else "") + ("" if sent else ", a message did not go out"))
     return 0 if sent else 1
 
