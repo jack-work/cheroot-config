@@ -51,14 +51,19 @@ in
           example = "edge-host";
           description = "ssh destination that gets the service on its own 127.0.0.1:<port> by a reverse tunnel.";
         };
-        origin = lib.mkOption {
-          type = lib.types.strMatching "https://[a-z0-9.-]+";
-          description = "The one page an answer may come from.";
+        origins = lib.mkOption {
+          type = lib.types.nonEmptyListOf (lib.types.strMatching "https://[a-z0-9.-]+");
+          description = "The pages a call may come from; the record of an answer names the host.";
         };
         path = lib.mkOption {
           type = lib.types.strMatching "/[a-z0-9/-]+";
           default = "/answer";
           description = "Where the edge hands an answer in.";
+        };
+        placePath = lib.mkOption {
+          type = lib.types.strMatching "/[a-z0-9/-]+";
+          default = "/place";
+          description = "Where the edge hands in the places of moved cards, kept in the form named comedia looks.";
         };
         admin = lib.mkOption {
           type = lib.types.str;
@@ -80,7 +85,7 @@ in
       config.systemd.user.services = {
         order-answer = {
           Unit = {
-            Description = "One person's answers to August questions, from ${cfg.origin}${cfg.path}";
+            Description = "One person's answers to August questions and places of cards, from ${lib.concatStringsSep " and " cfg.origins}";
             StartLimitIntervalSec = 0;
           };
           Service = {
@@ -90,8 +95,9 @@ in
               "ORDER_ANSWER_ADMIN=${cfg.admin}"
               "ORDER_ANSWER_AUGUST=${cfg.august}"
               "ORDER_ANSWER_FIGARO=${cfg.figaro}"
-              "ORDER_ANSWER_ORIGIN=${cfg.origin}"
+              "ORDER_ANSWER_ORIGINS=${lib.concatStringsSep "," cfg.origins}"
               "ORDER_ANSWER_PATH=${cfg.path}"
+              "ORDER_ANSWER_PLACE_PATH=${cfg.placePath}"
               "ORDER_ANSWER_PERSON=${cfg.person}"
               "ORDER_ANSWER_PORT=${port}"
             ];

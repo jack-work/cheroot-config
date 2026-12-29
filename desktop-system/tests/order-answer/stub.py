@@ -6,7 +6,7 @@ at = lambda f: os.path.join(house, f)
 with open(at("question.json")) as f:
     question = json.load(f)
 mode = question.pop("stub", "")
-words = "" if args[0] == "show" else sys.stdin.read()
+words = "" if args[0] in ("show", "form") else sys.stdin.read()
 with open(at("calls"), "a") as f:
     f.write(json.dumps({"name": name, "args": args, "words": words,
                         "aria": os.environ.get("FIGARO_ARIA"), "creds": os.environ.get("CREDENTIALS_DIRECTORY")}) + "\n")
@@ -18,6 +18,34 @@ def keep():
     os.replace(at("question.new"), at("question.json"))
 
 
+def merge(old, new):
+    for k, v in new.items():
+        old[k] = merge(old.get(k) or {}, v) if isinstance(v, dict) else v
+    return old
+
+
+if name == "figaro" and args[0] == "form":
+    with open(at("forms.json")) as f:
+        forms = json.load(f)
+    verb, form = args[1], args[3] if args[2] == "--id" else None
+    if forms.pop("stub", "") in ("form down", verb):
+        sys.exit(1)
+    if verb == "ls":
+        print(json.dumps([{"id": i, "name": s.get("name", "")} for i, s in forms.items()]))
+    elif verb == "show":
+        print(json.dumps(forms[form]))
+    else:
+        if verb == "new":
+            forms["@" + "e" * 32] = json.loads(args[3])
+        elif verb == "set":
+            merge(forms[form], json.loads(args[4]))
+        else:
+            for path in args[4].split(","):
+                top, key = path.split(".")
+                del forms[form][top][key]
+        with open(at("forms.json"), "w") as f:
+            json.dump(forms, f)
+    sys.exit(0)
 if name == "figaro":
     sys.exit(1 if mode == "vacant" else 0)
 if args[0] == "show":

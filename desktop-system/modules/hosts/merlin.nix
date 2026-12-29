@@ -89,7 +89,10 @@ let
       my.orderAnswer = {
         tunnel = "spain";
         person = "gluck";
-        origin = "https://order.kelliher.dev";
+        origins = [
+          "https://order.kelliher.dev"
+          "https://tree.kelliher.info"
+        ];
         august = lib.getExe' inputs.august.packages.${pkgs.stdenv.hostPlatform.system}.august "august";
       };
       my.figaro = {
