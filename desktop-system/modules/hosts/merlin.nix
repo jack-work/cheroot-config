@@ -68,6 +68,11 @@ let
       my.kingdom.seatFailover = {
         enable = true;
         secondReaders = [ "edge-engineer" "backend-lead" ];
+        alarm = {
+          enable = true;
+          route = "gluck";
+          wakeRoutes = [ "opus56-ant" "opus56-auto" "opus5-kic" "default-copilot" ];
+        };
         extraSeats = [
           { name = "Herald"; form = "@2c1645942f894dd40d9dfcfb97619c58"; }
           { name = "Keel Answerer"; form = "@d8eb75dc5ddc3adaf3f1a18eece4c788"; }
