@@ -210,6 +210,23 @@
         "url": "ssh://git@spain/jack/approvals.git"
       }
     },
+    "figaro-credo": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798511356,
+        "narHash": "sha256-qxuLcjiyvz9F2YRg4b+u/W3/0lLaJtIfQl0n2DAnzlE=",
+        "ref": "refs/heads/figaro-credo",
+        "rev": "f78e59db01f95063b5bf700cb16dccf09e658051",
+        "revCount": 2,
+        "type": "git",
+        "url": "ssh://git@spain/jack/zapador-tools.git"
+      },
+      "original": {
+        "ref": "refs/heads/figaro-credo",
+        "type": "git",
+        "url": "ssh://git@spain/jack/zapador-tools.git"
+      }
+    },
     "figaro-forms": {
       "inputs": {
         "nixpkgs": [
@@ -692,6 +709,7 @@
         "ebac": "ebac",
         "figaro": "figaro",
         "figaro-approvals": "figaro-approvals",
+        "figaro-credo": "figaro-credo",
         "figscope": "figscope",
         "flake-parts": "flake-parts",
         "gws": "gws",

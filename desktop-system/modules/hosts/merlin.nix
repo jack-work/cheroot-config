@@ -41,6 +41,7 @@ let
         "figaro-approvals"
         "home-backup"
         "dad-net"
+        "figaro-credo"
         "kingdom"
         "roster"
         "ayugram"

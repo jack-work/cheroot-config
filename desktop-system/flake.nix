@@ -103,6 +103,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    figaro-credo = {
+      url = "git+ssh://git@spain/jack/zapador-tools.git?ref=refs/heads/figaro-credo";
+      flake = false;
+    };
     captains-log = {
       url = "git+ssh://git@spain/jack/captains-log.git?ref=refs/heads/main&allRefs=1";
       inputs.nixpkgs.follows = "nixpkgs";
