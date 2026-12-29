@@ -463,10 +463,6 @@ assert lib.assertMsg (
 assert lib.assertMsg (
   builtins.mapAttrs (_: r: lib.filterAttrs (_: v: v != null) r.fanout) hm.my.roles.roles
   == {
-    backend-executor = {
-      max_children = 2;
-      quota = 2;
-    };
     backend-knight = fullThrottle;
     backend-lead = { };
     backend-strategist = fullThrottle;
@@ -480,7 +476,7 @@ assert lib.assertMsg (
     frontend-strategist = fullThrottle;
     inspector = fullThrottle;
   }
-) "Merlin role fan-out is not the live forms' 40 and 40 on the full-throttle seats, 2 and 2 on El Zapador, unmanaged elsewhere: ${
+) "Merlin role fan-out is not the live forms' 40 and 40 on the full-throttle seats, unmanaged elsewhere: ${
   builtins.toJSON (builtins.mapAttrs (_: r: r.fanout) hm.my.roles.roles)
 }";
 assert lib.assertMsg (
@@ -770,7 +766,6 @@ assert !lib.hasInfix "--act" failover;
 assert
   map (s: "${s.name} ${s.form}") failoverSeats.seats == [
     "King of Spain @96447061"
-    "El Zapador @f2b4123533d8e69c386112f5c89ffb25"
     "Edge Engineer @460d7227d652f5af0603f96290376b01"
     "Backend Knight @4f6f262b6205e70f7e27a38440872c40"
     "Backend Lead @86e182fcf2629937d3a5928dd5701a6d"
@@ -786,8 +781,8 @@ assert
     "Keel Answerer @d8eb75dc5ddc3adaf3f1a18eece4c788"
   ];
 assert
-  failoverSeats.second_readers == map (i: (builtins.elemAt failoverSeats.seats i).form) [ 2 4 ];
-assert map (s: s.name) (builtins.filter (s: s.quiet or false) failoverSeats.seats) == [ "El Zapador" ];
+  failoverSeats.second_readers == map (i: (builtins.elemAt failoverSeats.seats i).form) [ 1 3 ];
+assert map (s: s.name) (builtins.filter (s: s.quiet or false) failoverSeats.seats) == [ "Edge Engineer" ];
 assert (builtins.elemAt failoverSeats.seats 1).tell == [ (builtins.elemAt failoverSeats.seats 2).form ];
 assert heavyWrapper != null;
 assert
