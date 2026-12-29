@@ -52,6 +52,7 @@ let
         "figscope"
         "fleet-limits"
         "mail-watch"
+        "spain-alarm-watch"
       ] ++ [ "${inputs.merlin-figaro}/nix/hm-module.nix" ];
       disabledModules = lib.optional (
         inputs.charter.inputs.figaro.outPath != inputs.merlin-figaro.outPath
@@ -82,6 +83,10 @@ let
           { name = "Herald"; form = "@2c1645942f894dd40d9dfcfb97619c58"; }
           { name = "Keel Answerer"; form = "@d8eb75dc5ddc3adaf3f1a18eece4c788"; }
         ];
+      };
+      my.spainAlarmWatch = {
+        king = "@96447061";
+        second = "@86e182fcf2629937d3a5928dd5701a6d";
       };
       my.hush.package = null;
       my.figaroFormsBridge = {

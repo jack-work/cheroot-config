@@ -1,0 +1,101 @@
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+OLD_AFTER = 60 * 60
+BLIND_AFTER = 45 * 60
+LOOK_GAP = 15 * 60
+SECOND_AFTER = 60 * 60
+
+
+def read_spain():
+    try:
+        p = subprocess.run(
+            ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "spain", "netmon pager status --json"],
+            capture_output=True, text=True, timeout=40)
+        could = json.loads(p.stdout)["couldSend"] if p.returncode == 0 else None
+        return could if type(could) in (int, float) else None
+    except (OSError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired):
+        return None
+
+
+def verdict(state, now, could):
+    if now - state.get("looked", 0) > LOOK_GAP:
+        state.pop("blindSince", None)
+        state.pop("oldSince", None)
+    state["looked"] = now
+    if could is None:
+        state.pop("oldSince", None)
+        since = state.setdefault("blindSince", now)
+        return "blind" if now - since >= BLIND_AFTER else None
+    state.pop("blindSince", None)
+    if now - could < OLD_AFTER:
+        state.pop("oldSince", None)
+        return "well"
+    first = "oldSince" not in state
+    state.setdefault("oldSince", now)
+    return None if first else "old"
+
+
+def words(kind, now, could):
+    if kind == "old":
+        return (f"Spain's alarm has not been able to speak for {int((now - could) // 60)} minutes: nothing it finds reaches Gluck. "
+                "Look on Spain at netmon pager status and journalctl -u netmon-pager.")
+    if kind == "blind":
+        return ("Merlin has not been able to read Spain's alarm for 45 minutes. It may be well or dead: nobody knows. "
+                "Try ssh spain netmon pager status.")
+    return "Spain's alarm can speak again: Merlin has read it."
+
+
+def tick(state, now, could, tell, king, second):
+    kind = verdict(state, now, could)
+    told = state.get("told")
+    if kind == "well":
+        for who in told["to"] if told else []:
+            if not tell(who, words("well", now, could)):
+                return False
+            told["to"] = [w for w in told["to"] if w != who]
+        state.pop("told", None)
+        return True
+    if kind and not told:
+        if not tell(king, words(kind, now, could)):
+            return False
+        state["told"] = {"kind": kind, "at": now, "to": [king]}
+    elif kind and second not in told["to"] and now - told["at"] >= SECOND_AFTER:
+        if not tell(second, words(kind, now, could) + " The King was told an hour ago."):
+            return False
+        told["to"].append(second)
+    return True
+
+
+def tell_role(who, text):
+    try:
+        p = subprocess.run(["figaro", "send", "-f", "--id", who, "--stdin"], input=text, text=True,
+                           stdout=subprocess.DEVNULL, timeout=60)
+        return p.returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
+def main(king, second):
+    path = Path(os.environ["STATE_DIRECTORY"]) / "state.json"
+    try:
+        state = json.loads(path.read_text())
+    except (OSError, ValueError):
+        state = {}
+    could = read_spain()
+    now = time.time()
+    sent = tick(state, now, could, tell_role, king, second)
+    new = path.with_suffix(".new")
+    new.write_text(json.dumps(state))
+    new.replace(path)
+    print("Spain's alarm: " + ("could not look" if could is None else f"could speak {int((now - could) // 60)} min ago")
+          + (", told " + ", ".join(state["told"]["to"]) if "told" in state else "") + ("" if sent else ", a message did not go out"))
+    return 0 if sent else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(*sys.argv[1:]))

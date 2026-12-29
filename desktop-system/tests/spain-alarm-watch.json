@@ -1,0 +1,14 @@
+[
+ {"name": "well says nothing", "looks": [{"from": 0, "to": 300, "every": 5, "age": 3}], "told": []},
+ {"name": "a switch of 40 minutes says nothing", "looks": [{"from": 0, "to": 40, "every": 5, "age": "grows"}, {"from": 45, "to": 60, "every": 5, "age": 1}], "told": []},
+ {"name": "it stops speaking: the king once, the second an hour later, both hear the end", "looks": [{"from": 0, "to": 200, "every": 5, "age": "grows"}, {"from": 205, "to": 240, "every": 5, "age": 1}],
+  "told": [[65, "king", "not been able to speak for 65"], [125, "second", "for 125 minutes"], [205, "king", "can speak again"], [205, "second", "can speak again"]]},
+ {"name": "not read is neither well nor dead", "looks": [{"from": 0, "to": 60, "every": 5, "age": null}, {"from": 65, "to": 80, "every": 5, "age": 2}],
+  "told": [[45, "king", "may be well or dead"], [65, "king", "can speak again"]]},
+ {"name": "a few misses say nothing", "looks": [{"from": 0, "to": 40, "every": 5, "age": null}, {"from": 45, "to": 60, "every": 5, "age": 2}], "told": []},
+ {"name": "Merlin wakes and has no network yet", "looks": [{"from": 0, "to": 10, "every": 5, "age": 2}, {"from": 600, "to": 610, "every": 5, "age": null}, {"from": 615, "to": 620, "every": 5, "age": 2}], "told": []},
+ {"name": "misses before the sleep do not count behind it", "looks": [{"from": 0, "to": 10, "every": 5, "age": null}, {"from": 600, "to": 610, "every": 5, "age": null}, {"from": 615, "to": 620, "every": 5, "age": 2}], "told": []},
+ {"name": "first told as unread, then read and old: no second message of the same trouble", "looks": [{"from": 0, "to": 50, "every": 5, "age": null}, {"from": 55, "to": 90, "every": 5, "age": 400}, {"from": 95, "to": 100, "every": 5, "age": 1}],
+  "told": [[45, "king", "may be well or dead"], [95, "king", "can speak again"]]},
+ {"name": "the message does not go out and is tried again", "deaf": [45, 50], "looks": [{"from": 0, "to": 60, "every": 5, "age": null}], "told": [[55, "king", "may be well or dead"]]}
+]
