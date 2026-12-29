@@ -11,8 +11,9 @@ import threading
 import urllib.parse
 
 ISSUE = re.compile(r"@[0-9a-f]{32}#[0-9a-f]{12}")
-OWNER = re.compile(r"@[0-9a-f]{32}")
-CARD = re.compile(r"[0-9a-f]{12}|(?:queue:)?@[0-9a-f]{32}|[0-9a-f]{32}")
+FORM = r"@[0-9a-f]{8}(?:[0-9a-f]{24})?"
+OWNER = re.compile(FORM)
+CARD = re.compile(rf"[0-9a-f]{{12}}|(?:queue:)?{FORM}|[0-9a-f]{{32}}")
 LOOKS = "comedia looks"
 MOST_BYTES = 60 * 1000
 MOST_WORDS = 4000

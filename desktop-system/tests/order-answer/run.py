@@ -142,6 +142,11 @@ assert send["words"].endswith(': "--person baker $(reboot) é"'), send
 question()
 row("4000 characters", post(ASKED | {"text": "é" * 4000}), 200, wrote=1, told=1)
 
+question(owner={"form": "@01234567", "name": "Miller's Seat"})
+row("an owner whose form has a short id", post(), 200, "Written, Miller's Seat knows.", wrote=1, told=1)
+assert calls()[-1]["args"] == ["send", "-f", "--id", "@01234567", "--stdin"], calls()
+question(owner={"form": "@0123456", "name": "Miller's Seat"})
+row("an owner whose form is no form", post(), 502, "nothing was written")
 question()
 row("an answer from the other page", post(headers={"Origin": OTHER}), 200, wrote=1, told=1)
 answer, send = [c for c in calls() if c["args"][0] != "show"]
@@ -207,6 +212,8 @@ for case, held, stub, places, status, verbs, after in [
     ("place: nothing changed", HELD, "", {CARD: {"x": 1.0, "y": -2.5}, HEAD: None}, 200, ["ls", "show"], HELD["places"]),
     ("place: only what changed", HELD, "", {CARD: AT, SEAT: {"x": 8, "y": 7}, HEAD: AT}, 200, ["ls", "show", "set"],
      {CARD: AT, SEAT: {"x": 8, "y": 7}, HEAD: AT}),
+    ("place: a seat with a short id", HELD, "", {"@01234567": AT, "queue:@01234567": AT}, 200, ["ls", "show", "set"],
+     HELD["places"] | {"@01234567": AT, "queue:@01234567": AT}),
     ("place: null clears", HELD, "", {CARD: None}, 200, ["ls", "show", "delete"], {SEAT: {"x": 7, "y": 7}}),
     ("place: both", HELD, "", {CARD: None, HEAD: AT}, 200, ["ls", "show", "set", "delete"], {SEAT: {"x": 7, "y": 7}, HEAD: AT}),
     ("place: a form without places", {"name": "comedia looks"}, "", {CARD: AT}, 200, ["ls", "show", "set"], {CARD: AT}),
