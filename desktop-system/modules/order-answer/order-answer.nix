@@ -65,6 +65,11 @@ in
           default = "/place";
           description = "Where the edge hands in the places of moved cards, kept in the form named comedia looks.";
         };
+        movePath = lib.mkOption {
+          type = lib.types.strMatching "/[a-z0-9/-]+";
+          default = "/move";
+          description = "Where the edge hands in an issue that shall hang under another one.";
+        };
         admin = lib.mkOption {
           type = lib.types.str;
           default = "admin";
@@ -85,7 +90,7 @@ in
       config.systemd.user.services = {
         order-answer = {
           Unit = {
-            Description = "One person's answers to August questions and places of cards, from ${lib.concatStringsSep " and " cfg.origins}";
+            Description = "One person's answers to August questions, moves of issues and places of cards, from ${lib.concatStringsSep " and " cfg.origins}";
             StartLimitIntervalSec = 0;
           };
           Service = {
@@ -97,6 +102,7 @@ in
               "ORDER_ANSWER_FIGARO=${cfg.figaro}"
               "ORDER_ANSWER_ORIGINS=${lib.concatStringsSep "," cfg.origins}"
               "ORDER_ANSWER_PATH=${cfg.path}"
+              "ORDER_ANSWER_MOVE_PATH=${cfg.movePath}"
               "ORDER_ANSWER_PLACE_PATH=${cfg.placePath}"
               "ORDER_ANSWER_PERSON=${cfg.person}"
               "ORDER_ANSWER_PORT=${port}"

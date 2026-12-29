@@ -18,7 +18,7 @@ for name in ("august", "figaro"):
 server = subprocess.Popen([program], stdout=subprocess.PIPE, text=True, env={
     "PATH": os.environ["PATH"], "CREDENTIALS_DIRECTORY": house, "STUB_HOUSE": house, "FIGARO_ARIA": "somebody",
     "ORDER_ANSWER_PORT": "0", "ORDER_ANSWER_ADMIN": "admin", "ORDER_ANSWER_PERSON": "miller",
-    "ORDER_ANSWER_ORIGINS": ORIGIN + "," + OTHER, "ORDER_ANSWER_PATH": "/answer", "ORDER_ANSWER_PLACE_PATH": "/place",
+    "ORDER_ANSWER_ORIGINS": ORIGIN + "," + OTHER, "ORDER_ANSWER_PATH": "/answer", "ORDER_ANSWER_PLACE_PATH": "/place", "ORDER_ANSWER_MOVE_PATH": "/move",
     "ORDER_ANSWER_AUGUST": at("august"), "ORDER_ANSWER_FIGARO": at("figaro")})
 port = int(re.fullmatch(r"listening on (\d+)\n", server.stdout.readline())[1])
 
@@ -234,11 +234,46 @@ with open(at("forms.json"), "w") as f:
 row("place: two forms of that name", put({HEAD: AT}), 502, "two forms")
 assert [c["args"][1] for c in calls()] == ["ls"], calls()
 
+UNDER = "@" + "7" * 32 + "#" + "8" * 12
+HANG = {"issue": ISSUE, "under": UNDER, "title": ASKED["title"]}
+for case, status, says, body, changes, ran in [
+    ("move: done", 200, "Moved.", HANG, {"type": "WORK"}, ["show", "move"]),
+    ("move: another title now", 409, "changed", HANG, {"title": "Sell the mill?"}, ["show"]),
+    ("move: the issue is gone", 409, "no such issue", HANG, {"stub": "gone"}, ["show"]),
+    ("move: august down", 502, "nothing was written", HANG, {"stub": "down"}, ["show"]),
+    ("move: a circle", 409, "circle", HANG, {"move": [3, ["cycle"]]}, ["show", "move"]),
+    ("move: not his", 403, "not yours", HANG, {"move": [3, ["wrong_party"]]}, ["show", "move"]),
+    ("move: another rule", 409, "does not allow", HANG, {"move": [3, []]}, ["show", "move"]),
+    ("move: a closed parent", 409, "closed", HANG, {"move": [2, []]}, ["show", "move"]),
+    ("move: others write", 409, "send it again", HANG, {"move": [4, []]}, ["show", "move"]),
+    ("move: the parent is gone", 409, "gone", HANG, {"move": [5, []]}, ["show", "move"]),
+    ("move: stopped in the middle", 502, "send it again", HANG, {"move": [1, []]}, ["show", "move"]),
+    ("move: august says nothing", 502, "send it again", HANG, {"move": ["silent", []]}, ["show", "move"]),
+    ("move: under itself", 400, "itself", HANG | {"under": "@" + "5" * 32 + ISSUE[33:]}, {}, []),
+    ("move: a parent that is a flag", 400, None, HANG | {"under": "--person=x"}, {}, []),
+    ("move: under a seat", 400, None, HANG | {"under": ROLE}, {}, []),
+    ("move: no title", 400, None, {k: HANG[k] for k in ("issue", "under")}, {}, []),
+    ("move: one more field", 400, None, HANG | {"as": "Mill Lead"}, {}, []),
+    ("move: null", 400, None, HANG | {"title": None}, {}, []),
+]:
+    question(**changes)
+    row(case, post(body, path="/move"), status, says)
+    if [c["args"][0] for c in calls()] != ran:
+        failures.append(f"{case}: {calls()}")
+    if ran[1:]:
+        assert calls()[1]["args"] == ["move", ISSUE, "--json", "--under=" + UNDER, "--person=miller"], calls()
+question()
+row("move: another user", post(HANG, path="/move", headers={"Remote-User": "someone"}), 403)
+row("move: GET", post(HANG, path="/move", method="GET"), 405)
+c = http.client.HTTPConnection("127.0.0.1", port, timeout=20)
+c.request("POST", "/move", json.dumps(HANG), GOOD)
+assert json.loads(c.getresponse().read()) == {"said": "Moved.", "ref": "@" + "f" * 32 + ISSUE[33:], "from_is_free": True}
+
 server.terminate()
 log = server.stdout.read()
 print(log)
 lines = log.splitlines()
-assert all(re.fullmatch(r"answer (admin|-) (-|@[0-9a-f]{32}#[0-9a-f]{12}) \d{3} (-|told|not-told)|place (admin|-) (-|\d+) \d{3} (-|written|same)", x) for x in lines), log
+assert all(re.fullmatch(r"answer (admin|-) (-|@[0-9a-f]{32}#[0-9a-f]{12}) \d{3} (-|told|not-told)|move (admin|-) (-|@[0-9a-f]{32}#[0-9a-f]{12}) \d{3} (-|moved)|place (admin|-) (-|\d+) \d{3} (-|written|same)", x) for x in lines), log
 assert "answer admin %s 200 told" % ISSUE in lines and "answer admin %s 200 not-told" % ISSUE in lines
 assert lines[:5] == ["answer - - 403 -"] * 3 + ["answer - - 401 -", "answer - - 403 -"], log
 shutil.rmtree(house)

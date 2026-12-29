@@ -6,7 +6,7 @@ at = lambda f: os.path.join(house, f)
 with open(at("question.json")) as f:
     question = json.load(f)
 mode = question.pop("stub", "")
-words = "" if args[0] in ("show", "form") else sys.stdin.read()
+words = "" if args[0] in ("show", "form", "move") else sys.stdin.read()
 with open(at("calls"), "a") as f:
     f.write(json.dumps({"name": name, "args": args, "words": words,
                         "aria": os.environ.get("FIGARO_ARIA"), "creds": os.environ.get("CREDENTIALS_DIRECTORY")}) + "\n")
@@ -55,6 +55,12 @@ if args[0] == "show":
         sys.exit(1)
     print(json.dumps({"issue": question}))
     sys.exit(0)
+if args[0] == "move":
+    code, breaks = question.get("move", [0, []])
+    done = {"ref": "@" + "f" * 32 + args[1][33:], "from_is_free": True, "issue": question}
+    if code != "silent":
+        print(json.dumps({"error": "x", "exit": code, "breaks": [{"rule": b} for b in breaks]} if code else done))
+    sys.exit(1 if code == "silent" else code)
 flags = dict(a[2:].split("=", 1) for a in args if a.startswith("--") and "=" in a)
 time.sleep(0.3)
 if mode == "refuses":

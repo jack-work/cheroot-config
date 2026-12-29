@@ -20,10 +20,18 @@ MOST_CARDS = 500
 FARTHEST = 100000
 READ_SECONDS = 3
 WRITE_SECONDS = 5
+MOVE_SECONDS = 11
 TELL_SECONDS = 4
 TURN_SECONDS = 3
 UNREADABLE = "This request does not read; nothing was written."
 CHANGED = "The question has changed; read it again."
+TITLE_CHANGED = "The issue has changed; read it again."
+UNFINISHED = "It is not known whether the move is finished; send it again."
+NOT_MOVED = {
+    2: "The one it should hang under is closed.",
+    4: "Others are writing the same issue; send it again.",
+    5: "One of the two issues is gone.",
+}
 NOT_KEPT = "Figaro does not answer; the places were not kept."
 
 
@@ -128,12 +136,12 @@ class Desk:
         self.person = person
         self.turn = threading.Lock()
 
-    def question(self, issue):
+    def issue(self, issue, kind="issue"):
         code, out = run(
             [self.august, "show", issue, "--json"], READ_SECONDS
         )
         if code == 5:
-            raise Answered(409, "There is no such question any more.")
+            raise Answered(409, f"There is no such {kind} any more.")
         try:
             view = json.loads(out)
             body = view["issue"]
@@ -143,6 +151,42 @@ class Desk:
         except (ValueError, KeyError, TypeError, AssertionError):
             raise Answered(502, "August does not answer; nothing was written.")
         return body
+
+    def question(self, issue):
+        return self.issue(issue, "question")
+
+    def move(self, asked):
+        if not self.turn.acquire(timeout=TURN_SECONDS):
+            raise Answered(502, "Something else is being written; send again.")
+        try:
+            if self.issue(asked["issue"]).get("title") != asked["title"]:
+                raise Answered(409, TITLE_CHANGED)
+            code, out = run(
+                [
+                    self.august, "move", asked["issue"], "--json",
+                    f"--under={asked['under']}", f"--person={self.person}",
+                ],
+                MOVE_SECONDS,
+            )
+        finally:
+            self.turn.release()
+        try:
+            told = json.loads(out)
+            if code == 0:
+                assert ISSUE.fullmatch(told["ref"])
+                return told["ref"], told["from_is_free"] is True
+            rules = [b["rule"] for b in told.get("breaks") or []]
+        except (ValueError, KeyError, TypeError, AssertionError):
+            raise Answered(502, UNFINISHED)
+        if code == 3 and "cycle" in rules:
+            raise Answered(409, "It would hang under itself, in a circle.")
+        if code == 3 and "wrong_party" in rules:
+            raise Answered(403, "This issue is not yours to move.")
+        if code == 3:
+            raise Answered(409, "August does not allow this move.")
+        if code in NOT_MOVED:
+            raise Answered(409, NOT_MOVED[code])
+        raise Answered(502, UNFINISHED)
 
     def answer(self, asked, place):
         if not self.turn.acquire(timeout=TURN_SECONDS):
@@ -250,6 +294,21 @@ def placed(raw):
     return places
 
 
+def hung(raw):
+    given = fields(raw)
+    if set(given) != {"issue", "under", "title"}:
+        raise Answered(400, UNREADABLE)
+    if not all(isinstance(value, str) for value in given.values()):
+        raise Answered(400, UNREADABLE)
+    if not ISSUE.fullmatch(given["issue"]):
+        raise Answered(400, UNREADABLE)
+    if not ISSUE.fullmatch(given["under"]):
+        raise Answered(400, UNREADABLE)
+    if given["issue"][-12:] == given["under"][-12:]:
+        raise Answered(400, "An issue does not hang under itself.")
+    return given
+
+
 def wanted(raw):
     given = fields(raw)
     if set(given) - {"issue", "title", "option", "text"}:
@@ -339,8 +398,16 @@ class Door(http.server.BaseHTTPRequestHandler):
         self.came = "written" if self.looks.keep(places) else "same"
         return "Kept."
 
+    def move(self):
+        asked = hung(self.body())
+        self.about = asked["issue"]
+        ref, free = self.desk.move(asked)
+        self.came = "moved"
+        self.more = {"ref": ref, "from_is_free": free}
+        return "Moved."
+
     def handle_call(self):
-        name, self.about, self.came = "-", "-", "-"
+        name, self.about, self.came, self.more = "-", "-", "-", {}
         way = self.ways.get(self.path, "answer")
         try:
             self.admitted()
@@ -351,13 +418,13 @@ class Door(http.server.BaseHTTPRequestHandler):
         except TimeoutError:
             status, said = 400, UNREADABLE
         print(f"{way} {name} {self.about} {status} {self.came}", flush=True)
-        self.say(status, said)
+        self.say(status, said, self.more)
 
     do_GET = do_HEAD = do_POST = do_PUT = handle_call
     do_PATCH = do_DELETE = do_OPTIONS = handle_call
 
-    def say(self, status, said):
-        out = json.dumps({"said": said}, ensure_ascii=False).encode()
+    def say(self, status, said, more={}):
+        out = json.dumps({"said": said} | more, ensure_ascii=False).encode()
         self.close_connection = True
         try:
             self.send_response(status)
@@ -389,6 +456,7 @@ def main():
     Door.ways = {
         env["ORDER_ANSWER_PATH"]: "answer",
         env["ORDER_ANSWER_PLACE_PATH"]: "place",
+        env["ORDER_ANSWER_MOVE_PATH"]: "move",
     }
     Door.desk = Desk(
         env["ORDER_ANSWER_AUGUST"],
