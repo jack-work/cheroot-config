@@ -170,18 +170,18 @@
       },
       "locked": {
         "allRefs": true,
-        "lastModified": 1798522339,
-        "narHash": "sha256-uNLn7rOkuBxUAAAruMIRoA5y+fRr6eN+YnGHnxkRZnI=",
-        "ref": "refs/scratch/lane/ebac-forms",
-        "rev": "799c9a5255a94358e2eea2cfb102ca48bdcd41af",
-        "revCount": 729,
+        "lastModified": 1798522365,
+        "narHash": "sha256-s1HwLDTnYtSlkGKzBkx5thkS1Wu40C2RCHvvVm3/VJ0=",
+        "ref": "refs/scratch/lane/ebac-writes",
+        "rev": "58ca069720fa5c1d73c9d83fb4f5e2edfe2bd06b",
+        "revCount": 732,
         "type": "git",
         "url": "ssh://git@spain/jack/ebac.git"
       },
       "original": {
         "allRefs": true,
-        "ref": "refs/scratch/lane/ebac-forms",
-        "rev": "799c9a5255a94358e2eea2cfb102ca48bdcd41af",
+        "ref": "refs/scratch/lane/ebac-writes",
+        "rev": "58ca069720fa5c1d73c9d83fb4f5e2edfe2bd06b",
         "type": "git",
         "url": "ssh://git@spain/jack/ebac.git"
       }
