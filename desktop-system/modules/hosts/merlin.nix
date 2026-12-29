@@ -91,7 +91,7 @@ let
         person = "gluck";
         origins = [
           "https://order.kelliher.dev"
-          "https://tree.kelliher.info"
+          "https://order.kelliher.info"
         ];
         august = lib.getExe' inputs.august.packages.${pkgs.stdenv.hostPlatform.system}.august "august";
       };
