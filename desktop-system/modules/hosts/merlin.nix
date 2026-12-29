@@ -66,6 +66,7 @@ let
         ];
       };
       home.packages = [ inputs.august.packages.${pkgs.stdenv.hostPlatform.system}.august ];
+      xdg.configFile."figaro/skills/august".source = "${inputs.august}/skill";
       my.kingdom.mode = "apply";
       my.kingdom.seatFailover = {
         enable = true;
