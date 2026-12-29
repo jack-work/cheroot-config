@@ -111,7 +111,7 @@ let
                elif .mode == "keel" then "keel-threads"
                else "github-pr" end) as $src
             | (.forge_cred // "") != "anonymous"
-              and ($src | IN("keel-threads", "keel-branches", "aria-roster", "github-releases", "goal-beat", "teams-chat", "teams-live") | not)
+              and ($src | IN("keel-threads", "keel-branches", "aria-roster", "figaro-form", "github-releases", "goal-beat", "teams-chat", "teams-live") | not)
           ' <<<"$critic" >/dev/null; then
             held+=("$name")
           fi

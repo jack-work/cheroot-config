@@ -668,11 +668,11 @@ assert builtins.all (e: builtins.elem e ebacd.Service.Environment) [
 ];
 assert
   ebacLocked.url == "ssh://git@spain/jack/ebac.git"
-  && ebacLocked.ref == "master"
+  && ebacLocked.ref == "refs/scratch/lane/ebac-forms"
   && ebacLocked.allRefs;
-assert ebacLocked.rev == "389473716f0d250afcc88d84e00ad163cb747868";
-assert ebacLocked.narHash == "sha256-N4KnTnyFdt8MZCFu5r1QddsILvJC0JpGIx+v6+LX80g=";
-assert lib.hasSuffix "-3894737" hm.my.ebac.package.name;
+assert ebacLocked.rev == "45be9ad8718a352ddf1106836014a62e0c9d91c2";
+assert ebacLocked.narHash == "sha256-buqdeeRY2HL9MuLAciv4K1aNk/ZFEgpdxvqWrmFSi7A=";
+assert lib.hasSuffix "-45be9ad" hm.my.ebac.package.name;
 assert approvalsLocked.url == "ssh://git@spain/jack/approvals.git";
 assert approvalsLocked.rev == "b8e298c4169f7e4731e0db7039f7d99dee2eb0fb";
 assert approvalsLocked.ref == "refs/heads/main" && approvalsLocked.allRefs;

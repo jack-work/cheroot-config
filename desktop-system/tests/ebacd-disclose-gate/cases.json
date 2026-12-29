@@ -22,7 +22,7 @@
    }
   },
   {
-   "name": "unset, keel critics only",
+   "name": "unset, critics that read keel and forms only",
    "critics": [
     {
      "name": "notes-watch",
@@ -38,6 +38,13 @@
       "name": "rv-0001",
       "mode": "keel",
       "source": "keel-threads"
+     }
+    },
+    {
+     "name": "queue-watch",
+     "critic": {
+      "name": "queue-watch",
+      "source": "figaro-form"
      }
     }
    ],
@@ -60,6 +67,13 @@
       "show",
       "--critic",
       "rv-0001",
+      "--live",
+      "-j"
+     ],
+     [
+      "show",
+      "--critic",
+      "queue-watch",
       "--live",
       "-j"
      ]
