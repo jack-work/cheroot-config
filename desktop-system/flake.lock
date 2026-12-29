@@ -7,17 +7,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1798549737,
-        "narHash": "sha256-u1RVLQ8aZcl7HSYH1vAVEa9kJWKskxXou+AjjMnFFqA=",
+        "lastModified": 1798550037,
+        "narHash": "sha256-c3Wb2zDxaPZ5S/yHNdTPbVM2gBTCJ3d8anr9lIWmVmI=",
         "owner": "jack-work",
         "repo": "august",
-        "rev": "68723b1cf30afb1834c09aa0f8bce47a8322eb7c",
+        "rev": "a4bec2df4cbcbd8f5a55725fd9fd98760679dce7",
         "type": "github"
       },
       "original": {
         "owner": "jack-work",
         "repo": "august",
-        "rev": "68723b1cf30afb1834c09aa0f8bce47a8322eb7c",
+        "rev": "a4bec2df4cbcbd8f5a55725fd9fd98760679dce7",
         "type": "github"
       }
     },
