@@ -1,5 +1,26 @@
 {
   "nodes": {
+    "august": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798512047,
+        "narHash": "sha256-de1fTI0hrebKpmjF8LxAn4esUBmWqqRT2Di9TPPuMSo=",
+        "owner": "jack-work",
+        "repo": "august",
+        "rev": "331d8208d3a27c8ec58fa4b4dc1b6056bc35c9d6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "jack-work",
+        "repo": "august",
+        "rev": "331d8208d3a27c8ec58fa4b4dc1b6056bc35c9d6",
+        "type": "github"
+      }
+    },
     "bun2nix": {
       "inputs": {
         "flake-parts": [
@@ -531,17 +552,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1798511544,
-        "narHash": "sha256-E/HB4O6bavBgZNHmWdlMxXFIyHExUPWteTWn/KikfAM=",
+        "lastModified": 1798512017,
+        "narHash": "sha256-emVErr4DBZTHNx47uuLIq+HCUb7e+34c9ATB9y3UEDQ=",
         "owner": "jack-work",
         "repo": "kingdom",
-        "rev": "20a20674e6cb77a4d78e394a8f71dc1850c11645",
+        "rev": "a58dfd6678596c6f8ca20a43cc23a70de6f87031",
         "type": "github"
       },
       "original": {
         "owner": "jack-work",
         "repo": "kingdom",
-        "rev": "20a20674e6cb77a4d78e394a8f71dc1850c11645",
+        "rev": "a58dfd6678596c6f8ca20a43cc23a70de6f87031",
         "type": "github"
       }
     },
@@ -702,6 +723,7 @@
     },
     "root": {
       "inputs": {
+        "august": "august",
         "captains-log": "captains-log",
         "cerrojo": "cerrojo",
         "charter": "charter",

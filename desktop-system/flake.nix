@@ -61,7 +61,7 @@
     };
 
     kingdom = {
-      url = "github:jack-work/kingdom/20a20674e6cb77a4d78e394a8f71dc1850c11645";
+      url = "github:jack-work/kingdom/a58dfd6678596c6f8ca20a43cc23a70de6f87031";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.flake-parts.follows = "flake-parts";
       inputs.import-tree.follows = "import-tree";
@@ -103,6 +103,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    august = {
+      url = "github:jack-work/august/331d8208d3a27c8ec58fa4b4dc1b6056bc35c9d6";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     figaro-credo = {
       url = "git+ssh://git@spain/jack/zapador-tools.git?ref=refs/heads/figaro-credo";
       flake = false;

@@ -64,6 +64,7 @@ let
           "en_US.UTF-8/UTF-8"
         ];
       };
+      home.packages = [ inputs.august.packages.${pkgs.stdenv.hostPlatform.system}.august ];
       my.kingdom.mode = "apply";
       my.kingdom.seatFailover = {
         enable = true;
