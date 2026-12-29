@@ -27,7 +27,7 @@
     };
 
     ebac = {
-      url = "git+ssh://git@spain/jack/ebac.git?ref=refs/scratch/lane/ebac-forms&allRefs=1&rev=45be9ad8718a352ddf1106836014a62e0c9d91c2";
+      url = "git+ssh://git@spain/jack/ebac.git?ref=refs/scratch/lane/ebac-forms&allRefs=1&rev=799c9a5255a94358e2eea2cfb102ca48bdcd41af";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -61,7 +61,7 @@
     };
 
     kingdom = {
-      url = "github:jack-work/kingdom/a58dfd6678596c6f8ca20a43cc23a70de6f87031";
+      url = "github:jack-work/kingdom/bacdf927a2f7dff7d029319a635380e8cf51ebdd";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.flake-parts.follows = "flake-parts";
       inputs.import-tree.follows = "import-tree";

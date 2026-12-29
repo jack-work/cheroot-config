@@ -170,18 +170,18 @@
       },
       "locked": {
         "allRefs": true,
-        "lastModified": 1798520496,
-        "narHash": "sha256-buqdeeRY2HL9MuLAciv4K1aNk/ZFEgpdxvqWrmFSi7A=",
+        "lastModified": 1798522339,
+        "narHash": "sha256-uNLn7rOkuBxUAAAruMIRoA5y+fRr6eN+YnGHnxkRZnI=",
         "ref": "refs/scratch/lane/ebac-forms",
-        "rev": "45be9ad8718a352ddf1106836014a62e0c9d91c2",
-        "revCount": 728,
+        "rev": "799c9a5255a94358e2eea2cfb102ca48bdcd41af",
+        "revCount": 729,
         "type": "git",
         "url": "ssh://git@spain/jack/ebac.git"
       },
       "original": {
         "allRefs": true,
         "ref": "refs/scratch/lane/ebac-forms",
-        "rev": "45be9ad8718a352ddf1106836014a62e0c9d91c2",
+        "rev": "799c9a5255a94358e2eea2cfb102ca48bdcd41af",
         "type": "git",
         "url": "ssh://git@spain/jack/ebac.git"
       }
@@ -552,17 +552,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1798512017,
-        "narHash": "sha256-emVErr4DBZTHNx47uuLIq+HCUb7e+34c9ATB9y3UEDQ=",
+        "lastModified": 1798522337,
+        "narHash": "sha256-CSJqh+YRyp96Ys+XzyhRp8Ts7/mVYVs4NkqGQcRCSjQ=",
         "owner": "jack-work",
         "repo": "kingdom",
-        "rev": "a58dfd6678596c6f8ca20a43cc23a70de6f87031",
+        "rev": "bacdf927a2f7dff7d029319a635380e8cf51ebdd",
         "type": "github"
       },
       "original": {
         "owner": "jack-work",
         "repo": "kingdom",
-        "rev": "a58dfd6678596c6f8ca20a43cc23a70de6f87031",
+        "rev": "bacdf927a2f7dff7d029319a635380e8cf51ebdd",
         "type": "github"
       }
     },
