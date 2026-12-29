@@ -95,6 +95,26 @@ let
         ];
         august = lib.getExe' inputs.august.packages.${pkgs.stdenv.hostPlatform.system}.august "august";
       };
+      systemd.user.services.august-index = {
+        Unit = {
+          Description = "The August index of each role follows edits made straight on an issue form";
+          After = [ "figaro.service" ];
+          StartLimitIntervalSec = 0;
+        };
+        Service = {
+          ExecStart = "${lib.getExe' inputs.august.packages.${pkgs.stdenv.hostPlatform.system}.august "august"} index --follow";
+          Restart = "always";
+          RestartSec = 5;
+          UMask = "0077";
+          NoNewPrivileges = true;
+          PrivateTmp = true;
+          LockPersonality = true;
+          RestrictSUIDSGID = true;
+          RestrictAddressFamilies = "AF_UNIX";
+          SystemCallArchitectures = "native";
+        };
+        Install.WantedBy = [ "default.target" ];
+      };
       my.figaro = {
         package = inputs.merlin-figaro.packages.${pkgs.stdenv.hostPlatform.system}.figaro;
         daemon.enable = true;
