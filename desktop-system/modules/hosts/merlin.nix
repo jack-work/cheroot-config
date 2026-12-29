@@ -32,6 +32,7 @@ let
         "fleet-heavy"
         "aria2"
         "figaro-forms-bridge"
+        "order-answer"
         "rou2"
         "rou2-cli"
         "fleet-outfits"
@@ -83,6 +84,12 @@ let
       my.figaroFormsBridge = {
         tunnel = "spain";
         driftCommand = lib.getExe inputs.kingdom.packages.x86_64-linux.figaro-apply;
+      };
+      my.orderAnswer = {
+        tunnel = "spain";
+        person = "gluck";
+        origin = "https://order.kelliher.dev";
+        august = lib.getExe' inputs.august.packages.${pkgs.stdenv.hostPlatform.system}.august "august";
       };
       my.figaro = {
         package = inputs.merlin-figaro.packages.${pkgs.stdenv.hostPlatform.system}.figaro;
