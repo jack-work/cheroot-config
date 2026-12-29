@@ -104,7 +104,7 @@
     };
 
     august = {
-      url = "github:jack-work/august/a4bec2df4cbcbd8f5a55725fd9fd98760679dce7";
+      url = "github:jack-work/august/8a5866e67d1e3e439bdb4bfaf7bb76ae1c875a80";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     figaro-credo = {
