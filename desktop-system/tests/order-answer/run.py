@@ -106,6 +106,10 @@ for case, status, says, changes in [
     ("an option that is gone", 409, "changed", {"options": ["sell"]}),
     ("an issue that is gone", 409, "no such question", {"stub": "gone"}),
     ("august down", 502, "nothing was written", {"stub": "down"}),
+    ("an issue that is none", 409, "as August wants it: it holds no object", {"stub": "unreadable"}),
+    ("options that are a word", 409, "as August wants it: options: wants a list", {"stub": "broken", "options": "keep"}),
+    ("an owner that is none", 409, "as August wants it", {"stub": "broken", "owner": 5}),
+    ("an answerer that is a number", 409, "as August wants it", {"answerer": 5}),
 ]:
     question(**changes)
     row(case, post(), status, says)
@@ -116,6 +120,8 @@ question(stub="outrun")
 row("another was quicker", post(), 409, "already", wrote=1)
 question(stub="late-error")
 row("written, and an error behind it", post(), 200, "Mill Lead knows", wrote=1, told=1)
+question(stub="broken")
+row("another field breaks the spec, and it is written", post(), 200, "Mill Lead knows", wrote=1, told=1)
 question(stub="vacant")
 row("the owner can not be told", post(), 200, "Mill Lead could not be told", wrote=1, told=1)
 
@@ -146,7 +152,7 @@ question(owner={"form": "@01234567", "name": "Miller's Seat"})
 row("an owner whose form has a short id", post(), 200, "Written, Miller's Seat knows.", wrote=1, told=1)
 assert calls()[-1]["args"] == ["send", "-f", "--id", "@01234567", "--stdin"], calls()
 question(owner={"form": "@0123456", "name": "Miller's Seat"})
-row("an owner whose form is no form", post(), 502, "nothing was written")
+row("an owner whose form is no form", post(), 409, "nothing was written")
 question()
 row("an answer from the other page", post(headers={"Origin": OTHER}), 200, wrote=1, told=1)
 answer, send = [c for c in calls() if c["args"][0] != "show"]
@@ -245,6 +251,8 @@ UNDER = "@" + "7" * 32 + "#" + "8" * 12
 HANG = {"issue": ISSUE, "under": UNDER, "title": ASKED["title"]}
 for case, status, says, body, changes, ran in [
     ("move: done", 200, "Moved.", HANG, {"type": "WORK"}, ["show", "move"]),
+    ("move: done, and the issue breaks the spec", 200, "Moved.", HANG, {"stub": "broken", "options": "keep", "move": [6, []]}, ["show", "move"]),
+    ("move: an issue that is none", 409, "it holds no object", HANG, {"stub": "unreadable"}, ["show"]),
     ("move: another title now", 409, "changed", HANG, {"title": "Sell the mill?"}, ["show"]),
     ("move: the issue is gone", 409, "no such issue", HANG, {"stub": "gone"}, ["show"]),
     ("move: august down", 502, "nothing was written", HANG, {"stub": "down"}, ["show"]),

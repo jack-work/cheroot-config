@@ -53,12 +53,18 @@ if args[0] == "show":
         sys.exit(5)
     if mode == "down":
         sys.exit(1)
-    print(json.dumps({"issue": question}))
-    sys.exit(0)
+    if mode == "unreadable":
+        print(json.dumps({"error": "x", "exit": 3, "breaks": [{"say": "it holds no object"}]}))
+        sys.exit(3)
+    broken = {"broken": [{"field": "options", "say": "options: wants a list"}]} if mode == "broken" else {}
+    print(json.dumps({"issue": question} | broken))
+    sys.exit(6 if broken else 0)
 if args[0] == "move":
     code, breaks = question.get("move", [0, []])
     done = {"ref": "@" + "f" * 32 + args[1][33:], "from_is_free": True, "issue": question}
-    if code != "silent":
+    if code == 6:
+        print(json.dumps(done | {"broken": [{"say": "x"}]}))
+    elif code != "silent":
         print(json.dumps({"error": "x", "exit": code, "breaks": [{"rule": b} for b in breaks]} if code else done))
     sys.exit(1 if code == "silent" else code)
 flags = dict(a[2:].split("=", 1) for a in args if a.startswith("--") and "=" in a)
@@ -70,4 +76,4 @@ if mode == "outrun":
     closed["proof"]["where"] = "Telegram"
 question.update(state="CLOSED", close=closed)
 keep()
-sys.exit(1 if mode in ("outrun", "late-error") else 0)
+sys.exit(1 if mode in ("outrun", "late-error") else 6 if mode == "broken" else 0)

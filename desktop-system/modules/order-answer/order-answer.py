@@ -19,6 +19,8 @@ MOST_BYTES = 60 * 1000
 MOST_WORDS = 4000
 MOST_CARDS = 500
 FARTHEST = 100000
+DONE = (0, 6)
+REFUSED = 3
 READ_SECONDS = 3
 WRITE_SECONDS = 5
 MOVE_SECONDS = 11
@@ -145,12 +147,19 @@ class Desk:
             raise Answered(409, f"There is no such {kind} any more.")
         try:
             view = json.loads(out)
+            assert code in DONE or code == REFUSED
+        except (ValueError, AssertionError):
+            raise Answered(502, "August does not answer; nothing was written.")
+        try:
+            assert code in DONE
             body = view["issue"]
-            assert code == 0 and isinstance(body, dict)
             assert OWNER.fullmatch(body["owner"]["form"])
             assert isinstance(body["owner"]["name"], str)
-        except (ValueError, KeyError, TypeError, AssertionError):
-            raise Answered(502, "August does not answer; nothing was written.")
+            if kind == "question":
+                assert isinstance(body.get("answerer", ""), str)
+                assert isinstance(body.get("options", []), list)
+        except (KeyError, TypeError, AttributeError, AssertionError):
+            raise Answered(409, spec_broken(view))
         return body
 
     def question(self, issue):
@@ -173,17 +182,17 @@ class Desk:
             self.turn.release()
         try:
             told = json.loads(out)
-            if code == 0:
+            if code in DONE:
                 assert ISSUE.fullmatch(told["ref"])
                 return told["ref"], told["from_is_free"] is True
             rules = [b["rule"] for b in told.get("breaks") or []]
         except (ValueError, KeyError, TypeError, AssertionError):
             raise Answered(502, UNFINISHED)
-        if code == 3 and "cycle" in rules:
+        if code == REFUSED and "cycle" in rules:
             raise Answered(409, "It would hang under itself, in a circle.")
-        if code == 3 and "wrong_party" in rules:
+        if code == REFUSED and "wrong_party" in rules:
             raise Answered(403, "This issue is not yours to move.")
-        if code == 3:
+        if code == REFUSED:
             raise Answered(409, "August does not allow this move.")
         if code in NOT_MOVED:
             raise Answered(409, NOT_MOVED[code])
@@ -227,7 +236,7 @@ class Desk:
         code, _ = run(
             args, WRITE_SECONDS, asked["text"] or asked["option"]
         )
-        if code == 0:
+        if code in DONE:
             return
         try:
             after = self.question(asked["issue"])
@@ -259,6 +268,14 @@ class Desk:
             " ".join(line.split()),
         )
         return code == 0
+
+
+def spec_broken(view):
+    said = "This issue is not written as August wants it"
+    try:
+        return f"{said}: {(view.get('broken') or view['breaks'])[0]['say']}"
+    except (AttributeError, KeyError, TypeError, IndexError):
+        return f"{said}; nothing was written."
 
 
 def fields(raw):
