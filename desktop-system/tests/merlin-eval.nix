@@ -749,7 +749,8 @@ assert lib.hasInfix "-i /home/gluck/.ssh/fleet_ed25519 -o IdentitiesOnly=yes -o 
 assert lib.hasInfix
   " forget --host merlin --tag home --retry-lock 30m --keep-daily 7 --keep-weekly 4 --prune"
   (builtins.head prune.Service.ExecStart);
-assert hm.xdg.configFile."figaro/credo.md".force;
+assert !(hm.xdg.configFile ? "figaro/credo.md");
+assert lib.hasInfix "/credo.md" hm.home.activation.copyFigaroCredo.data;
 assert hm.systemd.user.timers.home-backup.Timer.OnCalendar == "*-*-* 02:30";
 assert hm.systemd.user.timers.home-backup.Timer.Persistent;
 assert hm.systemd.user.timers.home-backup-prune.Timer.OnCalendar == "Sun 04:00";
