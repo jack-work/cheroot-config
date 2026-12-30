@@ -32,7 +32,7 @@
     };
 
     merlin-figaro = {
-      url = "git+ssh://git@spain/jack/figaro.git?ref=refs/scratch/edge/figaro-v0105000&rev=9f360d40640016b4d244ec0ac1e1d7e37401e300";
+      url = "git+ssh://git@spain/jack/figaro.git?ref=refs/tags/v0.106.0&rev=bf9b8d90b6a79e2c7df1ca87b2579e50503d833f";
     };
 
     figaro-approvals = {
