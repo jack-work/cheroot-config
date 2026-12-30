@@ -94,6 +94,10 @@ let
     (builtins.fromJSON (builtins.readFile ../flake.lock)).nodes.merlin-figaro.locked;
   merlinFigaroInputs =
     (builtins.fromJSON (builtins.readFile ../flake.lock)).nodes.merlin-figaro.inputs;
+  keelPinsWithAllRefs = builtins.attrNames (
+    lib.filterAttrs (_: node: node.locked.allRefs or false)
+      (builtins.fromJSON (builtins.readFile ../flake.lock)).nodes
+  );
   approvalsLocked =
     (builtins.fromJSON (builtins.readFile ../flake.lock)).nodes.figaro-approvals.locked;
   ebacLocked = (builtins.fromJSON (builtins.readFile ../flake.lock)).nodes.ebac.locked;
@@ -260,7 +264,7 @@ assert builtins.all (
 assert installed.boot.loader.systemd-boot.enable && !installed.boot.loader.efi.canTouchEfiVariables;
 assert installed.fileSystems."/home".neededForBoot;
 assert merlinFigaroLocked.url == "ssh://git@spain/jack/figaro.git";
-assert merlinFigaroLocked.ref == "refs/scratch/edge/figaro-v0105000" && merlinFigaroLocked.allRefs;
+assert merlinFigaroLocked.ref == "refs/scratch/edge/figaro-v0105000";
 assert merlinFigaroLocked.rev == "9f360d40640016b4d244ec0ac1e1d7e37401e300";
 assert merlinFigaroLocked.narHash == "sha256-1a43/0kWqnjofVtldwM1MMB49qVJsMTCLo80W28U2ZQ=";
 assert builtins.isString merlinFigaroInputs.nixpkgs;
@@ -662,14 +666,15 @@ assert builtins.all (e: builtins.elem e ebacd.Service.Environment) [
 ];
 assert
   ebacLocked.url == "ssh://git@spain/jack/ebac.git"
-  && ebacLocked.ref == "refs/scratch/lane/ebac-writes"
-  && ebacLocked.allRefs;
+  && ebacLocked.ref == "refs/scratch/lane/ebac-writes";
+assert lib.assertMsg (keelPinsWithAllRefs == [ ])
+  "allRefs fetches tips only, so an older commit does not come from an empty cache: ${toString keelPinsWithAllRefs}";
 assert ebacLocked.rev == "58ca069720fa5c1d73c9d83fb4f5e2edfe2bd06b";
 assert ebacLocked.narHash == "sha256-s1HwLDTnYtSlkGKzBkx5thkS1Wu40C2RCHvvVm3/VJ0=";
 assert lib.hasSuffix "-58ca069" hm.my.ebac.package.name;
 assert approvalsLocked.url == "ssh://git@spain/jack/approvals.git";
 assert approvalsLocked.rev == "b8e298c4169f7e4731e0db7039f7d99dee2eb0fb";
-assert approvalsLocked.ref == "refs/heads/main" && approvalsLocked.allRefs;
+assert approvalsLocked.ref == "refs/heads/main";
 assert lib.versionAtLeast hm.my.figaroApprovals.package.version "0.1.0";
 assert lib.hasPrefix
   "${hm.my.figaroApprovals.package}/bin/figaro-approvals serve --listen 127.0.0.1:7482 "

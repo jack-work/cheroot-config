@@ -27,16 +27,16 @@
     };
 
     ebac = {
-      url = "git+ssh://git@spain/jack/ebac.git?ref=refs/scratch/lane/ebac-writes&allRefs=1&rev=58ca069720fa5c1d73c9d83fb4f5e2edfe2bd06b";
+      url = "git+ssh://git@spain/jack/ebac.git?ref=refs/scratch/lane/ebac-writes&rev=58ca069720fa5c1d73c9d83fb4f5e2edfe2bd06b";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
     merlin-figaro = {
-      url = "git+ssh://git@spain/jack/figaro.git?ref=refs/scratch/edge/figaro-v0105000&allRefs=1&rev=9f360d40640016b4d244ec0ac1e1d7e37401e300";
+      url = "git+ssh://git@spain/jack/figaro.git?ref=refs/scratch/edge/figaro-v0105000&rev=9f360d40640016b4d244ec0ac1e1d7e37401e300";
     };
 
     figaro-approvals = {
-      url = "git+ssh://git@spain/jack/approvals.git?ref=refs/heads/main&allRefs=1&rev=b8e298c4169f7e4731e0db7039f7d99dee2eb0fb";
+      url = "git+ssh://git@spain/jack/approvals.git?ref=refs/heads/main&rev=b8e298c4169f7e4731e0db7039f7d99dee2eb0fb";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -51,7 +51,7 @@
     };
 
     charter = {
-      url = "git+ssh://git@spain/jack/cheroot-config.git?dir=charter&allRefs=1&rev=d0399e264a58b548d0ffa48dd448045ed7fd0270";
+      url = "git+ssh://git@spain/jack/cheroot-config.git?dir=charter&rev=d0399e264a58b548d0ffa48dd448045ed7fd0270";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
       inputs.flake-parts.follows = "flake-parts";
@@ -84,7 +84,7 @@
     };
 
     keel = {
-      url = "git+ssh://git@spain/jack/keel.git?ref=refs/heads/master&allRefs=1";
+      url = "git+ssh://git@spain/jack/keel.git?ref=refs/heads/master&rev=7d5a41db419ea6424ff0137cd46bf81c979ce259";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -112,7 +112,7 @@
       flake = false;
     };
     captains-log = {
-      url = "git+ssh://git@spain/jack/captains-log.git?ref=refs/heads/main&allRefs=1";
+      url = "git+ssh://git@spain/jack/captains-log.git?ref=refs/heads/main&rev=26a094c75b983b3739b65648fef203c63c31ac3d";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };

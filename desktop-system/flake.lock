@@ -62,7 +62,6 @@
         ]
       },
       "locked": {
-        "allRefs": true,
         "lastModified": 1793629203,
         "narHash": "sha256-fkS04oR0NRjraWv8yG7VpdFCNxSrWqftweKQO3K2rWk=",
         "ref": "refs/heads/main",
@@ -72,8 +71,8 @@
         "url": "ssh://git@spain/jack/captains-log.git"
       },
       "original": {
-        "allRefs": true,
         "ref": "refs/heads/main",
+        "rev": "26a094c75b983b3739b65648fef203c63c31ac3d",
         "type": "git",
         "url": "ssh://git@spain/jack/captains-log.git"
       }
@@ -126,7 +125,6 @@
         "wrappers": "wrappers"
       },
       "locked": {
-        "allRefs": true,
         "dir": "charter",
         "lastModified": 1797460724,
         "narHash": "sha256-LtfTHRFE63VDiCZSIXYkHSxNFfFmFGTBeoPvpims4Gk=",
@@ -137,7 +135,6 @@
         "url": "ssh://git@spain/jack/cheroot-config.git"
       },
       "original": {
-        "allRefs": true,
         "dir": "charter",
         "rev": "d0399e264a58b548d0ffa48dd448045ed7fd0270",
         "type": "git",
@@ -169,7 +166,6 @@
         ]
       },
       "locked": {
-        "allRefs": true,
         "lastModified": 1798522365,
         "narHash": "sha256-s1HwLDTnYtSlkGKzBkx5thkS1Wu40C2RCHvvVm3/VJ0=",
         "ref": "refs/scratch/lane/ebac-writes",
@@ -179,7 +175,6 @@
         "url": "ssh://git@spain/jack/ebac.git"
       },
       "original": {
-        "allRefs": true,
         "ref": "refs/scratch/lane/ebac-writes",
         "rev": "58ca069720fa5c1d73c9d83fb4f5e2edfe2bd06b",
         "type": "git",
@@ -214,7 +209,6 @@
         ]
       },
       "locked": {
-        "allRefs": true,
         "lastModified": 1797952548,
         "narHash": "sha256-M7RIqazKhIRWymmbMO0CfgdJIHucNt+h2nT7K9XdgyY=",
         "ref": "refs/heads/main",
@@ -224,7 +218,6 @@
         "url": "ssh://git@spain/jack/approvals.git"
       },
       "original": {
-        "allRefs": true,
         "ref": "refs/heads/main",
         "rev": "b8e298c4169f7e4731e0db7039f7d99dee2eb0fb",
         "type": "git",
@@ -518,7 +511,6 @@
         ]
       },
       "locked": {
-        "allRefs": true,
         "lastModified": 1794949787,
         "narHash": "sha256-v4MFO4RGNpnRFjQkWEbojqSBfn1kDw9Uc7tc0TFg8qw=",
         "ref": "refs/heads/master",
@@ -528,8 +520,8 @@
         "url": "ssh://git@spain/jack/keel.git"
       },
       "original": {
-        "allRefs": true,
         "ref": "refs/heads/master",
+        "rev": "7d5a41db419ea6424ff0137cd46bf81c979ce259",
         "type": "git",
         "url": "ssh://git@spain/jack/keel.git"
       }
@@ -593,7 +585,6 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "allRefs": true,
         "lastModified": 1798297005,
         "narHash": "sha256-1a43/0kWqnjofVtldwM1MMB49qVJsMTCLo80W28U2ZQ=",
         "ref": "refs/scratch/edge/figaro-v0105000",
@@ -603,7 +594,6 @@
         "url": "ssh://git@spain/jack/figaro.git"
       },
       "original": {
-        "allRefs": true,
         "ref": "refs/scratch/edge/figaro-v0105000",
         "rev": "9f360d40640016b4d244ec0ac1e1d7e37401e300",
         "type": "git",
