@@ -244,6 +244,7 @@ let
   merlinIoAccounting = config.flake.modules.nixos.merlin-io-accounting;
   merlinCores = config.flake.modules.nixos.merlin-cores;
   merlinNixDaemonMemory = config.flake.modules.nixos.merlin-nix-daemon-memory;
+  merlinEarlyoom = config.flake.modules.nixos.merlin-earlyoom;
 in
 {
   flake.modules.homeManager.merlin = {
@@ -288,6 +289,7 @@ in
         merlinIoAccounting
         merlinCores
         merlinNixDaemonMemory
+        merlinEarlyoom
       ];
       assertions = [
         {
