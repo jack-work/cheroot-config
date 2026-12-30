@@ -674,12 +674,12 @@ assert builtins.all (e: builtins.elem e ebacd.Service.Environment) [
 ];
 assert
   ebacLocked.url == "ssh://git@spain/jack/ebac.git"
-  && ebacLocked.ref == "refs/scratch/lane/ebac-writes";
+  && ebacLocked.ref == "refs/scratch/lane/ebac-next";
 assert lib.assertMsg (keelPinsWithAllRefs == [ ])
   "allRefs fetches tips only, so an older commit does not come from an empty cache: ${toString keelPinsWithAllRefs}";
-assert ebacLocked.rev == "58ca069720fa5c1d73c9d83fb4f5e2edfe2bd06b";
-assert ebacLocked.narHash == "sha256-s1HwLDTnYtSlkGKzBkx5thkS1Wu40C2RCHvvVm3/VJ0=";
-assert lib.hasSuffix "-58ca069" hm.my.ebac.package.name;
+assert ebacLocked.rev == "368df57efcdf69e2218bb091428b0f67f3b55e8b";
+assert ebacLocked.narHash == "sha256-PKfm+C1ABrowxMYauIPu3ysJNUBXwcMCZiQkv1qo9iw=";
+assert lib.hasSuffix "-368df57" hm.my.ebac.package.name;
 assert approvalsLocked.url == "ssh://git@spain/jack/approvals.git";
 assert approvalsLocked.rev == "b8e298c4169f7e4731e0db7039f7d99dee2eb0fb";
 assert approvalsLocked.ref == "refs/heads/main";
