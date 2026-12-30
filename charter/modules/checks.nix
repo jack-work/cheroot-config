@@ -427,6 +427,7 @@
               lib.concatStringsSep " " (lib.toList bridge.ExecStart)
             ) != null;
           assert lib.toList bridge.LoadCredential == [ "edge:%h/.config/figaro-forms-bridge/edge-token" ];
+          assert bridge.ProtectSystem == "strict" && bridge.ProtectHome == "read-only";
           assert !(sampleHm.xdg.configFile ? "hush/commands/figaro-forms-bridge/command.toml");
           assert lib.hasSuffix "-R 127.0.0.1:7481:127.0.0.1:7481 edge-host" (
             lib.concatStringsSep " " (lib.toList bridgeTunnel.Service.ExecStart)

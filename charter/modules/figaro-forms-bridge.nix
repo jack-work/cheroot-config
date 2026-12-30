@@ -74,6 +74,8 @@
             UMask = "0077";
             NoNewPrivileges = true;
             PrivateTmp = true;
+            ProtectSystem = "strict";
+            ProtectHome = "read-only";
             LockPersonality = true;
             RestrictSUIDSGID = true;
             RestrictAddressFamilies = "AF_UNIX AF_INET AF_INET6";
