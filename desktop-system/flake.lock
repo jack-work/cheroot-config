@@ -496,7 +496,6 @@
         ]
       },
       "locked": {
-        "allRefs": true,
         "lastModified": 1796586504,
         "narHash": "sha256-uXRIRVZkz8sYvYL2HMSVeMpAuV+xzs+QgsEifsMq5cE=",
         "ref": "refs/scratch/strategist/merlin-infra-units-hush",
@@ -506,7 +505,6 @@
         "url": "ssh://git@spain/jack/hush.git"
       },
       "original": {
-        "allRefs": true,
         "ref": "refs/scratch/strategist/merlin-infra-units-hush",
         "rev": "b34572e735c02c58ae490bd7b4a78f35dc142957",
         "type": "git",
@@ -539,7 +537,6 @@
         ]
       },
       "locked": {
-        "allRefs": true,
         "lastModified": 1796603311,
         "narHash": "sha256-xW4rMtWf73r10wHZZCdWUiOuCq2jrk4VHkxPTAVIR64=",
         "ref": "refs/scratch/strategist/jeez-units-g1b",
@@ -549,7 +546,6 @@
         "url": "ssh://git@spain/jack/jeez.git"
       },
       "original": {
-        "allRefs": true,
         "ref": "refs/scratch/strategist/jeez-units-g1b",
         "rev": "bac8665d05b1fe51bb86b04bbee8c54302ef3c0e",
         "type": "git",

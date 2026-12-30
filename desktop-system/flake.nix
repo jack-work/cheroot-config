@@ -50,7 +50,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     hush-system = {
-      url = "git+ssh://git@spain/jack/hush.git?ref=refs/scratch/strategist/merlin-infra-units-hush&allRefs=1&rev=b34572e735c02c58ae490bd7b4a78f35dc142957";
+      url = "git+ssh://git@spain/jack/hush.git?ref=refs/scratch/strategist/merlin-infra-units-hush&rev=b34572e735c02c58ae490bd7b4a78f35dc142957";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -88,7 +88,7 @@
     };
 
     jeez = {
-      url = "git+ssh://git@spain/jack/jeez.git?ref=refs/scratch/strategist/jeez-units-g1b&allRefs=1&rev=bac8665d05b1fe51bb86b04bbee8c54302ef3c0e";
+      url = "git+ssh://git@spain/jack/jeez.git?ref=refs/scratch/strategist/jeez-units-g1b&rev=bac8665d05b1fe51bb86b04bbee8c54302ef3c0e";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.gluck-service-lib.follows = "rou2/gluck-service-lib";
     };
