@@ -744,17 +744,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1798027589,
-        "narHash": "sha256-2qYU7d2F5HzhfruzyOrfkDmZX6azeDa0qe/QCsPdI14=",
-        "ref": "refs/tags/v0.33.0",
-        "rev": "6c3227f47aba18509c9f3e2f966ca1bc733e6519",
-        "revCount": 398,
+        "lastModified": 1798647112,
+        "narHash": "sha256-j0QUUUapnNL+7D61Ul45SUVTKH8jYcThmHWAZrih4Qw=",
+        "ref": "refs/tags/v0.36.0",
+        "rev": "3f7a8f412600803ae1c54988d92fbd24ac7183ca",
+        "revCount": 411,
         "type": "git",
         "url": "ssh://git@spain/var/lib/keel/jack/rou2.git"
       },
       "original": {
-        "ref": "refs/tags/v0.33.0",
-        "rev": "6c3227f47aba18509c9f3e2f966ca1bc733e6519",
+        "ref": "refs/tags/v0.36.0",
+        "rev": "3f7a8f412600803ae1c54988d92fbd24ac7183ca",
         "type": "git",
         "url": "ssh://git@spain/var/lib/keel/jack/rou2.git"
       }
