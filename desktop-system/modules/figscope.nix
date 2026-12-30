@@ -22,6 +22,8 @@
       ];
     in
     {
+      imports = [ inputs.figscope.homeManagerModules.default ];
+
       options.my.figscope = {
         package = lib.mkOption {
           type = lib.types.package;
@@ -74,6 +76,16 @@
           type = lib.types.str;
           default = "1G";
           description = "Headroom for figscope's short allocation bursts: the 5 s sampler saw anon reach 344 MiB, while the cgroup's memory.peak on 0.10.1 reached 828 MB unseen (2026-12-17).";
+        };
+      };
+
+      config.services.figscope = {
+        inherit (cfg) package;
+        roster = {
+          enable = true;
+          figaro = "%h/.nix-profile/bin/figaro";
+          otlp = "http://${cfg.otlpHttp}";
+          every = "60s";
         };
       };
 

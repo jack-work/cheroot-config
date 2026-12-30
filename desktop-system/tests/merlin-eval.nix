@@ -55,6 +55,7 @@ let
   backup = hm.systemd.user.services.home-backup;
   prune = hm.systemd.user.services.home-backup-prune;
   figscope = hm.systemd.user.services.figscope;
+  figscopeRoster = hm.systemd.user.services.figscope-roster;
   failover = lib.head hm.systemd.user.services.figaro-seat-failover.Service.ExecStart;
   failoverSeats = builtins.fromJSON (
     builtins.readFile (
@@ -198,6 +199,7 @@ let
     && !(builtins.any (p: lib.getName p == "remote-builder-host-setup") cfg.home.packages)
     && !(cfg.systemd.user.services ? home-backup)
     && !(cfg.systemd.user.services ? figscope)
+    && !(cfg.systemd.user.services ? figscope-roster)
     && !(builtins.any (p: builtins.elem (lib.getName p) cliTools) cfg.home.packages)
   ) oldHosts;
   niriText = cfg: cfg.xdg.configFile."niri/config.kdl".text;
@@ -513,6 +515,12 @@ assert
   figscope.Service.ExecStart == [
     "${figscopePackage}/bin/figscope -listen 127.0.0.1:4380 -otlp-http 127.0.0.1:4318 -otlp-grpc 127.0.0.1:4317 -tail %h/.local/state/figaro -tail-signals traces -forward https://scope-ingest.kelliher.info -forward-token-cmd '%h/go/bin/hush oauth get figscope-drop' -pager-alert-cmd \"%h/.nix-profile/bin/figaro send -f --id @ee927149 --stdin\" -db-budget-mb 256"
   ];
+assert !hm.services.figscope.enable;
+assert
+  figscopeRoster.Service.ExecStart == [
+    "${figscopePackage}/bin/figscope roster -figaro %h/.nix-profile/bin/figaro -otlp http://127.0.0.1:4318 -every 60s"
+  ];
+assert figscopeRoster.Service.MemoryMax == "128M";
 assert figscope.Service.Environment == [ "STATE_DIRECTORY=%h/.local/state/figscope" ];
 assert figscope.Service.Restart == "on-failure" && figscope.Service.RestartSec == 5;
 assert figscope.Service.MemoryHigh == "512M" && figscope.Service.MemoryMax == "1G" && figscope.Service.Nice == 5;
