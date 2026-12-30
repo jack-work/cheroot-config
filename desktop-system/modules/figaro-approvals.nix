@@ -64,6 +64,7 @@
             NoNewPrivileges = true;
             PrivateTmp = true;
             ProtectSystem = "strict";
+            ProtectHome = "read-only";
             ReadWritePaths = "%h/.local/state/figaro-approvals %t";
             LockPersonality = true;
             RestrictSUIDSGID = true;

@@ -51,7 +51,7 @@
     };
 
     charter = {
-      url = "git+ssh://git@spain/jack/cheroot-config.git?dir=charter&rev=d0399e264a58b548d0ffa48dd448045ed7fd0270";
+      url = "git+ssh://git@spain/jack/cheroot-config.git?dir=charter&rev=f682a58eb3b6304152758f5add97bd659fabb370";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
       inputs.flake-parts.follows = "flake-parts";

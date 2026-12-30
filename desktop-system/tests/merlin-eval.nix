@@ -682,6 +682,10 @@ assert lib.hasPrefix
 assert lib.hasInfix "--forms @96447061 " (builtins.head approvals.Service.ExecStart);
 assert lib.hasSuffix "--spa-dir ${flake.inputs.placet}" (builtins.head approvals.Service.ExecStart);
 assert approvals.Service.LoadCredential == "edge:%h/.config/figaro-approvals/edge-token";
+assert builtins.all (u: u.Service.ProtectSystem == "strict" && u.Service.ProtectHome == "read-only") [
+  approvals
+  hm.systemd.user.services.figaro-forms-bridge
+];
 assert lib.hasSuffix "-R 127.0.0.1:7482:127.0.0.1:7482 spain" (
   builtins.head hm.systemd.user.services.figaro-approvals-tunnel.Service.ExecStart
 );
