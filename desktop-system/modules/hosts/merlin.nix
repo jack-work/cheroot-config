@@ -33,6 +33,7 @@ let
         "aria2"
         "figaro-forms-bridge"
         "order-answer"
+        "notify-reader"
         "rou2"
         "rou2-cli"
         "fleet-outfits"
@@ -103,6 +104,11 @@ let
           "https://fig.kelliher.dev"
           "https://fig.kelliher.info"
         ];
+        august = lib.getExe' inputs.august.packages.${pkgs.stdenv.hostPlatform.system}.august "august";
+      };
+      my.notifyReader = {
+        host = "spain";
+        person = "gluck";
         august = lib.getExe' inputs.august.packages.${pkgs.stdenv.hostPlatform.system}.august "august";
       };
       systemd.user.services.august-index = {
