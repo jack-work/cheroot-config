@@ -70,6 +70,7 @@ let
       my.kingdom.mode = "apply";
       my.kingdom.seatFailover = {
         enable = true;
+        routes = [ "opus56-ant" "opus56-auto" "opus5-kic" ];
         secondReaders = [ "edge-engineer" "backend-lead" ];
         alarm = {
           enable = true;
