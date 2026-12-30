@@ -559,6 +559,7 @@ assert builtins.all (name: hm.systemd.user.services ? ${name}) [
   "figaro-forms-bridge"
   "figaro-forms-bridge-tunnel"
   "keel-sync"
+  "keel-mirror-tell"
   "keel-tasks"
   "ebacd"
   "figaro-approvals"
