@@ -99,6 +99,8 @@ let
         origins = [
           "https://order.kelliher.dev"
           "https://order.kelliher.info"
+          "https://fig.kelliher.dev"
+          "https://fig.kelliher.info"
         ];
         august = lib.getExe' inputs.august.packages.${pkgs.stdenv.hostPlatform.system}.august "august";
       };
