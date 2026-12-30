@@ -19,9 +19,9 @@ def read_spain():
             capture_output=True, text=True, timeout=40)
         read = json.loads(p.stdout) if p.returncode == 0 else {}
         could = read["couldSend"]
-        return (could, read.get("blind", {})) if type(could) in (int, float) else (None, {})
+        return (could, read.get("blind", {}), read.get("alarms", {})) if type(could) in (int, float) else (None, {}, {})
     except (OSError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired):
-        return None, {}
+        return None, {}, {}
 
 
 def verdict(state, now, could):
@@ -91,6 +91,33 @@ def tick_uncounted(state, now, could, blind, tell, king):
     return True
 
 
+def when(t):
+    return time.strftime("%a %H:%M", time.localtime(t))
+
+
+def pass_on(state, could, alarms, tell, mender, save):
+    if could is None:
+        return True
+    if "passed" not in state:
+        state["passed"] = {ident: "over" for ident, a in alarms.items() if a.get("once") or "ended" in a}
+    passed = state["passed"]
+    for ident in [i for i in passed if i not in alarms]:
+        del passed[ident]
+    for ident, a in sorted(alarms.items(), key=lambda kv: kv[1]["at"]):
+        if ident not in passed:
+            heard = f"Gluck was told {when(a['told'])}" if a.get("told") else "Gluck could NOT be told"
+            if not tell(mender, f"Spain's alarm: {a['name']}, since {when(a['since'])}. {heard}."):
+                return False
+            passed[ident] = "over" if a.get("once") else "open"
+            save()
+        if passed[ident] == "open" and "ended" in a:
+            if not tell(mender, f"Spain's alarm is over: {a['name']}, from {when(a['since'])} to {when(a['ended'])}."):
+                return False
+            passed[ident] = "over"
+            save()
+    return True
+
+
 def tell_role(who, text):
     try:
         p = subprocess.run(["figaro", "send", "-f", "--id", who, "--stdin"], input=text, text=True,
@@ -100,19 +127,25 @@ def tell_role(who, text):
         return False
 
 
-def main(king, second):
+def main(king, second, mender):
     path = Path(os.environ["STATE_DIRECTORY"]) / "state.json"
     try:
         state = json.loads(path.read_text())
     except (OSError, ValueError):
         state = {}
-    could, blind = read_spain()
+
+    def save():
+        new = path.with_suffix(".new")
+        new.write_text(json.dumps(state))
+        new.replace(path)
+
+    could, blind, alarms = read_spain()
     now = time.time()
     sent = tick(state, now, could, tell_role, king, second)
     sent = tick_uncounted(state, now, could, blind, tell_role, king) and sent
-    new = path.with_suffix(".new")
-    new.write_text(json.dumps(state))
-    new.replace(path)
+    save()
+    sent = pass_on(state, could, alarms, tell_role, mender, save) and sent
+    save()
     print("Spain's alarm: " + ("could not look" if could is None else f"could speak {int((now - could) // 60)} min ago")
           + "".join(f", {check} cannot count" for check in blind)
           + (", told " + ", ".join(state["told"]["to"]) if "told" in state else "") + ("" if sent else ", a message did not go out"))

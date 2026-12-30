@@ -87,6 +87,7 @@ let
       my.spainAlarmWatch = {
         king = "@96447061";
         second = "@86e182fcf2629937d3a5928dd5701a6d";
+        mender = "@db5727fe69feb38e67959086ecabcad3";
       };
       my.hush.package = null;
       my.figaroFormsBridge = {

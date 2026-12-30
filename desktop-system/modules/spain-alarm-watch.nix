@@ -19,6 +19,10 @@
           type = lib.types.str;
           description = "The role that hears it an hour later if it still lasts.";
         };
+        mender = lib.mkOption {
+          type = lib.types.str;
+          description = "The role that hears each alarm Spain has for Gluck, sent to him or not, and its end.";
+        };
       };
 
       config = {
@@ -26,7 +30,7 @@
           Unit.Description = "Tell the king when Spain's alarm cannot speak";
           Service = {
             Type = "oneshot";
-            ExecStart = "${pkgs.python3}/bin/python ${./spain-alarm-watch/spain_alarm_watch.py} ${cfg.king} ${cfg.second}";
+            ExecStart = "${pkgs.python3}/bin/python ${./spain-alarm-watch/spain_alarm_watch.py} ${cfg.king} ${cfg.second} ${cfg.mender}";
             Environment = [
               "FIGARO_NO_SELF_SPAWN=1"
               "PATH=${
