@@ -172,7 +172,7 @@ check "sweep leaves dirs not in the wrapper's mktemp shape" '[ -d "$work/shm/hea
 rmdir "$work/shm/heavy.cache" "$work/shm/heavy.4.toolong"
 
 # Admission, on a fake cgroup tree with the slice's Max at 22 GiB. The live jobs
-# have no trace but their scopes: what a wrapper sees once the 120 s start gap
+# have no trace but their scopes: what a wrapper sees once the 15 s start gap
 # has passed.
 gib=$((1024 ** 3))
 slice() { rm -rf "$work/cg"; mkdir -p "$work/cg/slice"; printf 'anon 0\nshmem %s\n' "$(($1 * gib))" >"$work/cg/slice/memory.stat"; }
@@ -202,9 +202,9 @@ slice 0
 scope a $((22 * gib)) 1 0
 slots=$(mktemp -d "$work/slots.XXXXXX")
 read -r up _ </proc/uptime
-echo $((10#${up/./} - 11900)) >"$slots/last-start-cs"
+echo $((10#${up/./} - 1400)) >"$slots/last-start-cs"
 HEAVY_MEM=1G STUB_CG=/slice HEAVY_SLOTS_DIR=$slots timeout 8 bash "$heavy" true 2>"$work/admit.err"
-check "held by the start gap, then by memory: says each once" '[ "$(cut -d: -f2 "$work/admit.err" | tr "\n" ",")" = " waiting for the shared 120 s start gap, waiting for memory," ]'
+check "held by the start gap, then by memory: says each once" '[ "$(cut -d: -f2 "$work/admit.err" | tr "\n" ",")" = " waiting for the shared 15 s start gap, waiting for memory," ]'
 slice 0
 export HEAVY_RETRY_SEC=0.05 HEAVY_QUERY_SEC=0.2 STUB_FAILS=$work/fails
 for STUB_FAIL_ON in MemoryMax ControlGroup; do

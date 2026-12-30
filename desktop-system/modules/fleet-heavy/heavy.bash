@@ -110,9 +110,9 @@ while :; do
         read -r last_cs <"$D/last-start-cs" || exit 2
         [[ $last_cs =~ ^[0-9]{1,16}$ ]] || { echo 'heavy: invalid admission timestamp' >&2; exit 2; }
         elapsed=$((now_cs - 10#$last_cs))
-        if (( elapsed >= 0 && elapsed < 12000 )); then
+        if (( elapsed >= 0 && elapsed < 1500 )); then
           flock -u 7; exec 7>&-; flock -u 9; exec 9>&-
-          waiting gap 'the shared 120 s start gap'
+          waiting gap 'the shared 15 s start gap'
           break
         fi
       fi
