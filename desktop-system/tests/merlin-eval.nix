@@ -774,7 +774,8 @@ assert system.virtualisation.podman.enable && !system.virtualisation.podman.dock
 assert !system.services.k3s.enable;
 assert system.users.users.gluck.autoSubUidGidRange;
 assert !(builtins.elem "docker" system.users.users.gluck.extraGroups);
-assert !lib.hasInfix "--act" failover;
+assert lib.hasInfix " run --act --seats " failover;
+assert failoverSeats.routes == [ "opus56-ant" "opus56-auto" "opus5-kic" ];
 assert
   map (s: "${s.name} ${s.form}") failoverSeats.seats == [
     "King of Spain @96447061"
