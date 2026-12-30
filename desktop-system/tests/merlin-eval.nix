@@ -508,9 +508,9 @@ assert
 assert
   (builtins.fromJSON (builtins.readFile ../flake.lock)).nodes.deploy-span-src.locked.rev
   == "4e686747bab1b98a56e2b309c70db09eba8c8c35";
-assert figscopeLocked.rev == "62413f6f16ee13e1e5a78c3d0811326af9c88cf9";
-assert figscopeLocked.ref == "refs/tags/v0.11.3";
-assert figscopePackage.version == "0.11.3";
+assert figscopeLocked.rev == "dd78799d3856ac807af98f23f44a9ccf36371b02";
+assert figscopeLocked.ref == "refs/tags/v0.11.4";
+assert figscopePackage.version == "0.11.4";
 assert
   figscope.Service.ExecStart == [
     "${figscopePackage}/bin/figscope -listen 127.0.0.1:4380 -otlp-http 127.0.0.1:4318 -otlp-grpc 127.0.0.1:4317 -tail %h/.local/state/figaro -tail-signals traces -forward https://scope-ingest.kelliher.info -forward-token-cmd '%h/go/bin/hush oauth get figscope-drop' -pager-alert-cmd \"%h/.nix-profile/bin/figaro send -f --id @ee927149 --stdin\" -db-budget-mb 256"
