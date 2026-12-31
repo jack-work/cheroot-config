@@ -559,17 +559,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1798676716,
-        "narHash": "sha256-Jb2vSDQxJ9TTFYttBSU2IGX4UH9+k0ThU2NF7ZCEtXo=",
+        "lastModified": 1798690911,
+        "narHash": "sha256-YI5+1gunJ44A/LZIo4Tt5mU0txd92KW+XXexEOmU84U=",
         "ref": "refs/heads/master",
-        "rev": "489ee34a9d0b72e92c89ba5872e5ada2a7921062",
-        "revCount": 341,
+        "rev": "e186c97e94c7a1a7516c15f8d6feb1a291c254fa",
+        "revCount": 343,
         "type": "git",
         "url": "ssh://git@spain/jack/keel.git"
       },
       "original": {
         "ref": "refs/heads/master",
-        "rev": "489ee34a9d0b72e92c89ba5872e5ada2a7921062",
+        "rev": "e186c97e94c7a1a7516c15f8d6feb1a291c254fa",
         "type": "git",
         "url": "ssh://git@spain/jack/keel.git"
       }
