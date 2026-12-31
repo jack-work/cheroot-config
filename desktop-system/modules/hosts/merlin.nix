@@ -64,6 +64,7 @@ let
         "fleet-limits"
         "mail-watch"
         "spain-alarm-watch"
+        "deploy-grant-ring"
       ] ++ [ "${inputs.merlin-figaro}/nix/hm-module.nix" ];
       disabledModules = lib.optional (
         inputs.charter.inputs.figaro.outPath != inputs.merlin-figaro.outPath
@@ -99,6 +100,10 @@ let
         king = "@96447061";
         second = "@86e182fcf2629937d3a5928dd5701a6d";
         mender = "@db5727fe69feb38e67959086ecabcad3";
+      };
+      my.deployGrantRing = {
+        august = inputs.august.packages.${pkgs.stdenv.hostPlatform.system}.august;
+        owner = "Backend Strategist";
       };
       my.hush.package = null;
       my.figaroFormsBridge = {
