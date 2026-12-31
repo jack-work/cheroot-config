@@ -577,6 +577,8 @@ assert hm.nix.package.outPath == installed.nix.package.outPath;
 assert hm.i18n.glibcLocales.outPath == installed.i18n.glibcLocales.outPath;
 assert builtins.all (name: hm.systemd.user.services ? ${name}) [
   "figaro-endpoint-tunnel"
+  "hush-workload"
+  "hush-mtls-figaro"
   "figaro-forms-bridge"
   "figaro-forms-bridge-tunnel"
   "keel-sync"

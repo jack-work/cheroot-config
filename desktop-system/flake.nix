@@ -54,6 +54,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    merlin-hush = {
+      url = "git+ssh://git@spain/jack/hush.git?ref=refs/scratch/lane/mutual-tls&rev=3de14ebcc2a61cecb8a4bfc27c6de5d1e777fbe1";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     charter = {
       url = "git+ssh://git@spain/jack/cheroot-config.git?dir=charter&rev=f682a58eb3b6304152758f5add97bd659fabb370";
       inputs.nixpkgs.follows = "nixpkgs";

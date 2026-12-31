@@ -648,6 +648,28 @@
         "url": "ssh://git@spain/jack/figaro.git"
       }
     },
+    "merlin-hush": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798686508,
+        "narHash": "sha256-rpecchJtgbIUzTfb1QiiAAjEntBXCqm6WG6DQ2gkdfE=",
+        "ref": "refs/scratch/lane/mutual-tls",
+        "rev": "3de14ebcc2a61cecb8a4bfc27c6de5d1e777fbe1",
+        "revCount": 336,
+        "type": "git",
+        "url": "ssh://git@spain/jack/hush.git"
+      },
+      "original": {
+        "ref": "refs/scratch/lane/mutual-tls",
+        "rev": "3de14ebcc2a61cecb8a4bfc27c6de5d1e777fbe1",
+        "type": "git",
+        "url": "ssh://git@spain/jack/hush.git"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1775710090,
@@ -780,6 +802,7 @@
         "kingdom": "kingdom",
         "llm-agents": "llm-agents",
         "merlin-figaro": "merlin-figaro",
+        "merlin-hush": "merlin-hush",
         "nixpkgs": "nixpkgs_2",
         "placet": "placet",
         "rou2": "rou2",
