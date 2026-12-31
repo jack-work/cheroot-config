@@ -244,6 +244,7 @@ let
   merlinCores = config.flake.modules.nixos.merlin-cores;
   merlinNixDaemonMemory = config.flake.modules.nixos.merlin-nix-daemon-memory;
   merlinEarlyoom = config.flake.modules.nixos.merlin-earlyoom;
+  merlinScratch = config.flake.modules.nixos.merlin-scratch;
 in
 {
   flake.modules.homeManager.merlin = {
@@ -288,6 +289,7 @@ in
         merlinCores
         merlinNixDaemonMemory
         merlinEarlyoom
+        merlinScratch
       ];
       assertions = [
         {
@@ -300,6 +302,7 @@ in
         }
       ];
       my.workstation.user = "gluck";
+      my.merlinScratch.user = config.my.workstation.user;
       my.keelDoor = {
         user = config.my.workstation.user;
         system = {

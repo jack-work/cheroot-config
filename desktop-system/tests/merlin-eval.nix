@@ -838,6 +838,11 @@ assert !(installed.systemd.services.nix-daemon.serviceConfig ? MemoryHigh);
 assert installed.systemd.services.nix-daemon.serviceConfig.MemoryMax == "8G";
 assert installed.systemd.services.nix-daemon.serviceConfig.OOMPolicy == "continue";
 assert installed.services.earlyoom.enable && installed.services.earlyoom.freeMemThreshold == 5;
+assert
+  installed.systemd.services.merlin-530.unitConfig.ConditionPathExists == "/var/lib/merlin-530/key";
+assert installed.systemd.services.merlin-530.before == [ ];
+assert !(installed.boot.initrd.luks.devices ? merlin-scratch);
+assert !(installed.fileSystems ? "/scratch");
 assert builtins.length failedAssertions == 2;
 assert builtins.any (lib.hasInfix "root file system") failedAssertions;
 assert builtins.any (lib.hasInfix "boot.loader.grub.devices") failedAssertions;

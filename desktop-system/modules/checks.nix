@@ -174,6 +174,11 @@
         nixosModules = config.flake.modules.nixos;
       };
 
+      checks.merlin-scratch-vm = import ../tests/merlin-scratch-vm.nix {
+        inherit pkgs;
+        nixosModules = config.flake.modules.nixos;
+      };
+
       checks.merlin-infra-vm = import ../tests/merlin-infra-vm.nix {
         inherit pkgs;
         nixosModules = config.flake.modules.nixos;
