@@ -80,9 +80,10 @@ class Looks:
 
     def form(self):
         try:
-            named = [f["id"] for f in self.read("ls") if f["name"] == LOOKS]
+            forms = self.read("ls")
+            named = [f["id"] for f in forms if f.get("name") == LOOKS]
             assert all(OWNER.fullmatch(form) for form in named)
-        except (KeyError, TypeError, AssertionError):
+        except (AttributeError, KeyError, TypeError, AssertionError):
             raise Answered(502, NOT_KEPT)
         if len(named) > 1:
             raise Answered(

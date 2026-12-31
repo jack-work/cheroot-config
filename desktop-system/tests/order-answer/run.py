@@ -239,6 +239,9 @@ for case, held, stub, places, status, verbs, after in [
     if case.endswith("only what changed"):
         assert json.loads(ran[-1][4]) == {"places": {SEAT: {"x": 8, "y": 7}, HEAD: AT}}, ran
 
+with open(at("forms.json"), "w") as f:
+    json.dump({"@" + "6" * 32: {"places": {}}, FORM: HELD}, f)
+row("place: beside a form without a name", put({HEAD: AT}), 200, "")
 looks(HELD)
 row("place: 500 cards", put({"queue:@%032x" % n: {"x": -99999.12345678901, "y": -99999.12345678901} for n in range(500)}), 200)
 looks(HELD)

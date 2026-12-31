@@ -31,7 +31,7 @@ if name == "figaro" and args[0] == "form":
     if forms.pop("stub", "") in ("form down", verb):
         sys.exit(1)
     if verb == "ls":
-        print(json.dumps([{"id": i, "name": s.get("name", "")} for i, s in forms.items()]))
+        print(json.dumps([{"id": i} | ({"name": s["name"]} if "name" in s else {}) for i, s in forms.items()]))
     elif verb == "show":
         print(json.dumps(forms[form]))
     else:
