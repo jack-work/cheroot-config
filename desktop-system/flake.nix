@@ -114,7 +114,7 @@
     };
 
     figscope = {
-      url = "git+ssh://git@spain/jack/figscope.git?ref=refs/tags/v0.12.1&rev=8edd1461d7260e47d9559327b37a0f2597fdf56f";
+      url = "git+ssh://git@spain/jack/figscope.git?ref=refs/tags/v0.13.0&rev=e0829d50f0331e9403ae5085ff8400457c20e08f";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
