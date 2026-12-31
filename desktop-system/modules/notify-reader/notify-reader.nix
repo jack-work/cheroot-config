@@ -29,6 +29,12 @@ in
           type = lib.types.str;
           description = "The august program that lists the issues.";
         };
+        figaro = lib.mkOption {
+          type = lib.types.str;
+          default = lib.getExe hm.config.my.figaro.package;
+          defaultText = lib.literalExpression "lib.getExe config.my.figaro.package";
+          description = "The figaro program that reads a long text from its form.";
+        };
         person = lib.mkOption {
           type = lib.types.str;
           description = "Whose questions, and whose words that got an answer.";
@@ -56,6 +62,7 @@ in
           Environment = [
             "FIGARO_NO_SELF_SPAWN=1"
             "NOTIFY_READER_AUGUST=${cfg.august}"
+            "NOTIFY_READER_FIGARO=${cfg.figaro}"
             "NOTIFY_READER_PERSON=${cfg.person}"
             "\"NOTIFY_READER_HAND=${
               lib.escape [ "\"" "\\" ] (

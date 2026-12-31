@@ -67,7 +67,7 @@ def row(name, ok, got):
 
 set_world([issue("start")])
 reader = subprocess.Popen([program], stderr=open(at("log"), "w"), env={
-    "STUB_HOUSE": house, "NOTIFY_READER_PERSON": "Miller", "NOTIFY_READER_AUGUST": stub, "NOTIFY_READER_HAND": json.dumps([stub, "hand"]),
+    "STUB_HOUSE": house, "NOTIFY_READER_PERSON": "Miller", "NOTIFY_READER_AUGUST": stub, "NOTIFY_READER_FIGARO": stub, "NOTIFY_READER_HAND": json.dumps([stub, "hand"]),
     "NOTIFY_READER_EVERY": "0.05", "NOTIFY_READER_AGAIN": "3600"})
 row("the first look is handed in", wait(lambda: len(given()) == 1), given())
 for name, issues, want in CASES:
@@ -77,12 +77,25 @@ for name, issues, want in CASES:
     last = given()[-1]["items"]
     got = [it["key"] for it in last if "mark" not in it["key"]]
     row(name, got == want, got)
-row("an item is whole", given()[1]["items"][0] == {"title": "Title a", "tag": "@form#a", "id": "a", "key": "question a", "kind": "question", "who": "Mill Lead"}, given()[1])
+row("an item is whole", given()[1]["items"][0] == {"title": "Title a", "tag": "@form#a", "id": "a", "key": "question a", "kind": "question", "who": "Mill Lead", "text": ""}, given()[1])
 
 n = len(given())
 time.sleep(0.5)
 first = next(g["items"][0] for g in given() if g["items"] and g["items"][0]["key"] == "answer a c0")
 row("an answer names the comment that answers him", first.get("word") == "c1", first)
+row("and it carries that comment's text", first.get("text") == "x", first)
+n = len(given())
+told = issue("t")
+told["issue"] |= {"text": "It turns.", "options": ["Yes", "No"]}
+told["beside"] = {"short": "The wheel"}
+long = issue("u")
+long["issue"]["text_blob"] = {"blob": "@long"}
+set_world([told, long])
+wait(lambda: len(given()) > n)
+got = {it["id"]: (it["text"], it.get("short")) for it in given()[-1]["items"]}
+row("a question carries its text, its choices and its short title", got.get("t") == ("It turns.\nChoices: Yes, No", "The wheel"), got)
+row("a long text is read from its own form", got.get("u") == ("A long text.", None), got)
+n = len(given())
 row("the same is not handed in twice", len(given()) == n, given()[n:])
 set_world([], exit=1)
 time.sleep(0.5)
