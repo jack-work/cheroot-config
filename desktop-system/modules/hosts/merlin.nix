@@ -128,7 +128,7 @@ let
           StartLimitIntervalSec = 0;
         };
         Service = {
-          ExecStart = "${lib.getExe' inputs.august.packages.${pkgs.stdenv.hostPlatform.system}.august "august"} index --follow";
+          ExecStart = "${lib.getExe' inputs.august.packages.${pkgs.stdenv.hostPlatform.system}.august "august"} index --follow --deliver";
           Restart = "always";
           RestartSec = 5;
           UMask = "0077";

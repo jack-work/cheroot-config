@@ -7,18 +7,19 @@
         ]
       },
       "locked": {
-        "lastModified": 1798559191,
-        "narHash": "sha256-2i3o6prjTu8L0YAOQaEcKLkMof+3z17rUWYU8ddADt4=",
-        "owner": "jack-work",
-        "repo": "august",
-        "rev": "273e42d669c3a20c938ef3ec378d251a8ef33d78",
-        "type": "github"
+        "lastModified": 1798734148,
+        "narHash": "sha256-yoyITy+ghM5op5eOD4T29gxyCf6v2MwcLVPwT0Ae1fY=",
+        "ref": "refs/scratch/lane/waits-for-you",
+        "rev": "77fe06ef898be2929bc0f3fd3fc8e1732c15b9f1",
+        "revCount": 40,
+        "type": "git",
+        "url": "ssh://git@spain/jack/august.git"
       },
       "original": {
-        "owner": "jack-work",
-        "repo": "august",
-        "rev": "273e42d669c3a20c938ef3ec378d251a8ef33d78",
-        "type": "github"
+        "ref": "refs/scratch/lane/waits-for-you",
+        "rev": "77fe06ef898be2929bc0f3fd3fc8e1732c15b9f1",
+        "type": "git",
+        "url": "ssh://git@spain/jack/august.git"
       }
     },
     "bun2nix": {

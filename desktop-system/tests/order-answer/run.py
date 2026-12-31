@@ -57,7 +57,7 @@ def post(body=ASKED, headers={}, drop=(), method="POST", path="/answer", twice=(
 def row(case, got, status, says=None, wrote=0, told=0):
     ran = [(c["name"], c["args"][0]) for c in calls()]
     ok = got[0] == status and (says is None or says in got[1]) and (got[1] or case == "HEAD") \
-        and ran.count(("august", "answer")) == wrote and ran.count(("figaro", "send")) == told
+        and ran.count(("august", "answer")) == wrote and ran.count(("august", "deliver")) == told and not ran.count(("figaro", "send"))
     print("ok  " if ok else "FAIL", case, got, ran)
     if not ok:
         failures.append(case)
@@ -131,8 +131,7 @@ answer, send = [c for c in calls() if c["args"][0] != "show"]
 assert answer["args"][:4] == ["answer", ISSUE, "--json", "--words-file=-"] and answer["words"] == "We may need it.", answer
 assert "--option=keep" in answer["args"] and "--person=miller" in answer["args"] and len(answer["args"]) == 7, answer
 assert any(a.startswith("--where=order.example.org, 20") for a in answer["args"]), answer
-assert send["args"] == ["send", "-f", "--id", ROLE, "--stdin"], send
-assert send["words"] == ISSUE + ' "Keep the old wheel?": answered by Miller on order.example.org: keep. "We may need it."', send
+assert send["args"] == ["deliver", ISSUE, "--json"], send
 assert all(c["aria"] is None and c["creds"] is None for c in calls()), calls()
 
 question()
@@ -144,19 +143,21 @@ question(options=[])
 row("words that begin with --", post({"issue": ISSUE, "title": ASKED["title"], "text": "--person baker\n$(reboot) é"}), 200, wrote=1, told=1)
 answer, send = [c for c in calls() if c["args"][0] != "show"]
 assert answer["words"] == "--person baker\n$(reboot) é" and not any("baker" in a for a in answer["args"] + send["args"]), answer
-assert send["words"].endswith(': "--person baker $(reboot) é"'), send
 question()
 row("4000 characters", post(ASKED | {"text": "é" * 4000}), 200, wrote=1, told=1)
 
 question(owner={"form": "@01234567", "name": "Miller's Seat"})
 row("an owner whose form has a short id", post(), 200, "Written, Miller's Seat knows.", wrote=1, told=1)
-assert calls()[-1]["args"] == ["send", "-f", "--id", "@01234567", "--stdin"], calls()
+question(hearer="Paint the mill")
+row("a single figaro asked, not the role behind it", post(), 200, "Written, Paint the mill knows.", wrote=1, told=1)
+question(stub="silent")
+row("the command that tells says nothing", post(), 200, "Mill Lead could not be told yet", wrote=1, told=1)
 question(owner={"form": "@0123456", "name": "Miller's Seat"})
 row("an owner whose form is no form", post(), 409, "nothing was written")
 question()
 row("an answer from the other page", post(headers={"Origin": OTHER}), 200, wrote=1, told=1)
 answer, send = [c for c in calls() if c["args"][0] != "show"]
-assert any(a.startswith("--where=tree.example.org, 20") for a in answer["args"]) and " on tree.example.org: " in send["words"], (answer, send)
+assert any(a.startswith("--where=tree.example.org, 20") for a in answer["args"]), answer
 
 question()
 with concurrent.futures.ThreadPoolExecutor() as pool:

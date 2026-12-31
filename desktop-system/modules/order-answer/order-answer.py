@@ -210,7 +210,7 @@ class Desk:
             self.write(asked, place)
         finally:
             self.turn.release()
-        return question["owner"], self.tell(question, asked, place)
+        return self.tell(asked["issue"], question["owner"]["name"])
 
     def admit(self, question, asked):
         if question.get("type") != "QUESTION":
@@ -250,25 +250,13 @@ class Desk:
         if after.get("close", {}).get("proof", {}).get("where") != where:
             raise Answered(409, "This question is answered already.")
 
-    def tell(self, question, asked, place):
-        parts = []
-        if asked["option"] is not None:
-            parts.append(asked["option"] + ".")
-        if asked["text"]:
-            parts.append(f'"{asked["text"]}"')
-        line = (
-            f'{asked["issue"]} "{question["title"]}": answered by '
-            f'{self.person.capitalize()} on {place}: {" ".join(parts)}'
-        )
-        code, _ = run(
-            [
-                self.figaro, "send", "-f",
-                "--id", question["owner"]["form"], "--stdin",
-            ],
-            TELL_SECONDS,
-            " ".join(line.split()),
-        )
-        return code == 0
+    def tell(self, issue, owner):
+        _, out = run([self.august, "deliver", issue, "--json"], TELL_SECONDS)
+        try:
+            done = json.loads(out)
+            return str(done.get("name") or owner), done["told"] is True
+        except (ValueError, KeyError, TypeError, AttributeError):
+            return owner, False
 
 
 def spec_broken(view):
@@ -401,14 +389,14 @@ class Endpoint(http.server.BaseHTTPRequestHandler):
         asked = wanted(self.body())
         self.about = asked["issue"]
         place = urllib.parse.urlsplit(self.one("Origin")).hostname
-        owner, knows = self.desk.answer(asked, place)
+        name, knows = self.desk.answer(asked, place)
         if knows:
             self.came = "told"
-            return f"Written, {owner['name']} knows."
+            return f"Written, {name} knows."
         self.came = "not-told"
         return (
-            f"Written. {owner['name']} could not be told; "
-            "the answer stands in the issue."
+            f"Written. {name} could not be told yet; "
+            "the answer waits in the issue."
         )
 
     def place(self):

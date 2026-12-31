@@ -6,7 +6,7 @@ at = lambda f: os.path.join(house, f)
 with open(at("question.json")) as f:
     question = json.load(f)
 mode = question.pop("stub", "")
-words = "" if args[0] in ("show", "form", "move") else sys.stdin.read()
+words = "" if args[0] in ("show", "form", "move", "deliver") else sys.stdin.read()
 with open(at("calls"), "a") as f:
     f.write(json.dumps({"name": name, "args": args, "words": words,
                         "aria": os.environ.get("FIGARO_ARIA"), "creds": os.environ.get("CREDENTIALS_DIRECTORY")}) + "\n")
@@ -59,6 +59,11 @@ if args[0] == "show":
     broken = {"broken": [{"field": "options", "say": "options: wants a list"}]} if mode == "broken" else {}
     print(json.dumps({"issue": question} | broken))
     sys.exit(6 if broken else 0)
+if args[0] == "deliver":
+    if mode == "silent":
+        sys.exit(1)
+    print(json.dumps({"issue": args[1], "told": mode != "vacant", "name": question.get("hearer") or question["owner"]["name"]}))
+    sys.exit(0)
 if args[0] == "move":
     code, breaks = question.get("move", [0, []])
     done = {"ref": "@" + "f" * 32 + args[1][33:], "from_is_free": True, "issue": question}

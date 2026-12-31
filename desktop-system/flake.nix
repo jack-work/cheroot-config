@@ -119,7 +119,7 @@
     };
 
     august = {
-      url = "github:jack-work/august/273e42d669c3a20c938ef3ec378d251a8ef33d78";
+      url = "git+ssh://git@spain/jack/august.git?ref=refs/scratch/lane/waits-for-you&rev=77fe06ef898be2929bc0f3fd3fc8e1732c15b9f1";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     figaro-credo = {
