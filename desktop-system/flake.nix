@@ -84,7 +84,7 @@
     };
 
     keel = {
-      url = "git+ssh://git@spain/jack/keel.git?ref=refs/heads/master&rev=7d5a41db419ea6424ff0137cd46bf81c979ce259";
+      url = "git+ssh://git@spain/jack/keel.git?ref=refs/heads/master&rev=489ee34a9d0b72e92c89ba5872e5ada2a7921062";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
