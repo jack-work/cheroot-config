@@ -75,7 +75,6 @@ in
           RestartSec = 10;
           UMask = "0077";
           NoNewPrivileges = true;
-          PrivateTmp = true;
           LockPersonality = true;
           RestrictSUIDSGID = true;
           SystemCallArchitectures = "native";
