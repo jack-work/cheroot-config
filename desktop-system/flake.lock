@@ -7,17 +7,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1798734148,
-        "narHash": "sha256-yoyITy+ghM5op5eOD4T29gxyCf6v2MwcLVPwT0Ae1fY=",
+        "lastModified": 1798739647,
+        "narHash": "sha256-xi0Iv1xLkg7DqA4t9q10+fJF9YGVu2OFnm+Xw4d982E=",
         "ref": "refs/scratch/lane/waits-for-you",
-        "rev": "77fe06ef898be2929bc0f3fd3fc8e1732c15b9f1",
-        "revCount": 40,
+        "rev": "c4a67dc63d18a0b60d9c2550fa011d1799cdb8cb",
+        "revCount": 42,
         "type": "git",
         "url": "ssh://git@spain/jack/august.git"
       },
       "original": {
         "ref": "refs/scratch/lane/waits-for-you",
-        "rev": "77fe06ef898be2929bc0f3fd3fc8e1732c15b9f1",
+        "rev": "c4a67dc63d18a0b60d9c2550fa011d1799cdb8cb",
         "type": "git",
         "url": "ssh://git@spain/jack/august.git"
       }
