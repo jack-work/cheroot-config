@@ -36,9 +36,9 @@ def answer_to_his_word(issue):
     if not his:
         return None
     word, _ = said[his[-1]]
-    for _, comment in said[his[-1] + 1:]:
+    for answer, comment in said[his[-1] + 1:]:
         if by_owner(comment["by"], issue):
-            return word, name_of(comment["by"], issue)
+            return word, answer, name_of(comment["by"], issue)
     return None
 
 
@@ -56,10 +56,10 @@ def items(listed):
                 "who": name_of(issue["asked"]["by"], issue)})
         answered = answer_to_his_word(issue)
         if answered:
-            word, who = answered
+            word, answer, who = answered
             out.append(common | {
                 "key": "answer " + common["id"] + " " + word,
-                "kind": "answer", "who": who})
+                "kind": "answer", "who": who, "word": answer})
     return sorted(out, key=lambda it: it["key"])
 
 

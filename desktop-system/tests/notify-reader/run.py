@@ -81,6 +81,8 @@ row("an item is whole", given()[1]["items"][0] == {"title": "Title a", "tag": "@
 
 n = len(given())
 time.sleep(0.5)
+first = next(g["items"][0] for g in given() if g["items"] and g["items"][0]["key"] == "answer a c0")
+row("an answer names the comment that answers him", first.get("word") == "c1", first)
 row("the same is not handed in twice", len(given()) == n, given()[n:])
 set_world([], exit=1)
 time.sleep(0.5)
