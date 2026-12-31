@@ -108,7 +108,7 @@
         assert merlinSystem.systemd.services.keel-door.serviceConfig.User == "keel-door";
         assert !(merlinCfg.systemd.user.services ? keel-door);
         assert !merlinSystem.services.figaro.enable;
-        assert lib.versionAtLeast merlinCfg.programs.figaro.package.version "0.106.0";
+        assert lib.versionAtLeast merlinCfg.programs.figaro.package.version "0.108.0";
         assert !merlinSystem.services.jeez.enable;
         assert !merlinSystem.services.jeez-proxy.enable;
         assert !(merlinSystem.systemd.services ? jeez);
