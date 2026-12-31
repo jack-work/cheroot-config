@@ -75,3 +75,44 @@ for name, looks, want in (
     assert len(told) == len(want) and all(t[0] == at and t[1] == "mender" and "\n" not in t[2] and all(p in t[2] for p in parts)
                                           for t, (at, parts) in zip(told, want)), (name, told)
     print("ok", name)
+
+BACK = {"id": "spain-1", "state": "back", "by": "gluck", "subject": "lane 1: a page", "reason": "red: x\nanswers 418"}
+GREEN, LATER = {**BACK, "id": "spain-2", "state": "green", "reason": ""}, {**BACK, "id": "spain-3", "state": "green", "reason": ""}
+STUCK, FAILED, HELD = {**BACK, "state": "stuck"}, {**BACK, "state": "failed"}, {**BACK, "id": "spain-0", "state": "held"}
+WENT = ("spain-1 (by gluck: lane 1: a page) went red and Spain went back by itself. red: x answers 418",)
+WELL = ("spain-2 (by gluck", "is green")
+for name, looks, want in (
+    ("red and back once, the next green once, the one after not", [[], [BACK], [BACK], [BACK, GREEN], [BACK, GREEN, LATER]], [(1, WENT), (3, WELL)]),
+    ("both between two looks", [[], [BACK, GREEN]], [(1, WENT), (1, WELL)]),
+    ("red and not back", [[], [STUCK]], [(1, ("could NOT go back",))]),
+    ("it did not build", [[], [FAILED]], [(1, ("changed nothing",))]),
+    ("green after green, and held, say nothing", [[], [GREEN], [GREEN, HELD, LATER]], []),
+    ("the first look of all tells no history, but the green after it", [[BACK], [BACK, GREEN]], [(1, WELL)]),
+    ("not read forgets nothing", [[], [BACK], None, [BACK]], [(1, WENT)]),
+    ("the daemon does not answer: again at the next look", [[], [BACK], [BACK]], [(2, WENT)]),
+):
+    kept, told = ["{}"], []
+    for look, deploys in enumerate(looks):
+        state = json.loads(kept[0])
+
+        def tell(who, text):
+            if name.startswith("the daemon") and look == 1:
+                return False
+            told.append((look, who, text))
+            return True
+
+        w.pass_deploys_on(state, deploys, tell, "mender", lambda: kept.__setitem__(0, json.dumps(state)))
+        kept[0] = json.dumps(state)
+    assert len(told) == len(want) and all(t[0] == at and t[1] == "mender" and "\n" not in t[2] and all(p in t[2] for p in parts)
+                                          for t, (at, parts) in zip(told, want)), (name, told)
+    print("ok", name)
+
+PAGER = '{"couldSend": 5, "alarms": {}}'
+for name, out, want in (
+    ("both are read", PAGER + "\n" + json.dumps([BACK]), (5, {}, {}, [BACK])),
+    ("a Spain without the deploys' file still has its alarm read", PAGER + "\n", (5, {}, {}, None)),
+    ("an alarm that is not read leaves the deploys", "\n" + json.dumps([BACK]), (None, {}, {}, [BACK])),
+    ("nothing is read", "", (None, {}, {}, None)),
+):
+    assert w.parsed(out) == want, (name, w.parsed(out))
+    print("ok", name)

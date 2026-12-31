@@ -10,18 +10,35 @@ BLIND_AFTER = 45 * 60
 LOOK_GAP = 15 * 60
 SECOND_AFTER = 60 * 60
 UNCOUNTED_AFTER = 10 * 60
+ENDED = "/var/lib/keel-ci/spain.root/ended.json"
+RED = ("back", "stuck", "failed")
+GREEN = ("green", "nochange")
 
 
 def read_spain():
     try:
         p = subprocess.run(
-            ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "spain", "netmon pager status --json"],
+            ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "spain",
+             f"netmon pager status --json | tr -d '\\n'; echo; cat {ENDED}"],
             capture_output=True, text=True, timeout=40)
-        read = json.loads(p.stdout) if p.returncode == 0 else {}
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return None, {}, {}, None
+    return parsed(p.stdout)
+
+
+def parsed(out):
+    pager, _, ended = out.partition("\n")
+    try:
+        read = json.loads(pager)
         could = read["couldSend"]
-        return (could, read.get("blind", {}), read.get("alarms", {})) if type(could) in (int, float) else (None, {}, {})
-    except (OSError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired):
-        return None, {}, {}
+        alarm = (could, read.get("blind", {}), read.get("alarms", {})) if type(could) in (int, float) else (None, {}, {})
+    except (ValueError, KeyError, TypeError):
+        alarm = (None, {}, {})
+    try:
+        deploys = [d for d in json.loads(ended) if isinstance(d["id"], str) and isinstance(d["state"], str)]
+    except (ValueError, KeyError, TypeError):
+        deploys = None
+    return *alarm, deploys
 
 
 def verdict(state, now, could):
@@ -118,6 +135,36 @@ def pass_on(state, could, alarms, tell, mender, save):
     return True
 
 
+def one_line(text, most):
+    return " ".join(str(text or "").split())[:most]
+
+
+def pass_deploys_on(state, deploys, tell, mender, save):
+    if deploys is None:
+        return True
+    if "deploys" not in state:
+        state["deploys"] = {"seen": [d["id"] for d in deploys], "red": bool(deploys) and deploys[-1]["state"] in RED}
+    kept = state["deploys"]
+    for d in deploys:
+        if d["id"] in kept["seen"]:
+            continue
+        name = f"{d['id']} (by {one_line(d.get('by'), 40)}: {one_line(d.get('subject'), 200)})"
+        if d["state"] in RED:
+            what = {"back": "went red and Spain went back by itself", "failed": "failed and changed nothing",
+                    "stuck": "went red and Spain could NOT go back cleanly, Gluck's phone rings"}[d["state"]]
+            if not tell(mender, f"Deploy {name} {what}. {one_line(d.get('reason'), 400)}"):
+                return False
+            kept["red"] = True
+        elif d["state"] in GREEN and kept["red"]:
+            if not tell(mender, f"Deploy {name} is green, Spain takes changes again."):
+                return False
+            kept["red"] = False
+        kept["seen"].append(d["id"])
+        save()
+    kept["seen"] = [i for i in kept["seen"] if i in {d["id"] for d in deploys}]
+    return True
+
+
 def tell_role(who, text):
     try:
         p = subprocess.run(["figaro", "send", "-f", "--id", who, "--stdin"], input=text, text=True,
@@ -139,12 +186,13 @@ def main(king, second, mender):
         new.write_text(json.dumps(state))
         new.replace(path)
 
-    could, blind, alarms = read_spain()
+    could, blind, alarms, deploys = read_spain()
     now = time.time()
     sent = tick(state, now, could, tell_role, king, second)
     sent = tick_uncounted(state, now, could, blind, tell_role, king) and sent
     save()
     sent = pass_on(state, could, alarms, tell_role, mender, save) and sent
+    sent = pass_deploys_on(state, deploys, tell_role, mender, save) and sent
     save()
     print("Spain's alarm: " + ("could not look" if could is None else f"could speak {int((now - could) // 60)} min ago")
           + "".join(f", {check} cannot count" for check in blind)

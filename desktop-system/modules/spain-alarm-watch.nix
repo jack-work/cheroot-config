@@ -21,7 +21,7 @@
         };
         mender = lib.mkOption {
           type = lib.types.str;
-          description = "The role that hears each alarm Spain has for Gluck, sent to him or not, and its end.";
+          description = "The role that hears each alarm Spain has for Gluck, sent to him or not, and its end, and each deploy of Spain that went red, and the next green one.";
         };
       };
 
@@ -47,10 +47,11 @@
         };
 
         systemd.user.timers.spain-alarm-watch = {
-          Unit.Description = "Look at Spain's alarm every 5 minutes";
+          Unit.Description = "Look at Spain's alarm and deploys every minute";
           Timer = {
             OnStartupSec = "5m";
-            OnUnitActiveSec = "5m";
+            OnUnitActiveSec = "1m";
+            AccuracySec = "5s";
           };
           Install.WantedBy = [ "timers.target" ];
         };
