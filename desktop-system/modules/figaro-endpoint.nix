@@ -18,43 +18,4 @@
         };
       };
     };
-
-  flake.modules.nixos.figaro-web-serve =
-    { config, lib, ... }:
-    let
-      cfg = config.my.figaroWebServe;
-      tailscale = "${config.services.tailscale.package}/bin/tailscale";
-      uid = config.users.users.${cfg.user}.uid;
-      socket = "/run/user/${toString uid}/figaro/web.sock";
-    in
-    {
-      options.my.figaroWebServe.user = lib.mkOption {
-        type = lib.types.str;
-        description = "The account whose figaro daemon listens on web.sock under /run/user/<uid>.";
-      };
-
-      config = {
-        assertions = [
-          {
-            assertion = uid != null;
-            message = "my.figaroWebServe.user needs a fixed uid, the web socket path is /run/user/<uid>/figaro/web.sock.";
-          }
-        ];
-
-        systemd.services.figaro-web-serve = {
-          description = "figaro's bearer web endpoint on the tailnet only: https 7445 -> the daemon's web.sock";
-          wantedBy = [ "multi-user.target" ];
-          requires = [ "tailscaled.service" ];
-          after = [ "tailscaled.service" ];
-          serviceConfig = {
-            Type = "oneshot";
-            RemainAfterExit = true;
-            TimeoutStartSec = "90s";
-            ExecStartPre = "${tailscale} wait --timeout=60s";
-            ExecStart = "${tailscale} serve --bg --https=7445 unix:${socket}";
-            ExecStop = "${tailscale} serve --https=7445 off";
-          };
-        };
-      };
-    };
 }

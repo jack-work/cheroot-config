@@ -233,7 +233,6 @@ let
 
   workstation = config.flake.modules.nixos.workstation;
   merlinSsh = config.flake.modules.nixos.merlin-ssh;
-  figaroWebServe = config.flake.modules.nixos.figaro-web-serve;
   merlinBootorder = config.flake.modules.nixos.merlin-bootorder;
   merlinKvm = config.flake.modules.nixos.merlin-kvm;
   keelDoor = config.flake.modules.nixos.keel-door;
@@ -279,7 +278,6 @@ in
       imports = [
         workstation
         merlinSsh
-        figaroWebServe
         merlinBootorder
         merlinKvm
         keelDoor
@@ -302,7 +300,6 @@ in
         }
       ];
       my.workstation.user = "gluck";
-      my.figaroWebServe.user = config.my.workstation.user;
       my.keelDoor = {
         user = config.my.workstation.user;
         system = {

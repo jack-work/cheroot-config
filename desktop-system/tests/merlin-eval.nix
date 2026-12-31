@@ -115,7 +115,6 @@ let
   failedAssertions = map (entry: entry.message) (
     builtins.filter (entry: !entry.assertion) system.assertions
   );
-  webServe = system.systemd.services.figaro-web-serve;
   bootorder = installed.systemd.services.merlin-bootorder;
   kvmRecover = installed.systemd.services.merlin-kvm-recover;
   tailscale = "${system.services.tailscale.package}/bin/tailscale";
@@ -664,15 +663,7 @@ assert
     }
   ) == [ "figaro-approvals-tunnel" ];
 assert !(hm.systemd.user.services ? figaro-web-serve);
-assert webServe.serviceConfig.Type == "oneshot" && webServe.serviceConfig.RemainAfterExit;
-assert
-  webServe.serviceConfig.ExecStart
-  == "${tailscale} serve --bg --https=7445 unix:/run/user/1000/figaro/web.sock";
-assert webServe.serviceConfig.ExecStop == "${tailscale} serve --https=7445 off";
-assert webServe.serviceConfig.ExecStartPre == "${tailscale} wait --timeout=60s";
-assert webServe.serviceConfig.TimeoutStartSec == "90s";
-assert webServe.requires == [ "tailscaled.service" ] && webServe.after == [ "tailscaled.service" ];
-assert webServe.wantedBy == [ "multi-user.target" ];
+assert !(system.systemd.services ? figaro-web-serve);
 assert ebacd.Service.ExecStart == [ "${hm.my.ebac.package}/bin/ebac daemon" ];
 assert lib.length ebacd.Service.ExecStartPre == 2;
 assert lib.hasSuffix "/bin/ebacd-trust-guard" (lib.head ebacd.Service.ExecStartPre);
