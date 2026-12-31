@@ -313,17 +313,17 @@
         "zanni": "zanni"
       },
       "locked": {
-        "lastModified": 1798645727,
-        "narHash": "sha256-kPIZ5VZxbzHwEVRPOsMSA8UM2/cM+mdv8/5WfUdkDlU=",
-        "ref": "refs/tags/v0.11.4",
-        "rev": "dd78799d3856ac807af98f23f44a9ccf36371b02",
-        "revCount": 197,
+        "lastModified": 1798681739,
+        "narHash": "sha256-Qkb3GCzrRni3JadUwPcGUmuVhabYKTi2J9ZZ2ot9uzU=",
+        "ref": "refs/tags/v0.12.1",
+        "rev": "8edd1461d7260e47d9559327b37a0f2597fdf56f",
+        "revCount": 201,
         "type": "git",
         "url": "ssh://git@spain/jack/figscope.git"
       },
       "original": {
-        "ref": "refs/tags/v0.11.4",
-        "rev": "dd78799d3856ac807af98f23f44a9ccf36371b02",
+        "ref": "refs/tags/v0.12.1",
+        "rev": "8edd1461d7260e47d9559327b37a0f2597fdf56f",
         "type": "git",
         "url": "ssh://git@spain/jack/figscope.git"
       }
